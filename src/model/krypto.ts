@@ -1,0 +1,75 @@
+/** NF-03: digitale Unterschrift nur mit Web Crypto (ECDSA P-256, SHA-256), keine eigene Verschlüsselung. */
+const EC = { name: 'ECDSA', namedCurve: 'P-256' } as const;
+const SIG = { name: 'ECDSA', hash: 'SHA-256' } as const;
+export interface Schluessel { id: string; pub: string; privat: CryptoKey }
+
+export const b64 = (b: ArrayBuffer | Uint8Array): string => {
+  let s = '';
+  for (const x of b instanceof Uint8Array ? b : new Uint8Array(b)) s += String.fromCharCode(x);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+export const unb64 = (s: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+export const nummer = (bytes = 12): string => b64(crypto.getRandomValues(new Uint8Array(bytes)));
+
+/** Immer gleiche Schreibweise: Schlüssel sortiert, ohne `sig` und ohne undefined. */
+export function fest(x: unknown): string {
+  if (Array.isArray(x)) return `[${x.map(fest).join(',')}]`;
+  if (x && typeof x === 'object') {
+    const o = x as Record<string, unknown>;
+    return `{${Object.keys(o).filter((k) => k !== 'sig' && o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${fest(o[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(x);
+}
+const bytes = (x: unknown) => new TextEncoder().encode(fest(x));
+
+export async function geraeteNummer(pub: string): Promise<string> {
+  return b64((await crypto.subtle.digest('SHA-256', unb64(pub))).slice(0, 12));
+}
+export async function neuerSchluessel(): Promise<Schluessel> {
+  // exportierbar, weil die verschlüsselte Sicherung (F-40) den Schlüssel mitnehmen muss
+  const k = await crypto.subtle.generateKey(EC, true, ['sign', 'verify']);
+  const pub = b64(await crypto.subtle.exportKey('raw', k.publicKey));
+  return { id: await geraeteNummer(pub), pub, privat: k.privateKey };
+}
+export async function unterschreibe<T extends object>(x: T, s: Schluessel): Promise<T & { sig: string }> {
+  return { ...x, sig: b64(await crypto.subtle.sign(SIG, s.privat, bytes(x))) };
+}
+const offen = new Map<string, Promise<CryptoKey>>();
+const pubKey = (p: string) => {
+  let k = offen.get(p);
+  if (!k) offen.set(p, (k = crypto.subtle.importKey('raw', unb64(p), EC, false, ['verify'])));
+  return k;
+};
+export async function echt(x: { sig: string }, pub: string): Promise<boolean> {
+  try {
+    return await crypto.subtle.verify(SIG, await pubKey(pub), unb64(x.sig), bytes(x));
+  } catch {
+    return false;
+  }
+}
+
+/* ---- Sicherungsdatei (F-40): AES-GCM, Schlüssel aus dem Passwort per PBKDF2 ---- */
+const RUNDEN = 600_000;
+async function ausPasswort(pw: string, salz: Uint8Array<ArrayBuffer>, runden: number): Promise<CryptoKey> {
+  const roh = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: salz, iterations: runden }, roh, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+export async function sichern(inhalt: unknown, s: Schluessel, pw: string): Promise<string> {
+  const salz = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const klar = JSON.stringify({ inhalt, pub: s.pub, privat: await crypto.subtle.exportKey('jwk', s.privat) });
+  const d = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await ausPasswort(pw, salz, RUNDEN), new TextEncoder().encode(klar));
+  return JSON.stringify({ app: 'one-good', v: 1, runden: RUNDEN, salz: b64(salz), iv: b64(iv), daten: b64(d) });
+}
+export async function entsichern(datei: string, pw: string): Promise<{ inhalt: unknown; schluessel: Schluessel }> {
+  let d: { app?: string; runden: number; salz: string; iv: string; daten: string };
+  try { d = JSON.parse(datei); } catch { throw new Error('Das ist keine Sicherung von One Good.'); }
+  if (d.app !== 'one-good' || !(d.runden > 0 && d.runden <= 5_000_000)) throw new Error('Das ist keine Sicherung von One Good.');
+  let klar: ArrayBuffer;
+  try {
+    klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(d.iv) }, await ausPasswort(pw, unb64(d.salz), d.runden), unb64(d.daten));
+  } catch { throw new Error('Das Passwort passt nicht, oder die Datei ist beschädigt.'); }
+  const o = JSON.parse(new TextDecoder().decode(klar)) as { inhalt: unknown; pub: string; privat: JsonWebKey };
+  const privat = await crypto.subtle.importKey('jwk', o.privat, EC, true, ['sign']);
+  return { inhalt: o.inhalt, schluessel: { id: await geraeteNummer(o.pub), pub: o.pub, privat } };
+}

@@ -1,0 +1,114 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import * as B from '../model/buch';
+import type { Schluessel } from '../model/krypto';
+import { alle, besteAktion, hauptpraemie } from '../model/regeln';
+import type { Stand } from '../model/stand';
+import type { Karte, Stempelbuch, Vorlage } from '../model/types';
+import { Bild, FARBEN, Icon, farbStil, farbe } from './deko';
+import { fanfare, konfetti, ruhig, schlag, tonWecken, wumms } from './freude';
+import { Stempelkarte, type Punkt } from './Stempelkarte';
+import { Fenster, datum, fehlerText, useMeldung } from './teile';
+
+export type Tue = (f: (b: Stempelbuch, s: Schluessel) => Promise<Stempelbuch>) => Promise<void>;
+export const punkteVon = (s: Stand): Punkt[] => s.zeilen.filter((z) => z.zaehlt && z.b.art === 'stempel').flatMap((z) => Array.from({ length: Math.min(z.b.n, 200) }, (_, i) => ({ id: z.b.id, i })));
+const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const GRUENDE = ['Vertippt', 'Doch nicht erledigt', 'Zurückgegeben'];
+
+/** Eine Karte groß: Aufgabe antippen, der Stempel fliegt los. */
+export function Blick({ karte, v, s, tue, zu, aendern, oeffne }: { karte: Karte; v: Vorlage; s: Stand; tue: Tue; zu: () => void; aendern: () => void; oeffne: (id: string) => void }) {
+  const feld = useRef<HTMLDivElement>(null);
+  const griff = useRef<HTMLDivElement>(null);
+  const alleP = useMemo(() => punkteVon(s), [s]);
+  const [sicht, setSicht] = useState(alleP.length);
+  const [neuAb, setNeuAb] = useState(Infinity);
+  const [arbeitet, setArbeitet] = useState(false);
+  const [frage, setFrage] = useState<'' | 'einloesen' | 'zurueck'>('');
+  const [verlauf, setVerlauf] = useState(false);
+  const [meldung, melde] = useMeldung();
+  const beschaeftigt = useRef(false);
+  const lebt = useRef(true);
+  const neueste = useRef(0);
+  neueste.current = alleP.length;
+  useEffect(() => { lebt.current = true; return () => { lebt.current = false; }; }, []);
+  // Änderungen aus einem anderen Fenster sofort zeigen, nur nicht mitten im Stempeln
+  useEffect(() => { if (!beschaeftigt.current) setSicht(alleP.length); }, [alleP.length]);
+  const wer = karte.sammler.map((x) => x.name).filter(Boolean).join(' · ');
+  const auf = alle(s.regeln, 'aufgabe');
+  const aktion = besteAktion(s.regeln, Date.now());
+  const letzter = s.zeilen.filter((z) => z.b.art === 'stempel' && z.zaehlt).at(-1)?.b;
+  const f = farbe(v.farbe);
+  const zeigP = alleP.slice(0, sicht);
+
+  const hieb = async (platz: number) => {
+    const g = griff.current, z = feld.current?.querySelector<HTMLElement>(`[data-feld="${Math.min(platz, s.ziel - 1)}"]`), k = feld.current?.querySelector<HTMLElement>('.karte');
+    if (g && z && !ruhig()) {
+      const a = g.getBoundingClientRect(), b = z.getBoundingClientRect();
+      const x = b.left + b.width / 2 - (a.left + a.width / 2), y = b.top + b.height / 2 - a.bottom + a.height * 0.04;
+      const gr = Math.min(1.15, Math.max(0.62, (b.width * 1.25) / a.width));
+      g.animate([{ transform: 'none' }, { transform: `translate(${x}px,${y - 74}px) rotate(-9deg) scale(${gr * 1.12})`, offset: 0.55, easing: 'cubic-bezier(.7,0,1,.6)' }, { transform: `translate(${x}px,${y}px) scale(${gr})`, offset: 0.78 }, { transform: `translate(${x}px,${y}px) scale(${gr * 1.05},${gr * 0.9})`, offset: 0.86 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,0,.2,1)' });
+      await warte(560 * 0.78);
+    }
+    if (!lebt.current) return;
+    schlag(platz, s.ziel);
+    setNeuAb(platz); setSicht(platz + 1);
+    if (!ruhig()) k?.animate([{ transform: 'none' }, { transform: `translateY(7px) rotate(${platz % 2 ? 0.9 : -0.9}deg) scale(.985)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+  };
+  const stempeln = async (a: { name: string; punkte: number }) => {
+    if (beschaeftigt.current) return;
+    beschaeftigt.current = true; setArbeitet(true); setFrage(''); tonWecken();
+    const vorher = alleP.length;
+    try {
+      let n = 0;
+      await tue(async (b, k) => { const [neu, x] = await B.stempeln(b, k, karte.id, a, Date.now()); n = x.n; return neu; });
+      for (let i = 0; i < n && vorher + i < s.ziel; i++) { await hieb(vorher + i); await warte(ruhig() ? 60 : i < n - 1 ? 170 : 0); }
+      setSicht(neueste.current);
+      if (vorher < s.ziel && vorher + n >= s.ziel && lebt.current) { await warte(140); fanfare(); if (feld.current) konfetti(feld.current, [f.papier, f.tinte, ...Object.values(FARBEN).slice(0, 5).map((x) => x.papier)]); }
+    } catch (e) { melde(fehlerText(e)); setSicht(neueste.current); }
+    beschaeftigt.current = false; setArbeitet(false); setSicht(neueste.current); // Stempel aus einem zweiten Fenster nachziehen
+  };
+  const einloesen = async () => {
+    const p = s.bereit.at(-1);
+    if (!p || beschaeftigt.current) return;
+    beschaeftigt.current = true; setArbeitet(true); tonWecken();
+    try { await tue(async (b, k) => (await B.einloesen(b, k, karte.id, p.ab, Date.now()))[0]); setFrage(''); await warte(ruhig() ? 0 : 230); wumms(); if (feld.current) konfetti(feld.current, [f.papier, f.tinte, '#fff']); } catch (e) { melde(fehlerText(e)); }
+    beschaeftigt.current = false; setArbeitet(false);
+  };
+  const zurueck = async (grund: string) => {
+    if (!letzter) return;
+    try { await tue((b, k) => B.zuruecknehmen(b, k, karte.id, letzter.id, grund, Date.now())); setFrage(''); melde('Stempel zurückgenommen'); } catch (e) { melde(fehlerText(e)); }
+  };
+  const neueRunde = async () => {
+    let id = '';
+    try { await tue(async (b, k) => { const [neu, x] = await B.karteAnlegen(b, k, b.vorlagen.find((y) => y.id === v.id) ?? v, karte.sammler, Date.now(), Math.max(0, s.punkte - s.ziel)); id = x.id; return B.ablegen(neu, k, karte.id, true, Date.now()); }); oeffne(id); } catch (e) { melde(fehlerText(e)); }
+  };
+  const gehtNoch = !s.voll && !s.abgelaufen && !s.abgeschlossen && !s.neuereApp;
+  return (
+    <Fenster titel={wer || v.name} zu={zu} klasse="fenster--blick" kinder={
+      <div className="blick" style={farbStil(v.farbe)}>
+        <div className="blick__karte" ref={feld}><Stempelkarte v={v} n={s.ziel} punkte={zeigP} neuAb={neuAb} praemie={hauptpraemie(s.regeln)} wer={wer} fertig={s.abgeschlossen} bis={s.bis} abgelaufen={s.abgelaufen} /></div>
+        <div className="blick__tun">
+          <p className="sr" role="status">{arbeitet ? '' : `${Math.min(s.punkte, s.ziel)} von ${s.ziel} Stempeln`}</p>
+          <div className="buehne">
+            {gehtNoch || arbeitet ? <><div className="stempel" ref={griff} aria-hidden="true"><i className="stempel__knauf" /><i className="stempel__hals" /><i className="stempel__fuss"><Bild s={v.symbol} /></i><i className="stempel__gummi" /></div><p className="buehne__text">{aktion ? <b className="aktion">{aktion.name}!</b> : auf.length > 1 ? 'Was ist geschafft?' : 'Geschafft? Dann drauf damit!'}</p></>
+              : s.abgeschlossen ? <p className="jubel"><b>Erledigt.</b>{hauptpraemie(s.regeln)} ist eingelöst.</p>
+              : s.abgelaufen ? <p className="jubel"><b>Zu spät.</b>Diese Karte war bis {datum(s.bis, true)} gültig.</p>
+              : s.neuereApp ? <p className="jubel"><b>Bitte aktualisieren.</b>Diese Karte braucht eine neuere Fassung von One Good.</p>
+              : <p className="jubel"><b>Du hast einen gut!</b>{hauptpraemie(s.regeln)}</p>}
+          </div>
+          <p className="meldung" role="status">{meldung}</p>
+          {frage === 'einloesen' ? <div className="frage"><p>Prämie jetzt übergeben? Die Karte ist danach ungültig.</p><div className="leiste"><button type="button" autoFocus onClick={() => setFrage('')}>Noch nicht</button><button type="button" className="ist-haupt" onClick={() => void einloesen()}>Ja, einlösen</button></div></div>
+            : frage === 'zurueck' ? <div className="frage"><p>Warum zurücknehmen? ({String(letzter?.daten?.was ?? 'letzter Stempel')}, {letzter?.n})</p><div className="wahl">{GRUENDE.map((g) => <button type="button" key={g} onClick={() => void zurueck(g)}>{g}</button>)}<button type="button" onClick={() => setFrage('')}>Abbrechen</button></div></div>
+            : s.abgeschlossen ? <button type="button" className="los" onClick={() => void neueRunde()}>Neue Runde{s.punkte > s.ziel ? ` mit ${s.punkte - s.ziel} Stempel Vorsprung` : ''}</button>
+            : s.voll && !arbeitet && s.bereit.length > 0 ? <button type="button" className="los los--jubel" onClick={() => setFrage('einloesen')}>Einlösen</button>
+            : (gehtNoch || arbeitet) && <div className="tasten">{auf.map((a) => <button type="button" key={a.id} aria-disabled={arbeitet} onClick={() => void stempeln(a)}><span>{a.name}</span><b aria-label={`${a.punkte * (aktion?.faktor ?? 1)} Stempel`}>{a.punkte * (aktion?.faktor ?? 1)}<Bild s={v.symbol} /></b></button>)}</div>}
+          <div className="leiste leiste--neben">
+            <button type="button" disabled={!letzter || !!s.eingeloest.length || arbeitet} onClick={() => setFrage('zurueck')}><Icon n="zurueck" g={20} />Zurücknehmen</button>
+            <button type="button" aria-expanded={verlauf} onClick={() => setVerlauf(!verlauf)}><Icon n="liste" g={20} />Verlauf</button>
+            <button type="button" onClick={aendern}><Icon n="stift" g={20} />Ändern</button>
+            <button type="button" onClick={() => void tue((b, k) => B.ablegen(b, k, karte.id, !s.abgelegt, Date.now())).then(zu, (e) => melde(fehlerText(e)))}><Icon n="kiste" g={20} />{s.abgelegt ? 'Zurückholen' : 'Weglegen'}</button>
+          </div>
+          {verlauf && <ol className="verlauf">{[...s.zeilen].reverse().filter((z) => z.b.art !== 'ablage').map((z) => <li key={z.b.sig} className={z.zaehlt ? '' : 'ist-aus'}><time>{datum(z.b.am, true)}</time><span>{({ stempel: String(z.b.daten?.was ?? 'Stempel'), zurueck: `Zurückgenommen: ${String(z.b.daten?.grund ?? '')}`, einloesen: `Eingelöst: ${String(z.b.daten?.praemie ?? '')}`, regel: 'Regeln verbessert', weitergabe: 'Einlöserecht weitergegeben', sperren: 'Gesperrt' } as Record<string, string>)[z.b.art] ?? z.b.art}{z.grund ? ` (${z.grund})` : ''}</span><b>{z.b.art === 'stempel' ? `+${z.b.n}` : ''}</b></li>)}{!s.zeilen.length && <li><span>Noch kein Stempel.</span></li>}</ol>}
+        </div>
+      </div>} />
+  );
+}

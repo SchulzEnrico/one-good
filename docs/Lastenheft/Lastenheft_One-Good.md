@@ -1,0 +1,169 @@
+# Lastenheft One Good
+
+Untertitel: „Du hast einen gut“ · Stand: 26.12.2026 · Auftraggeber: Enrico Schulz
+Arbeitsregeln: docs/REGELN.md
+Grundlage: Entscheidungs-Doc „One Good – Konzept und Grundsatzfragen“ (https://claude.ai/artifact/CYQEKkspD8gYq5aYH9dTQV)
+
+Regel: Neue Wünsche kommen erst mit Nummer in diese Datei, dann wird gebaut.
+Status: offen · teilweise · fertig. „Annahme“ heißt: von Claude festgelegt, von Enrico noch nicht bestätigt.
+
+## 1. Ziel
+
+One Good ist eine digitale Stempelkarte ohne Server, ohne Konto und ohne Internet. Eine App deckt zwei Rollen ab:
+
+- **Ausgeber** vergibt Stempel und löst Prämien ein (Eltern, Laden, Club, Freunde, Onlineshop).
+- **Sammler** bekommt Stempel (Kind, Kunde, Gast).
+
+Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übersicht seiner Karten und Stempel.
+
+## 2. Entscheidungen
+
+| Nr. | Entschieden am 26.12.2026 |
+| --- | --- |
+| E1 | Das Stempelbuch liegt beim Ausgeber: Kartennummer, Stempel, Zeit. Keine Namen von Kunden |
+| E2 | Mehrere Ausgeber-Geräte ab Version 1, ohne Internet per QR-Code gekoppelt. Alle stempeln, je Karte löst ein Gerät ein |
+| E3 | Datenmodell von Anfang an für alle Zielgruppen, damit es später nicht ständig angefasst werden muss. Reihenfolge der Oberflächen: Familie, einzelner Laden, Club und Festival |
+| E4 | Web-App über E-Sources wie ES-zen. Store-App mit Uhr und NFC später |
+| E5 | Eine App mit zwei Rollen |
+| E6 | Gedruckte Karte in Version 1, nur für kleine Prämien |
+| E7 | Verlorenes Sammler-Handy: Sicherungsdatei |
+| E8 | Zunächst kostenlos. Später zahlen Läden einmalig |
+| E9 | Arbeitstitel „One Good“, Untertitel „Du hast einen gut“ |
+| E10 | Eigener Chat, eigener Ordner ~/Projects/one-good, eigenes Repo |
+| E11 | Tabak und verschreibungspflichtige Arzneimittel sind generell ausgeschlossen |
+| E12 | Kein Name und kein Geburtsdatum des Sammlers. Bei Alkohol höchstens „Alter geprüft“ |
+
+## 3. Funktionen Version 1
+
+### Ausgeben
+
+| Nr. | Funktion | Fertig, wenn | Status |
+| --- | --- | --- | --- |
+| F-01 | Stempelkarte anlegen: Name, Anzahl, Prämie, Symbol, Farbe | Anzahl frei wählbar, Vorlagen für Haushalt, Schule, Laden, Getränke | fertig (OG01) |
+| F-02 | Gültigkeit | Unbegrenzt, bis Datum, x Tage ab erstem Stempel, „heute Nacht bis 6 Uhr“, Festivalzeitraum. Es gilt die Uhr des Ausgebers | fertig (OG01) |
+| F-03 | Aktionszeitraum mit mehrfachen Punkten | Datum, Wochentag und Uhrzeit einstellbar, Faktor wählbar | fertig (OG01) |
+| F-04 | Punkte je Aufgabe | Zum Beispiel Müll 1, Rasenmähen 5 | fertig (OG01) |
+| F-05 | Regeländerung | Laufende Karten behalten ihre Regeln. Änderungen zum Vorteil des Sammlers gelten auch für laufende Karten | fertig (OG01) |
+| F-06 | Stempel zurücknehmen | Mit Grund, im Protokoll sichtbar | fertig (OG01) |
+| F-07 | Karten ohne Gerät des Kindes | Eltern legen an, stempeln per Antippen und lösen auf ihrem Handy ein | fertig (OG01) |
+
+### Stempeln und Einlösen
+
+| Nr. | Funktion | Fertig, wenn | Status |
+| --- | --- | --- | --- |
+| F-10 | Kassenmodus | Ausgeber scannt den wechselnden Karten-Code, bucht und zeigt eine Quittung als QR-Code | teilweise: Kern und Tests fertig, Oberfläche offen |
+| F-11 | Selbstscan | Einmal-Code mit Seriennummer und Unterschrift. Jede Seriennummer zählt genau einmal | teilweise: Kern und Tests fertig, Oberfläche offen |
+| F-12 | Einlösen | Erst Eintrag ins Stempelbuch mit Kartennummer, Prämie und Uhrzeit, dann Prämie | teilweise: fertig für Eltern allein |
+| F-13 | Abschluss-Stempel | Sammler scannt den Einlöse-Code. Die Karte bekommt den Zusatzstempel (bei 10 den 11.) und wird ungültig | teilweise: Abschluss-Stempel fertig, Scannen durch den Sammler offen |
+| F-14 | Einlösestelle | Der Ausgeber legt ein Gerät fest. Die Karte zeigt dem Sammler, wo er einlösen kann | teilweise: Kern fertig, Oberfläche offen |
+
+### Mehrere Geräte ohne Internet
+
+| Nr. | Funktion | Fertig, wenn | Status |
+| --- | --- | --- | --- |
+| F-20 | Geräte koppeln | Beide scannen sich gegenseitig. Danach erkennt jedes die Unterschrift des anderen | teilweise: Kern und Tests fertig, Oberfläche offen |
+| F-21 | Quittungen mitnehmen | Das Handy des Sammlers bringt die Quittungen aller Geräte zur Einlösestelle | teilweise: Kern fertig, Oberfläche offen |
+| F-22 | Einlöserecht weitergeben | Per QR-Code, nur für das empfangende Gerät gültig. Erneutes Zeigen schadet nicht | teilweise: Kern und Tests fertig, Oberfläche offen |
+| F-23 | Abgleich zweier Ausgeber-Geräte | Per QR-Codes, bei großen Mengen per Datei. Zusammenführen, nie ersetzen | teilweise: Kern und Tests fertig, Oberfläche offen |
+
+### Sammeln
+
+| Nr. | Funktion | Fertig, wenn | Status |
+| --- | --- | --- | --- |
+| F-30 | Übersicht aller Karten | Stand, Prämie, Gültigkeit und Einlösestelle auf einen Blick | offen |
+| F-31 | Gedruckte Karte | Druckseite mit QR-Code, auch als Papierarmband. Hinweis „kopierbar, nur für kleine Prämien“ | offen |
+| F-32 | Festes Code-Bild für die Uhr | Bild speichern, gleicher Hinweis wie F-31 | offen |
+
+### Daten und Rahmen
+
+| Nr. | Funktion | Fertig, wenn | Status |
+| --- | --- | --- | --- |
+| F-40 | Sicherungsdatei mit Passwort | Sichern und Zurückspielen für beide Rollen, verschlüsselt | fertig (OG01) |
+| F-41 | Hinweis auf den Home-Bildschirm | iPhone-Nutzer sehen, wie es geht und warum es nötig ist | teilweise: steht in den Einstellungen |
+| F-42 | Tour und Hilfe mit Klick-Erklärung | Alle Bereiche abgedeckt | offen |
+| F-43 | Benutzerhandbuch | Von Claude bei jeder Funktion mitgepflegt | teilweise: für den gebauten Umfang fertig |
+
+## 4. Funktionen später
+
+| Nr. | Funktion | Stufe |
+| --- | --- | --- |
+| F-50 | Zwischenprämien | Version 2 |
+| F-51 | Startbonus | Version 2 |
+| F-52 | Kind meldet „erledigt“, Eltern bestätigen | Version 2 |
+| F-53 | Gemeinsame Karte für Familie oder Clique | Version 2 |
+| F-54 | Volle Karte verschenken | Version 2 |
+| F-55 | Auswertung nur auf dem Gerät | Version 2 |
+| F-56 | Altersfreigabe je Karte: nur Kassenmodus, Ausweiskontrolle mit PIN bestätigen, alkoholfreie Prämie immer wählbar | Version 2 |
+| F-57 | Personal: PIN je Person, Protokoll, Höchstzahl je Karte und Zeitraum | Version 2 (Annahme) |
+| F-58 | Online: Einmal-Codes für Paket, Rechnung, Lieferschein und Bestellmail | Version 2 (Annahme) |
+| F-59 | Retouren: Code beim Packen scannen, Stempel zählt nach der Rückgabefrist, Seriennummer sperrbar | Version 2 (Annahme) |
+| F-60 | Mehrfachkarten zum Abstreichen und Gutschein von Mensch zu Mensch | Version 2 (Annahme) |
+| F-61 | Englische Fassung mit Erklärung des Wortspiels | später |
+| F-62 | Mehrere Läden mit einer Karte | später |
+| F-63 | Store-App: Smartwatch mit wechselndem Code, NFC, sicherer Schlüsselspeicher | später |
+
+## 5. Qualität und Sicherheit
+
+| Nr. | Anforderung |
+| --- | --- |
+| NF-01 | Alles funktioniert ohne Internet, sobald die App einmal geladen ist |
+| NF-02 | Kein Server, kein Konto, keine Messung, keine Verbindung zu Dritten |
+| NF-03 | Digitale Unterschrift nach Standardverfahren des Browsers (Web Crypto), keine eigene Verschlüsselung |
+| NF-04 | Geheime Schlüssel entstehen auf dem Gerät, stehen nie im Repo und verlassen das Gerät nur in der verschlüsselten Sicherung |
+| NF-05 | Alle Speichernamen beginnen mit „onegood.“ oder „one-good-“. Andere Speichernamen werden nie angefasst |
+| NF-06 | Vollständig per Tastatur bedienbar, Beschriftungen für Vorleseprogramme, ausreichender Kontrast |
+| NF-07 | Neumorph-Stil wie ES-zen, dunkel als Standard, hell wählbar. Knöpfe stehen hervor, Werte sind eingesenkt |
+| NF-08 | X zum Schließen oben links. Löschen immer rot. Umschalter als Umschalt-Rad wie in E-Sources |
+| NF-09 | Meldungen am Ort des Geschehens, höchstens 2 Sekunden |
+| NF-10 | Keine Silbentrennung, gut lesbar auf iPhone, iPad, Laptop und großen Monitoren |
+| NF-11 | Fachwörter werden sichtbar erklärt |
+| NF-13 | Datenmodell nach Abschnitt 7a: Buchungen nur ergänzen, Stand berechnen, Regeln als Bausteine, Versionsnummer je Datensatz, Unbekanntes behalten |
+| NF-14 | Oberfläche mit Spaß: Ein sichtbarer Stempel fliegt auf die Karte, jeder Abdruck ist anders, jeder Schlag spielt einen Ton der Leiter, volle Karten jubeln. Ton abschaltbar, bei „Bewegung reduzieren“ ohne Animation (Enrico, 26.12.2026) |
+| NF-15 | Zwei offene Fenster zugleich (Slot und schwebendes Fenster): Kein Stempel geht verloren oder zählt doppelt (OG-1) |
+| NF-12 | Automatische Tests für jeden Angriff aus Abschnitt 6 |
+
+## 6. Angriffe, die Tests abdecken müssen
+
+1. Erfundener oder veränderter Stempel wird abgelehnt.
+2. Derselbe Einmal-Code zählt nur einmal, auch über zwei Karten.
+3. Karte aus alter Sicherung wird nach dem Einlösen abgelehnt.
+4. Ein Gerät ohne Einlöserecht kann nicht einlösen.
+5. Ein weitergegebenes Einlöserecht gilt nur für das vorgesehene Gerät.
+6. Ein alter Karten-Code (Bildschirmfoto) wird im Kassenmodus abgelehnt.
+7. Abgelaufene Karten werden nach der Uhr des Ausgebers beurteilt.
+8. Der Abgleich zweier Geräte verliert und verdoppelt nichts.
+
+**Bekannte Grenzen**
+
+- Absoluter Schutz ist nicht möglich.
+- Gedruckte Karten sind kopierbar.
+- Wer stempeln darf, kann es auch ohne Kauf.
+- Der Browser schützt Schlüssel schwächer als eine Store-App.
+- Eine alte Sicherung der Einlösestelle kennt spätere Einlösungen nicht. Nach dem Zurückspielen warnt die App und verlangt erst einen Abgleich, falls weitere Geräte gekoppelt sind.
+
+## 7. Umsetzung
+
+- Ordner ~/Projects/one-good, Adresse https://schulzenrico.github.io/one-good/
+- Technik wie ES-zen: React, TypeScript, Vite, Vitest, Service Worker (Annahme)
+- Bausteine aus E-Sources (Symbole, QR-Code, Umschalt-Rad, Stil) werden kopiert, nicht eingebunden. E-Sources wird nie geändert.
+- Der Aufruf in E-Sources kommt vom Anwendungs-Chat, sobald One Good online ist.
+
+**Baureihenfolge:** 1. Sicherheitskern mit Tests · 2. Eltern allein (F-01 bis F-07) · 3. Kassenmodus und Selbstscan · 4. Einlösen · 5. mehrere Geräte · 6. Druck, Sicherung, Tour und Hilfe
+
+## 7a. Datenmodell
+
+- **Ausgeber:** Art, Geräte, Einlösestelle, Personal mit Rechten.
+- **Kartenvorlage:** Regeln als Bausteine (Ziel, Punkte, Gültigkeit, Aktion, Prämien, Altersgrenze, Rückgabefrist).
+- **Karte:** zufällige Nummer, Stand der Regeln, ein oder mehrere Sammler.
+- **Buchung:** Art, Menge, Zeit, Gerät, Seriennummer, Unterschrift. Arten: Stempeln, Zurücknehmen, Einlösen, Weitergeben, Sperren.
+
+Alle Funktionen F-50 bis F-62 müssen sich mit neuen Buchungsarten oder Regelbausteinen abbilden lassen, ohne bestehende Daten umzubauen. Das wird vor dem Bau der Oberfläche mit Beispieldaten je Zielgruppe getestet.
+
+## 8. Rechtlich offen
+
+- [ ] Marke „One Good“ bei DPMA und EUIPO
+- [ ] Freigetränke mit Alkohol
+- [ ] Bücher und Preisbindung (Idee: freier Versand statt Rabatt)
+- [ ] Datenschutz: Verantwortung beim Ausgeber, was bleibt bei One Good?
+- [ ] Regeln der App Stores für Kinder-Apps
+- [ ] Verbuchung der Gratis-Prämien

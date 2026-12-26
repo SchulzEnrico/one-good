@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+dist/
+vorschau/
+*.log
+.env
+.env.*
+# Entscheidungs-Docs als PDF und Sicherungen nur lokal
+docs/Arbeitspakete/
+One-Good_Sicherung_*.json
