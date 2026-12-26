@@ -8,13 +8,14 @@ Stand: 26.12.2026 · Nächster Chat: **OG03 One Good** · Fassung 0.2.0 · ein R
 **Arbeitsumgebung:** in der Cloud bauen, fertige Dateien einzeln auf den Mac schreiben. Git bedient nur Enrico.
 
 ## Stand online (F-44)
-Am 26.12.2026 geprüft: https://schulzenrico.github.io/one-good/ meldet 404, das Repo hat nur einen lokalen Commit und ist nicht veröffentlicht. **Zuerst den Stand erfragen**, dann immer nur ein Schritt:
-1. In GitHub Desktop committen und „Publish repository“ (öffentlich, Haken bei „Keep this code private“ weg).
-2. Auf github.com die Datei `.github/workflows/pages.yml` mit dem Inhalt aus `docs/Online-Bau_pages.yml` anlegen (Claude darf sie auf dem Mac nicht schreiben).
-3. Settings › Pages › Source „GitHub Actions“.
-4. Lauf unter „Actions“ prüfen, in GitHub Desktop „Pull“.
-5. Auf zwei Handys öffnen und auf den Home-Bildschirm legen.
-6. Portfolio-Chat: `docs/Austausch/One-Good_an_Portfolio.md`. E-Sources-Chat: „One Good ist online“.
+- **Online seit 26.12.2026:** https://schulzenrico.github.io/one-good/ baut sich bei jedem Push auf `main` selbst (`.github/workflows/pages.yml`, auf github.com angelegt).
+- **Auf dem iPhone** installiert (Home-Bildschirm), dort mit dem Design vom letzten cpo.
+- **Noch offen:** zweites Handy (Einstellungen › „Auf ein weiteres Handy bringen“), Start ohne Internet am Handy prüfen (im eingebauten Browser ließ sich der Service Worker nicht anlegen, in Chrome ging es), Knopf im Portfolio (`docs/Austausch/One-Good_an_Portfolio.md`), dem E-Sources-Chat „One Good ist online“ sagen.
+
+## Design (Enrico, 26.12.2026)
+- Das gelbe Design aus OG01 gefiel ihm „überhaupt noch nicht“. Vorgabe: „Als erstes will ich, dass das schön neumorph wird“. Er will das Design nicht selbst ausarbeiten: Claude entwirft, er sagt nur ja oder nein.
+- **Neu gebaut:** alles neumorph aus einer Fläche, Rostrot, Chrom, schwarzes Glas und Open Sans wie Portfolio und E-Sources. Farbe nur in den Stempeln. **Sein Urteil dazu steht noch aus.**
+- Er sagt „Localhost“, nicht „Werkbank“. Start per Doppelklick auf „Werkbank starten.command“, Adresse http://localhost:2914/werkbank.html. Claude kann die Seite im eingebauten Browser mitansehen. Änderungen an den Dateien erscheinen dort sofort.
 
 ## Gebaut in OG02
 - **Rad „Ausgeben | Sammeln“**, Sammler-Übersicht (F-30), ein Scanner für alles.
@@ -31,8 +32,8 @@ Am 26.12.2026 geprüft: https://schulzenrico.github.io/one-good/ meldet 404, das
 3. Kommt ein Einmal-Code nach verpasster Quittung noch einmal an die Kasse, darf er nicht als „schon benutzt“ gelten.
 
 ## Als Nächstes
-1. Online bringen und auf zwei echten Handys prüfen (Prüfliste unten).
-2. Design mit Enrico an der Werkbank (Sammelmodus „>START“ … „<ENDE“).
+1. Design: Enricos Urteil zum Neumorph-Entwurf holen und nachbessern.
+2. Auf zwei echten Handys prüfen (Prüfliste unten).
 3. **Schritt 5:** Geräte koppeln, Abgleich, Einlöserecht weitergeben, Einlösestelle festlegen (F-14, F-20 bis F-23). Dafür muss die Quittung den Sammlern neue Ausgeber-Geräte vorstellen: Bisher kennt eine Karte nur das Gerät, von dem sie geholt wurde. Auch Buchungen selbst mitnehmen (F-21) fehlt noch.
 4. **Schritt 6:** Druck (F-31, F-32), Tour und Hilfe (F-42).
 5. Warnung nach dem Zurückspielen einer alten Sicherung (Lastenheft Abschnitt 6).

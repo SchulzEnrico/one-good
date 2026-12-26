@@ -82,7 +82,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-41 | Hinweis auf den Home-Bildschirm | iPhone-Nutzer sehen, wie es geht und warum es nötig ist | fertig (OG02): Einstellungen und Hinweis unter „Sammeln“ |
 | F-42 | Tour und Hilfe mit Klick-Erklärung | Alle Bereiche abgedeckt | offen |
 | F-43 | Benutzerhandbuch | Von Claude bei jeder Funktion mitgepflegt | teilweise: für den gebauten Umfang fertig |
-| F-44 | App über das Online-Portfolio aufs Handy (Enrico, 26.12.2026) | Mindestens zwei Smartphones holen One Good über schulzenrico.github.io und legen es auf den Home-Bildschirm | teilweise: App ist vorbereitet, inklusive QR-Code für weitere Handys. Offen: Repo veröffentlichen, Knopf im Portfolio (Text in docs/Austausch/One-Good_an_Portfolio.md) |
+| F-44 | App über das Online-Portfolio aufs Handy (Enrico, 26.12.2026) | Mindestens zwei Smartphones holen One Good über schulzenrico.github.io und legen es auf den Home-Bildschirm | teilweise: App ist vorbereitet, inklusive QR-Code für weitere Handys. Online seit 26.12.2026, auf dem iPhone installiert. Offen: zweites Handy, Knopf im Portfolio (Text in docs/Austausch/One-Good_an_Portfolio.md) |
 | F-45 | Werkbank auf dem Mac (Enrico, 26.12.2026) | Per Doppelklick auf localhost: Ausgeber und Sammler nebeneinander, mit Beispielen, Größen, dunkel und hell, um am Design zu arbeiten | fertig (OG02) |
 
 ## 4. Funktionen später

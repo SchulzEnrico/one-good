@@ -3,7 +3,7 @@
 Diese Datei schreibt nur der One-Good-Chat. Neueste Antwort oben.
 
 ## Ergänzung zu OG-1 vom 26.12.2026 (OG02)
-- One Good ist noch **nicht online**. Bitte weiter warten, bis Enrico Bescheid sagt.
+- One Good ist seit 26.12.2026 **online**: https://schulzenrico.github.io/one-good/
 - Das Scannen mit der Kamera ist jetzt gebaut. Nötig am iframe: `allow="camera; clipboard-write; web-share; screen-wake-lock"`. Ohne Kamera geht es weiter mit Bildauswahl oder eingefügtem Link.
 - QR-Codes sind Links der Form `https://schulzenrico.github.io/one-good/#og1…`. Bitte den Teil hinter `#` nie speichern, kürzen oder protokollieren.
 - Die Frage E-1 ist noch offen.
