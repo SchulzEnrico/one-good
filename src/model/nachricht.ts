@@ -7,7 +7,9 @@ import type { Buchung, EinmalCode, Regel } from './types';
 import { Abgelehnt } from './fehler';
 
 /** Karte aufs Handy des Sammlers. Ohne `karte` ist es das Angebot „Karte holen“ für alle. */
-export interface Einladung { ausgeber: string; name: string; pub: string; vorlage: string; titel: string; symbol: string; farbe: string; r: unknown[]; karte?: string; punkte: number; am: number; wo: string; sig: string }
+export interface Einladung { ausgeber: string; name: string; pub: string; vorlage: string; titel: string; symbol: string; farbe: string; r: unknown[]; karte?: string; punkte: number; am: number; wo: string;
+  /** F-69: Stand der Karte. Damit bringt ein einziger Code Karte und Stempel, auch auf ein Handy, das sie schon hat */ stand?: PostStand; sig: string }
+export interface PostStand { bis: number; fertig: number; codes: string[]; nein: string[]; mit?: Buchung[]; fest?: Record<string, number>; geraete?: Buchung[] }
 /** Wechselnder Code des Sammlers für die Kasse, mit den noch nicht gebuchten Einmal-Codes. */
 export interface KartenCode { karte: string; zeit: number; vorlage?: string; pub?: string; codes?: EinmalCode[]; /** Buchungen, die noch nicht alle Geräte des Ausgebers kennen (F-21) */ mit?: Buchung[]; sig: string }
 /** Stand der Karte, vom Ausgeber unterschrieben. */
@@ -18,7 +20,7 @@ export interface Quittung { karte: string; am: number; punkte: number; ziel: num
 export interface Kopplung { ausgeber: string; name: string; art: string; pub: string; geraet: string; geheim: string; stelle: string; am: number; sig: string }
 /** F-23: verschlüsselter Abgleich für genau ein Gerät. `neu`: Antwort beim Koppeln, das Gerät stellt sich vor. */
 export interface Abgleich { an: string; von: string; am: number; d: string; neu?: { pub: string; name: string }; sig: string }
-export type Nachricht = { t: 'e'; x: Einladung } | { t: 'c'; x: EinmalCode } | { t: 'k'; x: KartenCode } | { t: 'q'; x: Quittung } | { t: 'g'; x: Kopplung } | { t: 'a'; x: Abgleich };
+export type Nachricht = { t: 'e'; x: Einladung } | { t: 'c'; x: EinmalCode; /** Wer die Karte noch nicht hat, bekommt sie gleich mit */ e?: Einladung } | { t: 'k'; x: KartenCode } | { t: 'q'; x: Quittung } | { t: 'g'; x: Kopplung } | { t: 'a'; x: Abgleich };
 
 /** Regeln in Kurzform: Der Sammler braucht nur, was er sieht. */
 export const kurz = (r: Regel[]): unknown[] => r.flatMap((x): unknown[] => {
@@ -60,9 +62,17 @@ const buLang = (a: unknown, karte: string): Buchung => {
   return { v, id, art, karte, n, am, geraet, ...(bezug ? { bezug } : {}), ...(daten ? { daten } : {}), sig };
 };
 const buListe = (x: unknown, karte: string) => (Array.isArray(x) ? x.slice(0, 400).map((b) => buLang(b, karte)) : undefined);
+const einKurz = (x: Einladung): unknown[] => [x.ausgeber, x.name, x.pub, x.vorlage, x.titel, x.symbol, x.farbe, x.r, x.karte ?? 0, x.punkte, x.am, x.wo, x.sig, ...(x.stand ? [[x.stand.bis, x.stand.fertig, x.stand.codes, x.stand.nein, ...(x.stand.mit ? [x.stand.mit.map(buKurz), x.stand.fest, x.stand.geraete?.map(buKurz) ?? []] : [])]] : [])];
+function einLang(a: any[]): Einladung {
+  if (!Array.isArray(a) || [0, 1, 2, 3, 4, 5, 6, 11, 12].some((j) => typeof a[j] !== 'string') || [9, 10].some((j) => typeof a[j] !== 'number') || !Array.isArray(a[7])) throw 0;
+  const st = a[13], karte = a[8] ? String(a[8]) : undefined;
+  if (st && (!Array.isArray(st) || typeof st[0] !== 'number' || typeof st[1] !== 'number' || !Array.isArray(st[2]) || !Array.isArray(st[3]))) throw 0;
+  const stand: PostStand | undefined = st ? { bis: st[0], fertig: st[1], codes: st[2].map(String), nein: st[3].map(String), ...(st[4] ? { mit: buListe(st[4], karte ?? ''), fest: st[5], geraete: buListe(st[6], '') } : {}) } : undefined;
+  return { ausgeber: a[0], name: a[1], pub: a[2], vorlage: a[3], titel: a[4], symbol: a[5], farbe: a[6], r: a[7], karte, punkte: a[9], am: a[10], wo: a[11], ...(stand ? { stand } : {}), sig: a[12] };
+}
 export function schreibe(m: Nachricht): string {
-  const a = m.t === 'e' ? [m.x.ausgeber, m.x.name, m.x.pub, m.x.vorlage, m.x.titel, m.x.symbol, m.x.farbe, m.x.r, m.x.karte ?? 0, m.x.punkte, m.x.am, m.x.wo, m.x.sig]
-    : m.t === 'c' ? [m.x.vorlage, ...codeKurz(m.x)]
+  const a = m.t === 'e' ? einKurz(m.x)
+    : m.t === 'c' ? [m.x.vorlage, ...codeKurz(m.x), ...(m.e ? [einKurz(m.e)] : [])]
     : m.t === 'k' ? [m.x.karte, m.x.vorlage ?? 0, m.x.zeit, m.x.pub ?? 0, m.x.codes ? m.x.codes.map(codeKurz) : 0, m.x.sig, ...(m.x.mit ? [m.x.mit.map(buKurz)] : [])]
     : m.t === 'g' ? [m.x.ausgeber, m.x.name, m.x.art, m.x.pub, m.x.geraet, m.x.geheim, m.x.stelle, m.x.am, m.x.sig]
     : m.t === 'a' ? [m.x.an, m.x.von, m.x.am, m.x.d, m.x.sig, ...(m.x.neu ? [m.x.neu.pub, m.x.neu.name] : [])]
@@ -86,8 +96,8 @@ export function lies(roh: string): Nachricht {
     const str = (...k: number[]) => { for (const j of k) if (typeof a[j] !== 'string') throw 0; };
     const num = (...k: number[]) => { for (const j of k) if (typeof a[j] !== 'number') throw 0; };
     const liste = (x: unknown): any[] => { if (!Array.isArray(x)) throw 0; return x; };
-    if (t === 'e') { str(0, 1, 2, 3, 4, 5, 6, 11, 12); num(9, 10); return { t, x: { ausgeber: a[0], name: a[1], pub: a[2], vorlage: a[3], titel: a[4], symbol: a[5], farbe: a[6], r: liste(a[7]), karte: a[8] ? String(a[8]) : undefined, punkte: a[9], am: a[10], wo: a[11], sig: a[12] } }; }
-    if (t === 'c') { str(0, 1, 4, 5); num(2, 3); return { t, x: codeLang(a.slice(1), a[0]) }; }
+    if (t === 'e') return { t, x: einLang(a) };
+    if (t === 'c') { str(0, 1, 4, 5); num(2, 3); return { t, x: codeLang(a.slice(1), a[0]), ...(a[6] ? { e: einLang(a[6]) } : {}) }; }
     if (t === 'k') { str(0, 5); num(2); return { t, x: { karte: a[0], vorlage: a[1] || undefined, zeit: a[2], pub: a[3] || undefined, codes: a[4] ? liste(a[4]).slice(0, 60).map((c) => codeLang(c, a[1])) : undefined, ...(a[6] ? { mit: buListe(a[6], a[0]) } : {}), sig: a[5] } }; }
     if (t === 'g') { str(0, 1, 2, 3, 4, 5, 6, 8); num(7); return { t, x: { ausgeber: a[0], name: a[1], art: a[2], pub: a[3], geraet: a[4], geheim: a[5], stelle: a[6], am: a[7], sig: a[8] } }; }
     if (t === 'a') { str(0, 1, 3, 4); num(2); if (a[5]) str(5, 6); return { t, x: { an: a[0], von: a[1], am: a[2], d: a[3], ...(a[5] ? { neu: { pub: a[5], name: a[6] } } : {}), sig: a[4] } }; }
@@ -97,9 +107,10 @@ export function lies(roh: string): Nachricht {
 }
 
 /* ---- Große Codes: mehrere Bilder nacheinander ---- */
-const GROSS = 640, STUECK = 420;
+const GROSS = 640, LINK = 900, STUECK = 420;
 export function bilder(s: string): string[] {
-  if (s.length <= GROSS) return [s];
+  // Links bleiben möglichst ein einziges Bild: Nur das liest auch die Kamera-App
+  if (s.length <= (s.includes('#') ? LINK : GROSS)) return [s];
   let h = 5381;
   for (const c of s) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0;
   const n = Math.ceil(s.length / STUECK);

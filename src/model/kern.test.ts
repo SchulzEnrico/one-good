@@ -67,7 +67,7 @@ describe('Angriffe aus Lastenheft Abschnitt 6', () => {
     const nach = await B.codePruefen(b, c, T + 10_000);
     await expect(B.codePruefen(nach, c, T + 20_000)).rejects.toThrow('schon benutzt');
     await expect(B.codePruefen(b, c, T + 5 * MIN)).rejects.toThrow('zu alt');
-    await expect(B.codePruefen(b, await B.kartenCode(k, dieb, T), T)).rejects.toThrow('nicht echt');
+    await expect(B.codePruefen(b, await B.kartenCode(k, dieb, T), T)).rejects.toThrow('anderen Handy');
   });
   it('7: abgelaufen wird nach der Uhr des Ausgebers beurteilt', async () => {
     const { b, k } = await start([{ t: 'gueltig', art: 'nacht', stunde: 6 }]);

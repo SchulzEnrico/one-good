@@ -1,4 +1,4 @@
-"""F-68: Karte und Stempel nur per Nachricht, ohne Kasse und ohne Kamera. Dazu der Weg von Safari in die App auf dem iPhone. Bilder nach /tmp/og."""
+"""F-68, F-69: Karte und Stempel nur per Nachricht, ohne Kasse und ohne Kamera. Der Empfänger tippt nur auf den Link (F-69). Bilder nach /tmp/og."""
 import os, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 os.makedirs('/tmp/og', exist_ok=True)
@@ -20,25 +20,29 @@ try:
         kn = lambda s, n, **x: s.get_by_role('button', name=n, **x)
         def schicke(s, was):
             s.evaluate('window.S=null'); kn(s, was).click(); s.wait_for_function('window.S'); x = s.evaluate('window.S'); return x['text'] + '\n' + x['url']
-        def fuege(s, t): s.evaluate('t=>{window.L=t}', t); kn(s, 'Link einfügen').click()
-        a, k = handy(), handy()
+        a, k = handy(), handy(True)
+        def link(s): return schicke(s, 'Per Nachricht schicken').split()[-1]
+        def tippe(s, l): s.goto('about:blank'); s.goto(l); s.locator('.blick').wait_for(); s.wait_for_timeout(1600)
+        n = lambda s: s.locator('.fenster .abdruck').count()
         a.goto(U); kn(a, 'Erste Karte anlegen').last.click(); a.get_by_label('Name eintragen').fill('Mia'); kn(a, 'Karte anlegen', exact=True).click()
-        kn(a, 'Schicken', exact=True).click(); a.wait_for_timeout(500); a.screenshot(path='/tmp/og/60_schicken_leer.png'); ist('leere Karte: nur „Karte schicken“', kn(a, 'Stempel schicken').count() == 0)
-        t = schicke(a, 'Karte schicken'); url = t.split()[-1]; ist('Link ohne heikle Zeichen', not any(c in url.split('#')[1] for c in "'()*!; "), f'{len(url)} Zeichen'); ist('Kein Name im Text', 'Mia' not in t)
-        k.goto(U); kn(k, 'Ich möchte Stempel sammeln').click(); k.wait_for_timeout(300); k.screenshot(path='/tmp/og/61_einfuegen.png')
-        fuege(k, 'Hallo'); k.get_by_text('kein Code von OneGood').wait_for(); ist('Falscher Text wird erklärt', True)
-        fuege(k, t + '\nBis morgen!'); k.locator('.blick').wait_for(); ist('Karte kommt per Nachricht an', k.locator('.fenster .abdruck').count() == 0); k.keyboard.press('Escape')
-        kn(a, 'Zur Karte').click(); a.locator('.tasten button').nth(1).click(); a.wait_for_timeout(1800); kn(a, 'Schicken', exact=True).click(); a.wait_for_timeout(500); a.screenshot(path='/tmp/og/62_schicken.png')
-        t2 = schicke(a, 'Stempel schicken'); ist('Text nennt den Stand', '2 von 10' in t2, t2.split('\n')[0]); fuege(k, t2); k.locator('.blick').wait_for(); k.wait_for_timeout(1500); ist('Stempel kommen per Nachricht an', k.locator('.fenster .abdruck').count() == 2); k.keyboard.press('Escape')
-        fuege(k, t2); k.locator('.blick').wait_for(); k.wait_for_timeout(800); ist('Doppelt öffnen zählt nicht doppelt', k.locator('.fenster .abdruck').count() == 2); k.keyboard.press('Escape'); k.wait_for_timeout(300); k.screenshot(path='/tmp/og/63_sammler.png')
-        f = handy(); f.goto(U); kn(f, 'Ich möchte Stempel sammeln').click(); fuege(f, t2); f.get_by_text('nicht auf diesem Handy').wait_for(); ist('Fremdes Handy bekommt die Stempel nicht', True)
-        kn(a, 'Zur Karte').click()
-        for _ in range(2): a.locator('.tasten button').last.click(); a.wait_for_timeout(2600)
-        kn(a, 'Einlösen', exact=True).click(force=True); kn(a, 'Ja, einlösen').click(); a.wait_for_timeout(900); kn(a, 'Schicken', exact=True).click(); fuege(k, schicke(a, 'Abschluss-Stempel')); k.locator('.schluss').wait_for(timeout=9000); ist('Einlösen kommt per Nachricht an', True)
-        # iPhone: Der Link öffnet sich in Safari
-        i = handy(True); i.goto(url); i.get_by_text('Für dich').wait_for(); i.wait_for_timeout(400); kn(i, 'Link für die App kopieren').click(); i.wait_for_timeout(300); i.screenshot(path='/tmp/og/64_safari.png'); l = i.evaluate('window.L')
-        ist('Kopierter Link ist vollständig', l == url or l.startswith(U + '#og1e')); kn(i, 'hier in Safari').click(); i.locator('.blick').wait_for(); ist('Safari auf Wunsch', True)
-        n = handy(); n.goto(U); kn(n, 'Ich möchte Stempel sammeln').click(); fuege(n, l); n.locator('.blick').wait_for(); ist('Kopierter Link öffnet die Karte in der App', True)
+        kn(a, 'Aufs Handy').click(); a.wait_for_timeout(500); a.screenshot(path='/tmp/og/60_geben.png')
+        t = schicke(a, 'Per Nachricht schicken'); url = t.split()[-1]; ist('Link ohne heikle Zeichen', not any(c in url.split('#')[1] for c in "'()*!; "), f'{len(url)} Zeichen'); ist('Kein Name im Text', 'Mia' not in t)
+        ist('Ein einziges QR-Bild, auch für die Kamera-App', 'Der Code wechselt' not in a.locator('.qr').inner_text())
+        tippe(k, url); ist('iPhone: Link antippen genügt, die Karte ist offen', n(k) == 0 and k.get_by_role('button', name='Kopier').count() == 0); k.screenshot(path='/tmp/og/61_safari.png')
+        kn(a, 'Zur Karte').click(); a.locator('.tasten button').nth(1).click(); kn(a, 'Per Nachricht schicken').wait_for(); a.wait_for_timeout(500); a.screenshot(path='/tmp/og/62_nach_stempel.png'); ist('Nach dem Stempeln erscheint der Code von selbst', True)
+        t2 = schicke(a, 'Per Nachricht schicken'); ist('Text nennt den Stand', '2 von 10' in t2, t2.split('\n')[0]); l2 = t2.split()[-1]; tippe(k, l2); ist('Stempel kommen mit einem Tipp an', n(k) == 2)
+        tippe(k, l2); ist('Doppelt öffnen zählt nicht doppelt', n(k) == 2); tippe(k, url); ist('Älterer Link zeigt den neuen Stand', n(k) == 2); k.screenshot(path='/tmp/og/63_sammler.png')
+        f = handy(); tippe(f, l2); ist('Leerer Speicher: Ein Link bringt alles zurück', n(f) == 2)
+        f.keyboard.press('Escape'); f.evaluate('t=>{window.L=t}', 'Schau mal: ' + url + '\nBis morgen!'); kn(f, 'Link einfügen').click(); f.locator('.blick').wait_for(); ist('Einfügen geht weiterhin', True)
+        for _ in range(2): kn(a, 'Zur Karte').click(); a.locator('.tasten button').last.click(); kn(a, 'Per Nachricht schicken').wait_for(timeout=9000); a.wait_for_timeout(400)
+        kn(a, 'Zur Karte').click(); kn(a, 'Einlösen', exact=True).click(force=True); kn(a, 'Ja, einlösen').click(); a.get_by_text('Abschluss-Stempel').wait_for(); a.wait_for_timeout(500); tippe(k, link(a)); k.locator('.schluss').wait_for(timeout=9000); ist('Einlösen kommt mit einem Tipp an', True)
+        # Laden: ein Code für Karte und Stempel
+        a.keyboard.press('Escape'); kn(a, 'Stempel geben').click(); a.wait_for_timeout(600); a.screenshot(path='/tmp/og/64_stempel_geben.png'); ist('Stempel-Code ist ein einziges Bild', 'Der Code wechselt' not in a.locator('.qr').inner_text())
+        l3 = link(a); g = handy(True); tippe(g, l3); ist('Neuer Kunde: ein Scan bringt Karte und Stempel', n(g) == 1); g.screenshot(path='/tmp/og/65_kunde.png')
+        kn(a, 'Nächster Code').click(); a.wait_for_timeout(500); tippe(g, link(a)); ist('Zweiter Stempel landet auf derselben Karte', n(g) == 2)
+        g.goto('about:blank'); g.goto(l3); g.get_by_text('hast du schon').wait_for(); ist('Derselbe Code zählt nicht zweimal', True)
+        # Antippen des großen Stempels
+        a.keyboard.press('Escape'); kn(a, 'Neue Karte').click(); kn(a, 'Kaffeekarte').click(); kn(a, 'Karte anlegen', exact=True).click(); a.locator('.stempelplatz').wait_for(); a.wait_for_timeout(400); a.locator('.stempelplatz').click(); a.wait_for_timeout(1500); ist('Großer Stempel stempelt bei einer Aufgabe', n(a) == 1); ist('Ohne anderes Handy kein Code', a.locator('.qr').count() == 0); a.screenshot(path='/tmp/og/66_karte.png')
         for w in (320, 390, 1280):
             for s in (a, k): s.set_viewport_size({'width': w, 'height': 780}); s.wait_for_timeout(200); ist(f'passt in {w}', s.evaluate("[...document.querySelectorAll('dialog[open] button, main button')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth+1)"))
         ist('keine Fehler in der Konsole', not log, str(log[:3]))

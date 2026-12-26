@@ -117,7 +117,7 @@ export const TOLERANZ = 90_000;
 export const kartenCode = (karte: string, s: Schluessel, zeit: number, mehr: Pick<KartenCode, 'vorlage' | 'pub' | 'codes' | 'mit'> = {}): Promise<KartenCode> => unterschreibe({ karte, zeit, ...mehr }, s);
 export async function codePruefen(b: Stempelbuch, c: KartenCode, jetzt: number): Promise<Stempelbuch> {
   const { pubs } = await standVon(b, c.karte, jetzt);
-  if (!(await Promise.all(pubs.map((p) => echt(c, p)))).some(Boolean)) halt('Dieser Karten-Code ist nicht echt.');
+  if (!(await Promise.all(pubs.map((p) => echt(c, p)))).some(Boolean)) halt('Diese Karte ist mit einem anderen Handy verbunden. Bei einem neuen Handy: Karte öffnen, „Aufs Handy“, „Altes Handy trennen“.');
   if (Math.abs(jetzt - c.zeit) > TOLERANZ) halt('Dieser Karten-Code ist zu alt. Bitte die App öffnen, kein Bildschirmfoto.');
   if ((b.gesehen[c.karte] ?? 0) >= c.zeit) halt('Dieser Karten-Code wurde gerade schon benutzt. Gleich erscheint ein neuer.');
   return { ...b, gesehen: { ...b.gesehen, [c.karte]: c.zeit } };
@@ -154,19 +154,21 @@ export async function kasse(b: Stempelbuch, s: Schluessel, c: KartenCode, am: nu
   }
   return [b, { karte: c.karte, neu, gebucht, mit, nein }];
 }
+const gebuchteCodes = (st: Stand): string[] => st.zeilen.filter((z) => z.zaehlt && z.b.art === 'stempel' && z.b.bezug).slice(-30).map((z) => z.b.bezug!.slice(0, 8));
 /** Stand zum Mitnehmen: Der Sammler scannt ihn und sieht seine Stempel, nach dem Einlösen den Abschluss-Stempel (F-13). */
 export async function quittung(b: Stempelbuch, s: Schluessel, id: string, am: number, nein: string[] = []): Promise<Quittung> {
   const st = await standVon(b, id, am);
-  const codes = st.zeilen.filter((z) => z.zaehlt && z.b.art === 'stempel' && z.b.bezug).slice(-30).map((z) => z.b.bezug!.slice(0, 8));
+  const codes = gebuchteCodes(st);
   return unterschreibe({ karte: id, am, punkte: st.punkte, ziel: st.ziel, praemie: hauptpraemie(st.regeln), bis: Number.isFinite(st.bis) ? st.bis : 0, fertig: st.abgeschlossen?.am ?? 0, codes, nein: nein.map((x) => x.slice(0, 8)), geraet: s.id, ...(aktive(b).length > 1 ? { mit: mitnehmen(b, id, s.id), fest: watermark(b, s.id), geraete: vorstellungen(b), wo: b.ausgeber.geraete.find((g) => g.id === st.einloeser)?.name ?? '' } : {}) }, s);
 }
 /** QR-Code „Aufs Handy“ (mit Kartennummer) oder „Karte holen“ (nur Vorlage, für alle gleich). */
-export async function einladung(b: Stempelbuch, s: Schluessel, von: { karte: string } | { vorlage: string }, am: number): Promise<Einladung> {
+export async function einladung(b: Stempelbuch, s: Schluessel, von: { karte: string } | { vorlage: string }, am: number, nein: string[] = []): Promise<Einladung> {
   const st = 'karte' in von ? await standVon(b, von.karte, am) : undefined;
   const vid = 'karte' in von ? finde(b, von.karte).vorlage : von.vorlage;
   const v = b.vorlagen.find((x) => x.id === vid) ?? halt('Diese Vorlage gibt es nicht.');
   const stelle = aktive(b).length > 1 ? b.ausgeber.geraete.find((g) => g.id === (st?.einloeser ?? b.ausgeber.einloesestelle))?.name : undefined;
-  return unterschreibe({ ausgeber: b.ausgeber.id, name: b.ausgeber.name, pub: s.pub, vorlage: v.id, titel: v.name, symbol: v.symbol, farbe: v.farbe, r: kurz(st?.regeln ?? v.regeln), karte: 'karte' in von ? von.karte : undefined, punkte: st?.punkte ?? 0, am, wo: stelle ?? '' }, s);
+  return unterschreibe({ ausgeber: b.ausgeber.id, name: b.ausgeber.name, pub: s.pub, vorlage: v.id, titel: v.name, symbol: v.symbol, farbe: v.farbe, r: kurz(st?.regeln ?? v.regeln), karte: 'karte' in von ? von.karte : undefined, punkte: st?.punkte ?? 0, am, wo: stelle ?? '',
+    ...(st && 'karte' in von ? { stand: { bis: Number.isFinite(st.bis) ? st.bis : 0, fertig: st.abgeschlossen?.am ?? 0, codes: gebuchteCodes(st), nein: nein.map((x) => x.slice(0, 8)), ...(aktive(b).length > 1 ? { mit: mitnehmen(b, von.karte, s.id), fest: watermark(b, s.id), geraete: vorstellungen(b) } : {}) } } : {}) }, s);
 }
 
 /* ---- Mehrere Geräte (F-20, F-23) ---- */

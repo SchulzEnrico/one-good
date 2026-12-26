@@ -54,12 +54,12 @@ try:
         knopf(p2, 'Code scannen').click(); lies(a, p2, knopf(p2, 'Als Datei schicken')); knopf(a, 'Danach dessen Code scannen').click(); lies(p2, a, a.get_by_text('Alles auf einem Stand')); ist('Abgleich in beide Richtungen', '2-mal gestempelt' in a.locator('.jubel').inner_text()); knopf(a, 'Fertig').click(); knopf(p2, 'Fertig').click()
         p2.locator('.stapel .griff').first.click(); knopf(p2, 'Einlösen', True).click(force=True); knopf(p2, 'Ja, einlösen').click(); p2.get_by_text('ist eingelöst').wait_for(); ist('Papa löst nach der Weitergabe ein', True); p2.keyboard.press('Escape')
         # Selbst geholte Karte: Das Handy des Kunden trägt die Stempel von Gerät zu Gerät
-        knopf(a, 'Selbstscan').click(); e = qr(a, '/tmp/og/m1.png'); a.keyboard.press('Escape')
+        knopf(a, 'Stempel geben').click(); knopf(a, 'Der Code gibt').click(); a.wait_for_timeout(400); e = qr(a, '/tmp/og/m1.png'); a.keyboard.press('Escape')
         k.goto(U); knopf(k, 'Ich möchte Stempel sammeln').click(); knopf(k, 'Scannen').click(); scanne(k, e); k.locator('.blick').wait_for()
         def besuch(s, was):
             knopf(s, 'Kasse').click(); lies(k, s, s.locator('.tasten')); b1 = s.locator('.bon').inner_text(); s.locator('.tasten button').first.click(); s.locator('.qr__bild').wait_for()
             if was: s.wait_for_timeout(300); s.screenshot(path=f'/tmp/og/{was}.png')
-            knopf(k, 'Quittung scannen').click(); lies(s, k, k.locator('.blick')); k.wait_for_timeout(1500); s.keyboard.press('Escape'); return b1
+            knopf(k, 'Stempel scannen').click(); lies(s, k, k.locator('.blick')); k.wait_for_timeout(1500); s.keyboard.press('Escape'); return b1
         besuch(a, ''); t = besuch(p2, '58_quittung'); ist('Papas Handy bekommt den Stempel vom Kunden', 'von anderen Geräten mitgebracht' in t, t); besuch(a, '')
         ist('Der Kunde hat alle 3 Stempel', k.locator('.fenster .abdruck').count() == 3); k.screenshot(path='/tmp/og/59_kunde.png')
         # Entfernen

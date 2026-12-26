@@ -8,39 +8,36 @@ Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen A
 ## Aufs Handy holen
 1. https://schulzenrico.github.io/one-good/ auf dem Handy öffnen, sobald OneGood online ist.
 2. **iPhone:** in Safari „Teilen“, dann „Zum Home-Bildschirm“. **Android:** Einstellungen › „Auf diesem Gerät installieren“, oder im Menü des Browsers „App installieren“.
-3. OneGood danach immer über das neue Symbol öffnen. Auf dem iPhone haben Safari und die App getrennte Speicher, deshalb zuerst installieren und dann Karten holen.
+3. OneGood danach immer über das neue Symbol öffnen. Auf dem iPhone haben Safari und die App getrennte Speicher. Zum Ausgeben die App nehmen, zum Sammeln genügt Safari.
 4. Für weitere Handys: Einstellungen › „Auf ein weiteres Handy bringen“ zeigt einen QR-Code.
 
 ## Ausgeben oder Sammeln
-Das Rad oben schaltet um. **Ausgeben:** Du vergibst Stempel. **Sammeln:** Du bekommst welche. Ein Handy kann beides.
+Das Rad oben schaltet um: antippen oder mit dem Finger drehen. **Ausgeben:** Du vergibst Stempel. **Sammeln:** Du bekommst welche. Ein Handy kann beides.
 
-## Eine Karte aufs Handy des Sammlers
-1. Ausgeber: Karte öffnen, „Aufs Handy“.
-2. Sammler: „Sammeln“, dann „Scannen“. Die Karte ist da, mit allen Stempeln.
+## Karte und Stempel aufs andere Handy
+Ein einziger Code bringt immer alles: die Karte und ihre Stempel.
 
-### Per Nachricht schicken
-1. Karte öffnen, „Schicken“.
-2. Beim ersten Mal: „Karte schicken“ und zum Beispiel WhatsApp wählen. Die Karte kommt mit allen Stempeln an, die schon darauf sind.
-3. Nach jedem Stempeln: „Stempel schicken“. Der Link zählt nur auf dem Handy, das diese Karte hat. Doppelt antippen schadet nicht.
+1. Karte öffnen, „Aufs Handy“. Liegt die Karte schon auf einem anderen Handy, erscheint der Code nach jedem Stempeln von selbst.
+2. **Steht ihr nebeneinander:** Der andere scannt den Code einmal, mit der Kamera oder in OneGood unter „Sammeln“ › „Scannen“.
+3. **Sonst:** „Per Nachricht schicken“ und zum Beispiel WhatsApp wählen. Der andere tippt nur auf den Link.
 
-**Auf dem iPhone** öffnet sich ein Link immer in Safari, nie in der App. Darum fragt OneGood dort nach: „Link für die App kopieren“, dann die App öffnen, „Sammeln“, „Link einfügen“. Auf Android öffnet sich die Karte direkt.
+Der Stempel zählt in deinem Stempelbuch sofort, auch wenn der andere nicht scannt. Verpasst? Der nächste Code oder Link bringt alles mit. Doppelt scannen schadet nicht.
 
-Wer den Link einer Karte hat, kann sie holen. Schick ihn nur der Person, der sie gehört.
+**iPhone:** Links und Kamera öffnen die Karte in Safari. Zum Sammeln ist die App nicht nötig. Karten in Safari und in der App sind getrennt, darum am besten bei einem von beiden bleiben. Safari kann Daten löschen, wenn du die Seite länger nicht öffnest. Dann den letzten Link noch einmal antippen, und alles ist wieder da.
 
-Unter „Selbstscan“ gibt es „Per Nachricht schicken“ auch für einen einzelnen Stempel ohne bestimmte Karte. Bei einem neuen Handy zuerst „Aufs Handy“ › „Altes Handy trennen“.
+Wer den Link einer Karte hat, kann sie ansehen. Schick ihn nur der Person, der sie gehört. Bei einem neuen Handy: „Aufs Handy“ › „Altes Handy trennen“.
 
-## Kasse
+## Stempel geben (Laden, Club, Gäste)
+1. „Stempel geben“ antippen, Karte und Anzahl wählen.
+2. Der Kunde scannt den Code einmal. Wer die Karte noch nicht hat, bekommt sie gleich dazu.
+3. „Nächster Code“ für den nächsten Stempel. Jeder Code gilt genau einmal.
+
+„Nur die Karte“ ergibt einen Code zum Aushängen. Ist eine Karte voll, beginnt mit dem nächsten Stempel eine neue. Karten mit Namen stempelst du direkt in der Karte.
+
+## Kasse: Einlösen
 1. Der Sammler öffnet seine Karte. Darunter steht sein Karten-Code, der alle 15 Sekunden wechselt.
-2. Ausgeber: „Kasse“ antippen und den Code scannen.
-3. Stempeln oder einlösen. Danach erscheint die Quittung.
-4. Der Sammler tippt auf „Quittung scannen“. Jetzt landen die Stempel auf seiner Karte, nach dem Einlösen der Abschluss-Stempel.
-
-Quittung verpasst? Kein Stempel ist verloren. Die nächste Quittung bringt alles mit.
-
-## Selbstscan
-- **Eine neue Karte:** Dieser Code darf offen aushängen. Jeder holt sich damit eine eigene, leere Karte.
-- **Stempel:** Jeder Code gilt genau einmal. „Nächster Code“ macht einen neuen.
-- Beim Sammler sind diese Stempel zuerst gestrichelt, also vorgemerkt. Sie zählen, sobald die Kasse seinen Karten-Code gescannt hat.
+2. „Kasse“ antippen und den Code scannen. Jetzt prüft OneGood auch die Stempel aus „Stempel geben“.
+3. „Einlösen“. Danach erscheint ein Code, mit dem auch die Karte des Sammlers als eingelöst gilt. Scannt er ihn nicht, kann er trotzdem kein zweites Mal einlösen.
 
 ## Mehrere Geräte
 Mama und Papa oder zwei Kassen stempeln dieselben Karten, ohne Internet.

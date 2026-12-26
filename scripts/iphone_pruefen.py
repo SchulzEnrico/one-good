@@ -41,13 +41,11 @@ try:
     v.load_uri('http://localhost:2916/one-good/'); warte(2500)
     tippe('Einstellungen'); fenster('Einstellungen')
     rad = "const r=document.querySelector('dialog[open] .rad'),b=r.getBoundingClientRect(),w=r.innerText.trim();"
-    def wische(dy):
-        js(rad + f"const p=(t,y)=>r.dispatchEvent(new PointerEvent(t,{{bubbles:true,cancelable:true,pointerId:1,pointerType:'touch',isPrimary:true,clientX:b.left+40,clientY:y}}));const y=b.top+20;p('pointerdown',y);for(let i=1;i<=6;i++)p('pointermove',y+{dy}*i/6);p('pointerup',y+{dy});r.click()"); warte(300)
-        return js(rad + 'return w')
-    ist('Rad: Wischen nach oben schaltet weiter', wische(-34) == 'hell'); ist('Rad: Wischen nach unten schaltet zurück', wische(34) == 'dunkel')
-    ist('Rad: langes Wischen schaltet mehrmals', wische(-64) == 'wie das Gerät'); wische(64)
-    ist('Rad: Finger bewegt nicht die Seite', js(rad + "return getComputedStyle(r).touchAction") == 'none')
-    js(rad + 'r.click()'); warte(300); ist('Rad: Antippen schaltet weiter', js(rad + 'return w') == 'hell'); wische(34)
+    def rolle(stufen):  # wie der Browser beim Wischen: Das Band rollt, der Wert folgt
+        js("const b=document.querySelector('dialog[open] .rad__band');b.dispatchEvent(new Event('touchstart'));b.scrollTop+=b.clientHeight*%s" % stufen); warte(600)
+        return js("const b=document.querySelector('dialog[open] .rad__band');return [b.children[Math.round(b.scrollTop/b.clientHeight)].textContent,document.querySelector('dialog[open] .rad').getAttribute('aria-label').split(': ')[1].split('.')[0]]")
+    ist('Rad: Wischen schaltet weiter', rolle(1) == ['hell'] * 2); ist('Rad: rastet nach halbem Weg ein', rolle(0.7) == ['wie das Gerät'] * 2); ist('Rad: bis zum Anfang zurück', rolle(-2) == ['dunkel'] * 2)
+    js(rad + 'r.click()'); warte(700); ist('Rad: Antippen schaltet weiter', rolle(0) == ['hell'] * 2); rolle(-1)
     # iPhone-App: Bildschirm 62 Punkte höher als gemeldet. Das Ende des Inhalts muss trotzdem im gemeldeten Teil liegen
     r = js("document.documentElement.style.setProperty('--fehlt','62px');const d=document.querySelector('dialog[open]'),l=d.querySelector('.fenster__leib');l.scrollTop=9999;const u=l.firstElementChild.getBoundingClientRect().bottom;const e=[d.offsetHeight-innerHeight,u-innerHeight];l.scrollTop=0;document.documentElement.style.setProperty('--fehlt','0px');return e")
     ist('Streifen unten gefüllt, Ende bleibt erreichbar', r[0] == 62 and r[1] <= 0, str(r))
@@ -63,7 +61,7 @@ try:
     ist('App lässt sich ohne Fenster scrollen', js("scrollTo(0,300);return scrollY") > 100)
     vor = js('return scrollY'); tippe('Einstellungen'); tippe('Schließen'); nach = js('return scrollY'); ist('Nach dem Schließen an derselben Stelle', nach == vor, f'{vor} → {nach}')
     tippe('Kasse'); fenster('Kasse'); tippe('Schließen')
-    tippe('Selbstscan'); fenster('Selbstscan'); tippe('Schließen')
+    tippe('Stempel geben'); fenster('Stempel geben'); tippe('Schließen')
     js("document.querySelector('.stapel .griff').click()"); warte(700); tippe('Weglegen')
     js("document.querySelector('.weg').open=true"); tippe('löschen'); fenster('Karte löschen', True); tippe('Behalten')
 finally:

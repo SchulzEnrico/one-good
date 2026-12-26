@@ -30,9 +30,9 @@ export function QrFolge({ text, name, hinweis, teilen }: { text: string; name: s
   const { d, n } = useMemo(() => qrPath(teile[i % teile.length], 4), [teile, i]);
   return (
     <div className="qr">
+      {teilen && <><button type="button" className="los qr__senden" onClick={() => void sende(teilen, text, melde)}><Icon n="teilen" g={20} />Per Nachricht schicken</button><p className="meldung" role="status">{m}</p></>}
       <svg className="qr__bild" viewBox={`0 0 ${n} ${n}`} role="img" aria-label={`QR-Code: ${name}`} shapeRendering="crispEdges"><rect width={n} height={n} fill="#fff" /><path d={d} fill="#000" /></svg>
       <p className="qr__hinweis">{hinweis}{teile.length > 1 && ' Der Code wechselt. Das andere Gerät einfach ruhig davorhalten.'}</p>
-      {teilen && <><button type="button" className="knopf" onClick={() => void sende(teilen, text, melde)}><Icon n="teilen" g={20} />Per Nachricht schicken</button><p className="meldung" role="status">{m}</p></>}
     </div>
   );
 }
@@ -51,28 +51,16 @@ export function useCode(f: () => Promise<string>, von: unknown, alle = 0): [stri
   }, [von, alle]);
   return [text, fehler];
 }
-export function QuittungZeigen({ karte, nein }: { karte: string; nein?: string[] }) {
-  const [text, fehler] = useCode(async () => { const i = await laden(); return alsText({ t: 'q', x: await B.quittung(i.buch, i.schluessel, karte, Date.now(), nein) }); }, karte);
-  return <><h3 className="qr__titel">Quittung</h3>{fehler ? <p className="fehler">{fehler}</p> : text && <QrFolge text={text} name="Quittung" hinweis="Der Sammler scannt sie mit OneGood. Dann sind die Stempel auf seinem Handy." />}</>;
-}
-export function Einladen({ karte, pubs, tue }: { karte: string; pubs: number; tue: Tue }) {
-  const [text, fehler] = useCode(async () => { const i = await laden(); return alsText({ t: 'e', x: await B.einladung(i.buch, i.schluessel, { karte }, Date.now()) }); }, pubs);
-  if (pubs) return <><h3 className="qr__titel">Schon verbunden</h3><p className="hinweis">Diese Karte liegt schon auf einem Handy. Bei einem neuen Handy trennst du das alte zuerst. Die Stempel bleiben.</p><div className="leiste leiste--luft"><button type="button" onClick={() => void tue((b, s) => B.verbinden(b, s, karte, '', Date.now()))}><Icon n="handy" g={20} />Altes Handy trennen</button></div></>;
-  return <><h3 className="qr__titel">Karte aufs Handy</h3>{fehler ? <p className="fehler">{fehler}</p> : text && <QrFolge text={text} name="Karte aufs Handy" hinweis="Nur der Person zeigen, der die Karte gehört. Sie scannt den Code in OneGood unter „Sammeln“." teilen="Eine Stempelkarte für dich. Antippen und holen:" />}</>;
-}
-/** F-68: Karte oder Stempel per Nachricht. Die Quittung zählt nur auf dem Handy, das diese Karte hat. */
-export function Schicken({ karte, titel, s, zurKarte }: { karte: string; titel: string; s: Stand; zurKarte: () => void }) {
-  const [m, melde] = useMeldung();
-  const weg = s.pubs.length > 0 || !!s.abgeschlossen, stempel = s.punkte > 0 || !!s.abgeschlossen;
-  const [einl, f1] = useCode(async () => { const i = await laden(); return weg ? '' : alsText({ t: 'e', x: await B.einladung(i.buch, i.schluessel, { karte }, Date.now()) }); }, `${karte} ${s.punkte} ${weg}`);
-  const [quit, f2] = useCode(async () => { const i = await laden(); return alsText({ t: 'q', x: await B.quittung(i.buch, i.schluessel, karte, Date.now()) }); }, `${karte} ${s.punkte} ${!!s.abgeschlossen}`);
-  const stand = s.abgeschlossen ? `Deine Karte „${titel}“ ist eingelöst.` : s.voll ? `Deine Karte „${titel}“ ist voll. Du hast einen gut!` : `Neue Stempel für „${titel}“: Du hast jetzt ${s.punkte} von ${s.ziel}.`;
-  return <><h3 className="qr__titel">Per Nachricht schicken</h3>
-    <div className="tasten schicken">
-      {!weg && <button type="button" disabled={!einl} onClick={() => void sende(`Eine Stempelkarte für dich: „${titel}“. Antippen und holen:`, einl, melde)}><span>Karte schicken<small>{s.punkte ? 'Zum ersten Mal, mit allen Stempeln darauf' : 'Zum ersten Mal, zum Beispiel über WhatsApp'}</small></span><Icon n="handy" /></button>}
-      {stempel && <button type="button" disabled={!quit} onClick={() => void sende(stand, quit, melde)}><span>{s.abgeschlossen ? 'Abschluss-Stempel schicken' : 'Stempel schicken'}<small>Die Karte ist schon auf dem anderen Handy</small></span><Icon n="teilen" /></button>}
-    </div>
-    <p className="fehler">{f1 || f2}</p><p className="meldung" role="status">{m}</p>
-    {!weg && <p className="hinweis hinweis--mitte hinweis--eng">Nur an die Person schicken, der die Karte gehört. Wer den Link hat, kann die Karte holen.</p>}
-    <div className="leiste"><button type="button" onClick={zurKarte}>Zur Karte</button></div></>;
+const GETEILT = 'onegood.geteilt';
+const geteilte = (): string[] => { try { return JSON.parse(localStorage.getItem(GETEILT) ?? '[]') as string[]; } catch { return []; } };
+/** Liegt die Karte auch auf einem anderen Handy? Dann erscheint nach jedem Stempel gleich der Code. Nur auf diesem Gerät gemerkt. */
+export const istGeteilt = (karte: string) => geteilte().includes(karte);
+/** F-69: ein Code für alles. Einmal scannen oder den Link antippen, und die Karte ist mit allen Stempeln da. */
+export function Geben({ karte, titel, s, nein, tue }: { karte: string; titel: string; s: Stand; nein?: string[]; tue: Tue }) {
+  const [text, fehler] = useCode(async () => { const i = await laden(); return alsText({ t: 'e', x: await B.einladung(i.buch, i.schluessel, { karte }, Date.now(), nein) }); }, `${karte} ${s.punkte} ${!!s.abgeschlossen} ${s.pubs.length}`);
+  useEffect(() => { try { if (!istGeteilt(karte)) localStorage.setItem(GETEILT, JSON.stringify([...geteilte(), karte].slice(-500))); } catch { /* ohne Speicher geht es auch */ } }, [karte]);
+  const nachricht = s.abgeschlossen ? `Deine Karte „${titel}“ ist eingelöst.` : s.voll ? `Deine Karte „${titel}“ ist voll. Du hast einen gut!` : s.punkte ? `Deine Karte „${titel}“ hat jetzt ${s.punkte} von ${s.ziel} Stempeln. Antippen und ansehen:` : `Eine Stempelkarte für dich: „${titel}“. Antippen und holen:`;
+  return <><h3 className="qr__titel">{s.abgeschlossen ? 'Abschluss-Stempel mitgeben' : s.punkte ? 'Stempel aufs andere Handy' : 'Karte aufs andere Handy'}</h3>
+    {fehler ? <p className="fehler">{fehler}</p> : text && <QrFolge text={text} name="Aufs andere Handy" hinweis="Einmal mit der Kamera scannen oder schicken. Die Karte kommt mit allen Stempeln an." teilen={nachricht} />}
+    {s.pubs.length > 0 && !s.abgeschlossen && <button type="button" className="knopf knopf--still knopf--mitte" onClick={() => void tue((b, k) => B.verbinden(b, k, karte, '', Date.now()))}>Neues Handy? Altes Handy trennen</button>}</>;
 }

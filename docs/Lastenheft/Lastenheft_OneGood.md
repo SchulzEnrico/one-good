@@ -57,7 +57,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | Nr. | Funktion | Fertig, wenn | Status |
 | --- | --- | --- | --- |
 | F-10 | Kassenmodus | Ausgeber scannt den wechselnden Karten-Code, bucht und zeigt eine Quittung als QR-Code | fertig (OG02) |
-| F-11 | Selbstscan | Einmal-Code mit Seriennummer und Unterschrift. Jede Seriennummer zählt genau einmal | fertig (OG02). Beim Sammler zuerst vorgemerkt, die Kasse bucht endgültig |
+| F-11 | Selbstscan | Einmal-Code mit Seriennummer und Unterschrift. Jede Seriennummer zählt genau einmal | fertig (OG02). Heißt seit 0.6.0 „Stempel geben“. Beim Sammler sofort zu sehen, die Kasse prüft beim Einlösen |
 | F-12 | Einlösen | Erst Eintrag ins Stempelbuch mit Kartennummer, Prämie und Uhrzeit, dann Prämie | fertig (OG02, mehrere Geräte OG04) |
 | F-13 | Abschluss-Stempel | Sammler scannt den Einlöse-Code. Die Karte bekommt den Zusatzstempel (bei 10 den 11.) und wird ungültig | fertig (OG02) |
 | F-14 | Einlösestelle | Der Ausgeber legt ein Gerät fest. Die Karte zeigt dem Sammler, wo er einlösen kann | fertig (OG04): für neue Karten unter „Mehrere Geräte“, für eine laufende Karte an der Karte unter „Einlösestelle“ |
@@ -79,7 +79,9 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-30 | Übersicht aller Karten | Stand, Prämie, Gültigkeit und Einlösestelle auf einen Blick | fertig (OG02) |
 | F-31 | Gedruckte Karte | Druckseite mit QR-Code, auch als Papierarmband. Hinweis „kopierbar, nur für kleine Prämien“ | offen |
 | F-32 | Festes Code-Bild für die Uhr | Bild speichern, gleicher Hinweis wie F-31 | offen |
-| F-68 | Karte und Stempel per Nachricht schicken (Enrico, 26.12.2026) | An der Karte: „Schicken“ mit „Karte schicken“ und „Stempel schicken“ über die Teilen-Funktion des Geräts. Stempel zählen nur auf dem Handy mit dieser Karte. iPhone: Link aus Safari in die App mitnehmen | fertig (OG05), echte Handys offen |
+| F-68 | Karte und Stempel per Nachricht schicken (Enrico, 26.12.2026) | An der Karte: „Aufs Handy“ › „Per Nachricht schicken“ über die Teilen-Funktion des Geräts. Der Empfänger tippt nur auf den Link, kein Kopieren und Einfügen | fertig (OG05), auf zwei Handys bestätigt, seit 0.6.0 vereinfacht |
+| F-69 | Ein Code für alles, einmal scannen (Enrico, 26.12.2026: „umständlich und überhaupt nicht intuitiv“) | Karte, Stempel und Abschluss-Stempel stecken in einem Code. Keine getrennte Quittung mehr. „Stempel geben“ bringt neuen Kunden die Karte gleich mit | fertig (OG05), echte Handys offen |
+| F-70 | Handstempel antippen (Enrico, 26.12.2026: „wie geht das Stempeln?“) | Eine Aufgabe: stempelt direkt. Mehrere: Die Aufgaben heben sich hervor. Text: „Tippe an, was geschafft ist.“ | fertig (OG05) |
 
 ### Daten und Rahmen
 
@@ -130,7 +132,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | NF-05 | Alle Speichernamen beginnen mit „onegood.“ oder „one-good-“. Andere Speichernamen werden nie angefasst |
 | NF-06 | Vollständig per Tastatur bedienbar, Beschriftungen für Vorleseprogramme, ausreichender Kontrast |
 | NF-07 | Neumorph-Stil wie ES-zen, dunkel als Standard, hell wählbar. Knöpfe stehen hervor, Werte sind eingesenkt. Seit 26.12.2026 (Enrico: „schön neumorph“): alles aus einer Fläche, Open Sans, Chromkanten und Rostrot wie Portfolio und E-Sources, Farbe nur in den Stempeln und im Bild der Karte, wichtigste Knöpfe am Handy unten. Zweiter Entwurf (OG03, Urteil von Enrico offen): mehr Tiefe, Bild der Karte als Medaillon, volle Karten mit rotem „voll!“, Umschalt-Räder neben ihrem Namen, Handstempel mit graviertem Bild auf Stempelkissen, Leiste unten als feste Platte |
-| NF-08 | X zum Schließen oben links. Löschen immer rot. Umschalter als Umschalt-Rad wie in E-Sources. Am Handy auch durch Wischen, ohne dass sich die Seite bewegt (Enrico, 26.12.2026) |
+| NF-08 | X zum Schließen oben links. Löschen immer rot. Umschalter als Umschalt-Rad wie in E-Sources. Am Handy auch durch Wischen, ohne dass sich die Seite bewegt. Gebaut wie in ES-zen: Die Werte rollen mit dem Finger, haben Schwung und rasten ein (Enrico, 26.12.2026) |
 | NF-09 | Meldungen am Ort des Geschehens, höchstens 2 Sekunden |
 | NF-10 | Keine Silbentrennung, gut lesbar auf iPhone, iPad, Laptop und großen Monitoren |
 | NF-16 | Fenster am Handy (Enrico, 26.12.2026): Jedes Fenster füllt den Bildschirm bis unten, sein Inhalt scrollt, die App dahinter steht still. Nur kurze Rückfragen bleiben klein. Geprüft in WebKit, der Browser-Technik des iPhones (`scripts/iphone_pruefen.py`) |
@@ -164,6 +166,9 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 - Wird die Einlösestelle geändert, gilt das auf dem anderen Gerät erst nach dem Abgleich.
 - Mitgebrachte Stempel eines entfernten Geräts zählen nicht, auch ehrliche. Es könnte zurückdatieren.
 - Ein entferntes Gerät kennt den gemeinsamen Schlüssel weiter. Es kann nichts mehr buchen, aber einen abgefilmten Abgleich lesen.
+- Links und Kamera öffnen auf dem iPhone immer Safari, nie die App vom Home-Bildschirm. Das lässt sich ohne Store-App nicht ändern (F-63). Safari kann Daten nach etwa sieben Tagen ohne Besuch löschen. Darum bringt jeder Link den ganzen Stand mit.
+- Ohne Server erfährt ein Handy nichts von selbst. Einmal scannen oder einen Link antippen bleibt nötig.
+- Ob zum Stempeln gescannt werden muss, hat Enrico am 26.12.2026 zurückgestellt (Doc „OneGood – Muss zum Stempeln gescannt werden?“).
 
 ## 7. Umsetzung
 

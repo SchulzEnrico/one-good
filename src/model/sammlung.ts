@@ -1,7 +1,7 @@
 /** Die Seite des Sammlers: seine Karten, die letzte Quittung und noch nicht gebuchte Einmal-Codes. */
 import { halt } from './fehler';
 import { echt, geraeteNummer, neuerSchluessel, type Schluessel } from './krypto';
-import { lang, type KartenCode, type Nachricht } from './nachricht';
+import { lang, type Einladung, type KartenCode, type Nachricht, type Quittung } from './nachricht';
 import { eine, gueltigBis, hauptpraemie, ziel } from './regeln';
 import { kartenCode } from './buch';
 import type { Buchung, EinmalCode, Regel } from './types';
@@ -61,6 +61,35 @@ export function ansicht(k: SammelKarte, jetzt: number): Ansicht {
 const ersetze = (s: Sammlung, k: SammelKarte): Sammlung => ({ ...s, karten: s.karten.map((x) => (x.id === k.id ? k : x)) });
 const offen = (k: SammelKarte, jetzt: number) => { const a = ansicht(k, jetzt); return !a.fertig && !a.abgelaufen; };
 
+/** Zwei Kassen können um Sekunden verschiedene Uhren haben */
+const spiel = (k: SammelKarte, geraet: string) => (k.stand.geraet && k.stand.geraet !== geraet ? 120_000 : 0);
+/** Einen geprüften Stand auf die Karte übernehmen. */
+function buche(k: SammelKarte, q: Omit<Quittung, 'karte' | 'sig'>): SammelKarte {
+  const weg = new Set([...q.codes, ...q.nein]);
+  const nein = k.codes.filter((c) => q.nein.includes(c.id.slice(0, 8))).length;
+  const drin = new Set(q.mit?.map((b) => b.id));
+  const alt = (k.mit ?? []).filter((b) => !drin.has(b.id) && !q.nein.includes(b.id.slice(0, 8)) && !(b.am <= (q.fest?.[b.geraet] ?? 0)));
+  const fertig = q.fertig || k.stand.fertig || undefined, mit = fertig ? [] : [...(q.mit ?? []), ...alt];
+  return {
+    ...k, wo: q.wo !== undefined ? q.wo.slice(0, 40) : k.wo, mit: mit.length ? mit : undefined, neben: mit.length && alt.length ? alt.map((b) => b.id) : undefined, codes: k.codes.filter((c) => !weg.has(c.id.slice(0, 8))), abgelehnt: nein || undefined,
+    stand: { am: Math.max(q.am, k.stand.am), geraet: q.geraet, punkte: Math.max(0, Math.min(1e5, q.punkte)), ziel: Math.max(1, Math.min(200, Math.round(q.ziel))), praemie: q.praemie.slice(0, 60), bis: q.bis || undefined, fertig },
+  };
+}
+/** F-69: Karte und Stand aus einem Code. */
+function mitStand(k: SammelKarte, e: Einladung, geraet: string): SammelKarte {
+  const regeln = lang(e.r), neu = { ...k, regeln, titel: e.titel.slice(0, 40), symbol: e.symbol, farbe: e.farbe, name: e.name.slice(0, 40) }, st = e.stand;
+  return buche(neu, { am: e.am, punkte: e.punkte, ziel: ziel(regeln), praemie: hauptpraemie(regeln), bis: st?.bis ?? 0, fertig: st?.fertig ?? 0, codes: st?.codes ?? [], nein: st?.nein ?? [], geraet, mit: st?.mit, fest: st?.fest, wo: e.wo });
+}
+async function neueKarte(e: Einladung, jetzt: number): Promise<SammelKarte> {
+  const schluessel = await neuerSchluessel(), geraet = await geraeteNummer(e.pub);
+  const k: SammelKarte = {
+    v: 1, id: e.karte ?? schluessel.id, ausgeber: e.ausgeber, name: e.name.slice(0, 40), wo: e.wo.slice(0, 40), geraete: { [geraet]: e.pub },
+    vorlage: e.vorlage, titel: e.titel.slice(0, 40), symbol: e.symbol, farbe: e.farbe, regeln: lang(e.r), geholt: !e.karte, angelegt: jetzt, schluessel, codes: [],
+    // Bei „Karte holen“ gilt der Stand erst ab der Kasse, darum Zeit 0
+    stand: { am: 0, punkte: 0 },
+  };
+  return e.karte ? mitStand({ ...k, geraete: await lerne(k, e.stand?.geraete) }, e, geraet) : k;
+}
 export interface Fund { id: string; was: 'neu' | 'da' | 'stempel' | 'quittung'; vorher: number }
 /** Ein Scanner für alles: Karte holen, Stempel sammeln, Quittung mitnehmen. */
 export async function annehmen(s: Sammlung, m: Nachricht, jetzt: number): Promise<[Sammlung, Fund]> {
@@ -70,27 +99,25 @@ export async function annehmen(s: Sammlung, m: Nachricht, jetzt: number): Promis
     const e = m.x;
     if (!(await echt(e, e.pub))) halt('Dieser Code ist nicht echt.');
     const da = e.karte ? s.karten.find((k) => k.id === e.karte) : s.karten.find((k) => k.vorlage === e.vorlage && k.ausgeber === e.ausgeber && offen(k, jetzt));
-    if (da) {
-      const bekannt = da.geraete[await geraeteNummer(e.pub)] === e.pub;
-      if (da.ausgeber !== e.ausgeber && !bekannt) halt('Dieser Code ist nicht echt.');
-      const vorher = ansicht(da, jetzt).punkte;
-      return [e.karte && bekannt && e.am > da.stand.am && !da.mit?.length ? ersetze(s, { ...da, stand: { ...da.stand, am: e.am, punkte: e.punkte } }) : s, { id: da.id, was: 'da', vorher }];
-    }
-    const schluessel = await neuerSchluessel();
-    const k: SammelKarte = {
-      v: 1, id: e.karte ?? schluessel.id, ausgeber: e.ausgeber, name: e.name.slice(0, 40), wo: e.wo.slice(0, 40), geraete: { [await geraeteNummer(e.pub)]: e.pub },
-      vorlage: e.vorlage, titel: e.titel.slice(0, 40), symbol: e.symbol, farbe: e.farbe, regeln: lang(e.r), geholt: !e.karte, angelegt: jetzt, schluessel, codes: [],
-      // Bei „Karte holen“ gilt der Stand erst ab der Kasse, darum Zeit 0
-      stand: { am: e.karte ? e.am : 0, punkte: e.karte ? e.punkte : 0 },
-    };
-    return [{ ...s, karten: [k, ...s.karten] }, { id: k.id, was: 'neu', vorher: 0 }];
+    if (!da) { const k = await neueKarte(e, jetzt); return [{ ...s, karten: [k, ...s.karten] }, { id: k.id, was: 'neu', vorher: 0 }]; }
+    const geraete = await lerne(da, e.stand?.geraete), bekannt = geraete[await geraeteNummer(e.pub)] === e.pub;
+    if (da.ausgeber !== e.ausgeber && !bekannt) halt('Dieser Code ist nicht echt.');
+    const vorher = ansicht(da, jetzt).punkte, geraet = await geraeteNummer(e.pub);
+    // Ein älterer Link aus einer Nachricht zeigt einfach die Karte
+    if (!e.karte || !bekannt || e.am < da.stand.am - spiel(da, geraet)) return [s, { id: da.id, was: 'da', vorher }];
+    const k = mitStand({ ...da, geraete }, e, geraet);
+    return [ersetze(s, k), { id: k.id, was: 'quittung', vorher }];
   }
   if (m.t === 'c') {
     const c = m.x;
     const alle = s.karten.filter((k) => k.vorlage === c.vorlage);
-    if (!alle.length) halt('Diese Karte hast du noch nicht. Scanne zuerst den Code „Karte holen“.');
+    const mitKarte = m.e && m.e.vorlage === c.vorlage && !m.e.karte && (await echt(m.e, m.e.pub)) ? m.e : undefined;
+    if (!alle.length && !mitKarte) halt('Diese Karte hast du noch nicht. Scanne zuerst den Code „Karte holen“.');
     if (alle.some((k) => k.codes.some((x) => x.id === c.id))) halt('Diesen Stempel hast du schon.');
-    const k = alle.find((x) => offen(x, jetzt)) ?? halt('Deine Karte ist nicht mehr gültig. Hol dir zuerst eine neue.');
+    // Ist die Karte voll oder eingelöst, beginnt mit dem Stempel gleich die nächste
+    const frei = alle.find((x) => offen(x, jetzt) && !ansicht(x, jetzt).voll);
+    if (!frei && mitKarte) { const n = await neueKarte(mitKarte, jetzt); s = { ...s, karten: [n, ...s.karten] }; alle.unshift(n); }
+    const k = frei ?? alle.find((x) => offen(x, jetzt)) ?? halt('Deine Karte ist nicht mehr gültig. Hol dir zuerst eine neue.');
     const pub = k.geraete[c.geraet];
     // Unbekannt heißt: eine weitere Kasse. Der Stempel ist nur vorgemerkt, die Kasse prüft ihn
     if ((pub && !(await echt(c, pub))) || !(c.n > 0 && c.n <= 1000)) halt('Dieser Code ist nicht echt.');
@@ -100,17 +127,8 @@ export async function annehmen(s: Sammlung, m: Nachricht, jetzt: number): Promis
   const k = s.karten.find((x) => x.id === q.karte) ?? halt('Diese Quittung gehört zu einer Karte, die nicht auf diesem Handy ist.');
   const geraete = await lerne(k, q.geraete), pub = geraete[q.geraet];
   if (!pub || !(await echt(q, pub))) halt('Diese Quittung ist nicht echt.');
-  // Zwei Kassen können um Sekunden verschiedene Uhren haben
-  if (q.am < k.stand.am - (k.stand.geraet && k.stand.geraet !== q.geraet ? 120_000 : 0)) halt('Diese Quittung ist älter als dein Stand.');
-  const weg = new Set([...q.codes, ...q.nein]);
-  const nein = k.codes.filter((c) => q.nein.includes(c.id.slice(0, 8))).length;
-  const drin = new Set(q.mit?.map((b) => b.id));
-  const alt = (k.mit ?? []).filter((b) => !drin.has(b.id) && !q.nein.includes(b.id.slice(0, 8)) && !(b.am <= (q.fest?.[b.geraet] ?? 0)));
-  const fertig = q.fertig || k.stand.fertig || undefined, mit = fertig ? [] : [...(q.mit ?? []), ...alt];
-  return [ersetze(s, {
-    ...k, geraete, wo: q.wo !== undefined ? q.wo.slice(0, 40) : k.wo, mit: mit.length ? mit : undefined, neben: mit.length && alt.length ? alt.map((b) => b.id) : undefined, codes: k.codes.filter((c) => !weg.has(c.id.slice(0, 8))), abgelehnt: nein || undefined,
-    stand: { am: Math.max(q.am, k.stand.am), geraet: q.geraet, punkte: Math.max(0, Math.min(1e5, q.punkte)), ziel: Math.max(1, Math.min(200, Math.round(q.ziel))), praemie: q.praemie.slice(0, 60), bis: q.bis || undefined, fertig },
-  }), { id: k.id, was: 'quittung', vorher: ansicht(k, jetzt).punkte }];
+  if (q.am < k.stand.am - spiel(k, q.geraet)) halt('Diese Quittung ist älter als dein Stand.');
+  return [ersetze(s, buche({ ...k, geraete }, q)), { id: k.id, was: 'quittung', vorher: ansicht(k, jetzt).punkte }];
 }
 export const zeigeCode = (k: SammelKarte, zeit: number): Promise<KartenCode> => kartenCode(k.id, k.schluessel, zeit, { vorlage: k.vorlage, pub: k.schluessel.pub, codes: k.codes.length ? k.codes : undefined, mit: k.mit?.length ? k.mit : undefined });
 /** Nächste Runde einer selbst geholten Karte: neue Nummer, neuer Schlüssel. */

@@ -56,7 +56,7 @@ describe('Kasse, Selbstscan und Sammler zusammen', () => {
     await expect(B.kasse(b, mama, c.x, T + 20)).rejects.toThrow('schon benutzt');
     // Ein zweites Handy mit derselben Einladung kommt nach dem Verbinden nicht mehr dran
     const [dieb] = await annehmen(leer(), funk({ t: 'e', x: await B.einladung(b, mama, { karte: k }, T + 1) }), T + 1);
-    await expect(B.kasse(b, mama, await zeigeCode(dieb.karten[0], T + 30), T + 30)).rejects.toThrow('nicht echt');
+    await expect(B.kasse(b, mama, await zeigeCode(dieb.karten[0], T + 30), T + 30)).rejects.toThrow('anderen Handy');
     [b] = await B.stempeln(b, mama, k, { punkte: 2 }, T + 40);
     [s, f] = await annehmen(s, funk({ t: 'q', x: await B.quittung(b, mama, k, T + 50) }), T + 50);
     expect([f.was, f.vorher, ansicht(s.karten[0], T).voll]).toEqual(['quittung', 1, true]);
@@ -123,5 +123,41 @@ describe('Kasse, Selbstscan und Sammler zusammen', () => {
     expect((await B.kasse(r.buch!, d.schluessel, await zeigeCode(s.karten[0], T + 1), T + 1))[1].neu).toBe(true);
     // Sicherungen aus OG01 enthielten nur das Stempelbuch
     expect((await ausSicherung(JSON.parse(JSON.stringify(b)))).buch?.karten.length).toBe(1);
+  });
+  it('F-69: Ein Code bringt Karte und Stempel, auch mehrmals und auf ein leeres Handy', async () => {
+    let { b, k } = await start();
+    const post = async (t: number) => funk({ t: 'e', x: await B.einladung(b, mama, { karte: k }, t) });
+    [b] = await B.stempeln(b, mama, k, { punkte: 2 }, T);
+    let [s] = await annehmen(leer(), await post(T + 1), T + 1);
+    expect(ansicht(s.karten[0], T + 1).punkte).toBe(2);
+    const alt = await post(T + 2);
+    [b] = await B.stempeln(b, mama, k, { punkte: 1 }, T + 3);
+    let f;
+    [s, f] = await annehmen(s, await post(T + 4), T + 4);
+    expect([f.was, f.vorher, ansicht(s.karten[0], T + 4).punkte, s.karten.length]).toEqual(['quittung', 2, 3, 1]);
+    // Der ältere Link aus der Nachricht darunter ändert nichts und meldet keinen Fehler
+    [s, f] = await annehmen(s, alt, T + 5);
+    expect([f.was, ansicht(s.karten[0], T + 5).punkte]).toEqual(['da', 3]);
+    while (!(await B.standVon(b, k, T + 6)).voll) [b] = await B.stempeln(b, mama, k, { punkte: 1 }, T + 6);
+    const st = await B.standVon(b, k, T + 7);
+    [b] = await B.einloesen(b, mama, k, st.ziel, T + 7);
+    [s] = await annehmen(s, await post(T + 8), T + 8);
+    expect(ansicht(s.karten[0], T + 8).fertig?.am).toBe(T + 7);
+    // Speicher geleert: Derselbe Link bringt alles zurück, auch dass sie eingelöst ist
+    const [leeres] = await annehmen(leer(), await post(T + 9), T + 9);
+    expect(ansicht(leeres.karten[0], T + 9).fertig?.am).toBe(T + 7);
+    // Verändert: abgelehnt
+    const m = await post(T + 10);
+    await expect(annehmen(s, m.t === 'e' ? { t: 'e', x: { ...m.x, stand: { ...m.x.stand!, fertig: 0 } } } : m, T + 10)).rejects.toThrow('nicht echt');
+  });
+  it('F-69: Ein Stempel-Code bringt die Karte gleich mit, volle Karten beginnen eine neue', async () => {
+    const { b } = await start();
+    const code = async (n: number, t: number) => funk({ t: 'c', x: await B.einmalCode(b, mama, 'v1', n, t), e: await B.einladung(b, mama, { vorlage: 'v1' }, t) });
+    let [s] = await annehmen(leer(), await code(1, T), T);
+    expect([s.karten.length, ansicht(s.karten[0], T).punkte]).toEqual([1, 1]);
+    [s] = await annehmen(s, await code(100, T + 1), T + 1);
+    expect([s.karten.length, ansicht(s.karten[0], T + 1).voll]).toEqual([1, true]);
+    [s] = await annehmen(s, await code(1, T + 2), T + 2);
+    expect(s.karten.map((x) => ansicht(x, T + 2).punkte)).toEqual([1, 101]);
   });
 });

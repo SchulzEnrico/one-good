@@ -5,12 +5,12 @@ import { alle } from '../model/regeln';
 import { annehmen, ansicht, neueRunde, wegwerfen, zeigeCode, type Fund, type SammelKarte, type Sammlung } from '../model/sammlung';
 import { FARBEN, Icon, farbStil, farbe } from './deko';
 import { fanfare, konfetti, ruhig, schlag, tonWecken, wumms } from './freude';
-import { erstInstallieren } from './Installieren';
+import { alsApp, apfel } from './Installieren';
 import { Scanner } from './Scanner';
 import { Stempelkarte } from './Stempelkarte';
 import { Marke } from './marke';
 import { Fenster, datum, fehlerText } from './teile';
-import { QrFolge, adresse, alsText, useCode } from './Zeigen';
+import { QrFolge, alsText, useCode } from './Zeigen';
 
 export type Sammle = (f: (s: Sammlung) => Promise<Sammlung> | Sammlung) => Promise<void>;
 const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -20,25 +20,15 @@ const wo = (k: SammelKarte) => (k.wo ? `${k.name}, ${k.wo}` : k.name);
 export function Sammeln({ sammlung, sammle, uhr, link, linkWeg }: { sammlung: Sammlung; sammle: Sammle; uhr: number; /** Inhalt eines geöffneten Links */ link: string; linkWeg: () => void }) {
   const [auf, setAuf] = useState<{ was: 'scan' } | { was: 'karte'; fund: Fund } | null>(null);
   const [fehler, setFehler] = useState('');
-  const [mehr, setMehr] = useState(false);
   const nimm = useCallback(async (t: string) => {
     let fund!: Fund;
     const m = lies(t);
     await sammle(async (s) => { const [n, f] = await annehmen(s, m, Date.now()); fund = f; return n; });
     setFehler(''); setAuf({ was: 'karte', fund });
   }, [sammle]);
-  // F-68: Links aus Nachrichten öffnet das iPhone immer in Safari. Wer die App hat, nimmt den Link mit dorthin
-  const [post, setPost] = useState('');
-  const [kopiert, setKopiert] = useState(false);
-  const oeffne = useCallback((t: string) => { setPost(''); nimm(t).catch((e) => { setAuf(null); setFehler(fehlerText(e)); }); }, [nimm]);
-  useEffect(() => {
-    if (!link) return;
-    linkWeg(); setFehler(''); setKopiert(false);
-    let hier = !erstInstallieren();
-    try { const m = lies(link); hier ||= m.t === 'q' ? sammlung.karten.some((k) => k.id === m.x.karte) : (m.t === 'e' || m.t === 'c') && sammlung.karten.some((k) => k.vorlage === m.x.vorlage); } catch { hier = true; }
-    if (hier) oeffne(link); else setPost(link);
-    // eslint-disable-next-line
-  }, [link]);
+  // F-69: Ein Link öffnet die Karte sofort, auf dem iPhone in Safari. Er bringt immer den ganzen Stand mit
+  const oeffne = useCallback((t: string) => { setFehler(''); nimm(t).then(() => navigator.storage?.persist?.()).catch((e) => { setAuf(null); setFehler(fehlerText(e)); }); }, [nimm]);
+  useEffect(() => { if (link) { linkWeg(); oeffne(link); } }, [link, linkWeg, oeffne]);
   const einfuegen = async () => {
     tonWecken(); setFehler('');
     let t = '';
@@ -50,24 +40,19 @@ export function Sammeln({ sammlung, sammle, uhr, link, linkWeg }: { sammlung: Sa
   const da = zeig.filter((z) => rang(z.a) < 2).sort((x, y) => rang(x.a) - rang(y.a) || y.k.angelegt - x.k.angelegt), alt = zeig.filter((z) => rang(z.a) === 2);
   const offen = auf?.was === 'karte' ? sammlung.karten.find((k) => k.id === auf.fund.id) : undefined;
   // Kein eigener Baustein: siehe main.tsx
-  const liste = (l: typeof zeig) => <ul className="stapel">{l.map(({ k, a }) => <li key={k.id} className={a.voll && rang(a) === 0 ? 'ist-voll' : ''}><button type="button" className="griff" aria-label={`${k.titel} von ${k.name}: ${Math.min(a.punkte, a.ziel)} von ${a.ziel} Stempeln. Öffnen`} onClick={() => setAuf({ was: 'karte', fund: { id: k.id, was: 'da', vorher: a.punkte } })}><Stempelkarte v={{ name: k.titel, symbol: k.symbol, farbe: k.farbe }} n={a.ziel} punkte={punkte(k, a.punkte)} blassAb={a.punkte - a.vorgemerkt} praemie={a.praemie} wer={k.name} fertig={a.fertig} abgelaufen={a.abgelaufen} bis={a.bis} /><span className="griff__wo">{a.fertig ? `Eingelöst am ${datum(a.fertig.am)}` : `Einlösen bei: ${wo(k)}`}</span></button></li>)}</ul>;
+  const liste = (l: typeof zeig) => <ul className="stapel">{l.map(({ k, a }) => <li key={k.id} className={a.voll && rang(a) === 0 ? 'ist-voll' : ''}><button type="button" className="griff" aria-label={`${k.titel} von ${k.name}: ${Math.min(a.punkte, a.ziel)} von ${a.ziel} Stempeln. Öffnen`} onClick={() => setAuf({ was: 'karte', fund: { id: k.id, was: 'da', vorher: a.punkte } })}><Stempelkarte v={{ name: k.titel, symbol: k.symbol, farbe: k.farbe }} n={a.ziel} punkte={punkte(k, a.punkte)} praemie={a.praemie} wer={k.name} fertig={a.fertig} abgelaufen={a.abgelaufen} bis={a.bis} /><span className="griff__wo">{a.fertig ? `Eingelöst am ${datum(a.fertig.am)}` : `Einlösen bei: ${wo(k)}`}</span></button></li>)}</ul>;
   return (
     <>
       <main className={zeig.length ? 'heim' : 'start'}>
         {!zeig.length && <><span className="marke marke--gross"><Marke /></span><p className="start__satz">Hol dir deine erste Karte.</p></>}
         <div className={zeig.length ? 'dock dock--scan' : 'start__scan'}><button type="button" className="los los--scan" onClick={() => { tonWecken(); setAuf({ was: 'scan' }); }}><Icon n="scan" g={26} />Scannen</button><button type="button" className="knopf" onClick={() => void einfuegen()}><Icon n="einfuegen" g={20} />Link einfügen</button></div>
         <p className="fehler" role="alert">{fehler}</p>
-        {erstInstallieren() && <div className="tipp"><button type="button" className="tipp__kopf" aria-expanded={mehr} onClick={() => setMehr(!mehr)}><Icon n="handy" g={20} />Zuerst auf den Home-Bildschirm</button>{mehr && <p>Unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm“. Danach OneGood über das neue Symbol öffnen und dort scannen. Karten, die du hier in Safari holst, wandern nicht mit.</p>}</div>}
-        {!zeig.length && <p className="hinweis">Lass dir den Code zeigen: von deinen Eltern, im Laden oder im Club. Ein Name wird nicht verlangt.</p>}
+        {!zeig.length && <p className="hinweis">Scanne den Code, den man dir zeigt, oder tippe auf den Link in deiner Nachricht. Ein Name wird nicht verlangt.</p>}
+        {apfel() && alsApp() && <p className="hinweis hinweis--mitte hinweis--eng">Links aus Nachrichten öffnet das iPhone in Safari. Dort sind deine Karten genauso vollständig.</p>}
         {da.length > 0 && liste(da)}
         {alt.length > 0 && <details className="weg" open={!da.length}><summary>Eingelöst und abgelaufen ({alt.length})</summary>{liste(alt)}</details>}
       </main>
-      {post && <Fenster titel="Für dich" zu={() => setPost('')} klasse="fenster--schmal" kinder={<div className="mehr">
-        <p>Hast du OneGood schon als App auf dem Home-Bildschirm? Dann nimm den Link mit dorthin. Karten in Safari und in der App sind getrennt.</p>
-        <button type="button" className="los" onClick={() => { navigator.clipboard.writeText(adresse() + post).then(() => setKopiert(true), () => setFehler('Kopieren ging hier nicht.')); }}>{kopiert ? 'Kopiert' : 'Link für die App kopieren'}</button>
-        <div role="status">{kopiert && <ol className="schritte"><li>OneGood über das Symbol öffnen.</li><li>Oben auf „Sammeln“ schalten.</li><li>„Link einfügen“ antippen.</li></ol>}</div>
-        <button type="button" className="knopf knopf--mitte" onClick={() => oeffne(post)}>Nein, hier in Safari öffnen</button></div>} />}
-      {auf?.was === 'scan' && <Fenster titel="Scannen" zu={() => setAuf(null)} klasse="fenster--schmal" kinder={<Scanner hinweis="Neue Karte, Stempel oder Quittung: OneGood erkennt es von selbst." fund={nimm} />} />}
+      {auf?.was === 'scan' && <Fenster titel="Scannen" zu={() => setAuf(null)} klasse="fenster--schmal" kinder={<Scanner hinweis="Karte oder Stempel: OneGood erkennt es von selbst." fund={nimm} />} />}
       {auf?.was === 'karte' && offen && <Karte key={`${offen.id} ${offen.stand.am} ${offen.codes.length}`} k={offen} fund={auf.fund} uhr={uhr} sammle={sammle} zu={() => setAuf(null)} scannen={() => { tonWecken(); setAuf({ was: 'scan' }); }} oeffne={(id) => setAuf({ was: 'karte', fund: { id, was: 'neu', vorher: 0 } })} />}
     </>
   );
@@ -105,9 +90,9 @@ function Karte({ k, fund, uhr, sammle, zu, scannen, oeffne }: { k: SammelKarte; 
   const auf = alle(k.regeln, 'aufgabe');
   return (
     <Fenster titel={k.titel} zu={zu} klasse="fenster--blick" kinder={<div className="blick" style={farbStil(k.farbe)}>
-      <div className="blick__karte" ref={feld}><Stempelkarte v={{ name: k.titel, symbol: k.symbol, farbe: k.farbe }} n={a.ziel} punkte={punkte(k, sicht)} neuAb={neuAb} blassAb={a.punkte - a.vorgemerkt} praemie={a.praemie} wer={k.name} fertig={schluss ? a.fertig : undefined} abgelaufen={a.abgelaufen} bis={a.bis} />
+      <div className="blick__karte" ref={feld}><Stempelkarte v={{ name: k.titel, symbol: k.symbol, farbe: k.farbe }} n={a.ziel} punkte={punkte(k, sicht)} neuAb={neuAb} praemie={a.praemie} wer={k.name} fertig={schluss ? a.fertig : undefined} abgelaufen={a.abgelaufen} bis={a.bis} />
         {gilt && <p className="hinweis hinweis--mitte hinweis--eng">Einlösen bei: <b>{wo(k)}</b></p>}
-        {a.vorgemerkt > 0 && gilt && <p className="hinweis hinweis--mitte hinweis--eng">{a.vorgemerkt === 1 ? 'Ein Stempel ist vorgemerkt (gestrichelt). Er zählt' : `${a.vorgemerkt} Stempel sind vorgemerkt (gestrichelt). Sie zählen`}, sobald die Kasse deinen Code gescannt hat.</p>}
+        {a.vorgemerkt > 0 && gilt && <p className="hinweis hinweis--mitte hinweis--eng">{a.vorgemerkt === 1 ? 'Ein Stempel wird' : `${a.vorgemerkt} Stempel werden`} beim Einlösen geprüft.</p>}
         {k.abgelehnt && <p className="hinweis hinweis--mitte hinweis--eng">{k.abgelehnt === 1 ? 'Ein Code war' : `${k.abgelehnt} Codes waren`} schon benutzt oder gehört zu einer anderen Karte.</p>}
       </div>
       <div className="blick__tun">
@@ -115,8 +100,8 @@ function Karte({ k, fund, uhr, sammle, zu, scannen, oeffne }: { k: SammelKarte; 
         {a.fertig ? <p className="jubel" style={{ visibility: schluss ? undefined : 'hidden' }}><b>Eingelöst!</b>{a.praemie}</p> : a.abgelaufen ? <p className="jubel"><b>Zu spät.</b>Diese Karte war bis {datum(a.bis, true)} gültig.</p> : <>
           {a.voll && <p className="jubel"><b>Du hast einen gut!</b>{a.praemie}</p>}
           <h3 className="qr__titel">Dein Karten-Code</h3>
-          {codeFehler ? <p className="fehler">{codeFehler}</p> : code && <QrFolge text={code} name="Dein Karten-Code" hinweis="Zeig ihn zum Stempeln und Einlösen. Er wechselt von selbst, ein Bildschirmfoto nützt niemandem." />}
-          <button type="button" className="los" onClick={scannen}><Icon n="scan" g={24} />Quittung scannen</button></>}
+          {codeFehler ? <p className="fehler">{codeFehler}</p> : code && <QrFolge text={code} name="Dein Karten-Code" hinweis="Zeig ihn zum Einlösen. Er wechselt von selbst, ein Bildschirmfoto nützt niemandem." />}
+          <button type="button" className="los" onClick={scannen}><Icon n="scan" g={24} />Stempel scannen</button></>}
         {!gilt && k.geholt && <button type="button" className="los" onClick={() => { let id = ''; void sammle(async (s) => { const [n, x] = await neueRunde(s, k.id, Date.now()); id = x; return n; }).then(() => oeffne(id), (e) => setFehler(fehlerText(e))); }}>Neue Runde</button>}
         {!gilt && !k.geholt && <button type="button" className="los" onClick={scannen}><Icon n="scan" g={24} />Nächste Karte scannen</button>}
         <p className="fehler" role="alert">{fehler}</p>

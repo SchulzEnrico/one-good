@@ -6,7 +6,7 @@ import type { Stand } from '../model/stand';
 import type { Karte, Stempelbuch, Vorlage } from '../model/types';
 import { Bild, FARBEN, Handstempel, Icon, farbStil, farbe } from './deko';
 import type { Ansicht as GeraeteAnsicht } from './Geraete';
-import { Einladen, QuittungZeigen, Schicken } from './Zeigen';
+import { Geben, istGeteilt } from './Zeigen';
 import { fanfare, konfetti, ruhig, schlag, tonWecken, wumms } from './freude';
 import { Stempelkarte, type Punkt } from './Stempelkarte';
 import { Fenster, datum, fehlerText, useMeldung } from './teile';
@@ -17,15 +17,16 @@ const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const GRUENDE = ['Vertippt', 'Doch nicht erledigt', 'Zurückgegeben'];
 
 /** Eine Karte groß: Aufgabe antippen, der Stempel fliegt los. */
-export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeffne, start = '', bon, naechste }: { karte: Karte; v: Vorlage; s: Stand; buch: Stempelbuch; /** Nummer dieses Geräts */ ich: string; abgleich: (start: GeraeteAnsicht) => void; tue: Tue; zu: () => void; aendern: () => void; oeffne: (id: string, einladen: boolean) => void; start?: '' | 'einladung' | 'quittung'; /** Gerade an der Kasse gescannt */ bon?: B.Kassenbon; naechste?: () => void }) {
+export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeffne, start = '', bon, naechste }: { karte: Karte; v: Vorlage; s: Stand; buch: Stempelbuch; /** Nummer dieses Geräts */ ich: string; abgleich: (start: GeraeteAnsicht) => void; tue: Tue; zu: () => void; aendern: () => void; oeffne: (id: string, einladen: boolean) => void; start?: '' | 'geben'; /** Gerade an der Kasse gescannt */ bon?: B.Kassenbon; naechste?: () => void }) {
   const feld = useRef<HTMLDivElement>(null);
   const griff = useRef<HTMLDivElement>(null);
+  const tasten = useRef<HTMLDivElement>(null);
   const alleP = useMemo(() => punkteVon(s), [s]);
   const [sicht, setSicht] = useState(alleP.length);
   const [neuAb, setNeuAb] = useState(Infinity);
   const [arbeitet, setArbeitet] = useState(false);
   const [frage, setFrage] = useState<'' | 'einloesen' | 'zurueck' | 'stelle'>('');
-  const [zeige, setZeige] = useState<'' | 'einladung' | 'quittung' | 'schicken'>(start);
+  const [zeige, setZeige] = useState(start);
   const [verlauf, setVerlauf] = useState(false);
   const [meldung, melde] = useMeldung();
   const beschaeftigt = useRef(false);
@@ -59,8 +60,8 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
     setNeuAb(platz); setSicht(platz + 1);
     if (!ruhig()) k?.animate([{ transform: 'none' }, { transform: `translateY(7px) rotate(${platz % 2 ? 0.9 : -0.9}deg) scale(.985)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
   };
-  // An der Kasse folgt auf jede Buchung die Quittung für das Handy des Sammlers
-  const nachQuittung = (ms: number) => void warte(ruhig() ? 200 : ms).then(() => { if (lebt.current && !beschaeftigt.current) setZeige('quittung'); });
+  // Liegt die Karte auch auf einem anderen Handy, folgt auf jede Buchung gleich der Code dafür
+  const nachGeben = (ms: number) => void warte(ruhig() ? 200 : ms).then(() => { if (lebt.current && !beschaeftigt.current) setZeige('geben'); });
   const stempeln = async (a: { name: string; punkte: number }) => {
     if (beschaeftigt.current) return;
     beschaeftigt.current = true; setArbeitet(true); setFrage(''); tonWecken();
@@ -73,7 +74,7 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
       if (vorher < s.ziel && vorher + n >= s.ziel && lebt.current) { await warte(140); fanfare(); if (feld.current) konfetti(feld.current, [f.papier, f.tinte, ...Object.values(FARBEN).slice(0, 5).map((x) => x.papier)]); }
     } catch (e) { melde(fehlerText(e)); setSicht(neueste.current); }
     beschaeftigt.current = false; setArbeitet(false); setSicht(neueste.current); // Stempel aus einem zweiten Fenster nachziehen
-    if (bon) nachQuittung(900);
+    if (bon || s.pubs.length || istGeteilt(karte.id)) nachGeben(900);
   };
   const einloesen = async () => {
     const p = s.bereit.at(-1);
@@ -81,7 +82,7 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
     beschaeftigt.current = true; setArbeitet(true); tonWecken();
     try { await tue(async (b, k) => (await B.einloesen(b, k, karte.id, p.ab, Date.now()))[0]); setFrage(''); await warte(ruhig() ? 0 : 230); wumms(); if (feld.current) konfetti(feld.current, [f.papier, f.tinte, '#fff']); } catch (e) { melde(fehlerText(e)); }
     beschaeftigt.current = false; setArbeitet(false);
-    if (s.pubs.length) nachQuittung(1300);
+    if (s.pubs.length || istGeteilt(karte.id)) nachGeben(1300);
   };
   const zurueck = async (grund: string) => {
     if (!letzter) return;
@@ -97,13 +98,13 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
     <Fenster titel={wer || v.name} zu={zu} klasse="fenster--blick" kinder={
       <div className="blick" style={farbStil(v.farbe)}>
         <div className="blick__karte" ref={feld}><Stempelkarte v={v} n={s.ziel} punkte={zeigP} neuAb={neuAb} praemie={hauptpraemie(s.regeln)} wer={wer} fertig={s.abgeschlossen} bis={s.bis} abgelaufen={s.abgelaufen} /></div>
-        {zeige === 'schicken' ? <div className="blick__tun"><Schicken karte={karte.id} titel={v.name} s={s} zurKarte={() => setZeige('')} /></div> : zeige ? <div className="blick__tun">{zeileBon}
-          {zeige === 'einladung' ? <Einladen karte={karte.id} pubs={s.pubs.length} tue={tue} /> : <QuittungZeigen karte={karte.id} nein={bon?.nein.map((x) => x.id)} />}
+        {zeige ? <div className="blick__tun">{zeileBon}
+          <Geben karte={karte.id} titel={v.name} s={s} nein={bon?.nein.map((x) => x.id)} tue={tue} />
           <div className="leiste"><button type="button" onClick={() => setZeige('')}>Zur Karte</button>{naechste ? <button type="button" className="ist-haupt" onClick={naechste}><Icon n="scan" g={20} />Nächster</button> : <button type="button" className="ist-haupt" onClick={zu}>Fertig</button>}</div>
         </div> : <div className="blick__tun">{zeileBon}
           <p className="sr" role="status">{arbeitet ? '' : `${Math.min(s.punkte, s.ziel)} von ${s.ziel} Stempeln`}</p>
           <div className="buehne">
-            {gehtNoch || arbeitet ? <><div className="stempelplatz" aria-hidden="true"><div className="stempel" ref={griff}><Handstempel s={v.symbol} /></div><i className="kissen" /></div><p className="buehne__text">{aktion ? <b className="aktion">{aktion.name}!</b> : auf.length > 1 ? 'Was ist geschafft?' : 'Geschafft? Dann drauf damit!'}</p></>
+            {gehtNoch || arbeitet ? <><div className="stempelplatz" aria-hidden="true" onClick={() => { if (auf.length === 1) void stempeln(auf[0]); else if (!ruhig()) tasten.current?.querySelectorAll('button').forEach((x, i) => x.animate([{ transform: 'none' }, { transform: 'scale(1.04)' }, { transform: 'none' }], { duration: 320, delay: i * 90 })); }}><div className="stempel" ref={griff}><Handstempel s={v.symbol} /></div><i className="kissen" /></div><p className="buehne__text">{aktion ? <b className="aktion">{aktion.name}!</b> : auf.length > 1 ? 'Tippe an, was geschafft ist.' : 'Geschafft? Dann drauf damit!'}</p></>
               : s.abgeschlossen ? <p className="jubel"><b>Erledigt.</b>{hauptpraemie(s.regeln)} ist eingelöst.</p>
               : s.abgelaufen ? <p className="jubel"><b>Zu spät.</b>Diese Karte war bis {datum(s.bis, true)} gültig.</p>
               : s.neuereApp ? <p className="jubel"><b>Bitte aktualisieren.</b>Diese Karte braucht eine neuere Fassung von OneGood.</p>
@@ -116,8 +117,8 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
             : s.abgeschlossen ? <button type="button" className="los" onClick={() => void neueRunde()}>Neue Runde{s.punkte > s.ziel ? ` mit ${s.punkte - s.ziel} Stempel Vorsprung` : ''}</button>
             : s.voll && !arbeitet && s.bereit.length > 0 && !hier ? <p className="hinweis hinweis--mitte hinweis--eng">Einlösen bei: <b>{nameVon(s.einloeser)}</b></p>
             : s.voll && !arbeitet && s.bereit.length > 0 ? <button type="button" className="los los--jubel" onClick={() => setFrage('einloesen')}>Einlösen</button>
-            : (gehtNoch || arbeitet) && <div className="tasten">{auf.map((a) => <button type="button" key={a.id} aria-disabled={arbeitet} onClick={() => void stempeln(a)}><span>{a.name}</span><b aria-label={`${a.punkte * (aktion?.faktor ?? 1)} Stempel`}>{a.punkte * (aktion?.faktor ?? 1)}<Bild s={v.symbol} /></b></button>)}</div>}
-          <div className="leiste leiste--handy"><button type="button" disabled={arbeitet} onClick={() => setZeige('einladung')}><Icon n="handy" g={20} />Aufs Handy</button><button type="button" disabled={arbeitet} onClick={() => setZeige('quittung')}><Icon n="qr" g={20} />Quittung</button><button type="button" disabled={arbeitet} onClick={() => setZeige('schicken')}><Icon n="teilen" g={20} />Schicken</button>{andere.length > 0 && !s.abgeschlossen && <button type="button" disabled={arbeitet} aria-expanded={frage === 'stelle'} onClick={() => setFrage(frage === 'stelle' ? '' : 'stelle')}><Icon n="stelle" g={20} />Einlösestelle</button>}{naechste && <button type="button" disabled={arbeitet} onClick={naechste}><Icon n="scan" g={20} />Nächster</button>}</div>
+            : (gehtNoch || arbeitet) && <div className="tasten" ref={tasten}>{auf.map((a) => <button type="button" key={a.id} aria-disabled={arbeitet} onClick={() => void stempeln(a)}><span>{a.name}</span><b aria-label={`${a.punkte * (aktion?.faktor ?? 1)} Stempel`}>{a.punkte * (aktion?.faktor ?? 1)}<Bild s={v.symbol} /></b></button>)}</div>}
+          <div className="leiste leiste--handy"><button type="button" disabled={arbeitet} onClick={() => setZeige('geben')}><Icon n="handy" g={20} />Aufs Handy</button>{andere.length > 0 && !s.abgeschlossen && <button type="button" disabled={arbeitet} aria-expanded={frage === 'stelle'} onClick={() => setFrage(frage === 'stelle' ? '' : 'stelle')}><Icon n="stelle" g={20} />Einlösestelle</button>}{naechste && <button type="button" disabled={arbeitet} onClick={naechste}><Icon n="scan" g={20} />Nächster</button>}</div>
           <div className="leiste leiste--neben">
             <button type="button" disabled={!letzter || !!s.eingeloest.length || arbeitet} onClick={() => setFrage('zurueck')}><Icon n="zurueck" g={20} />Zurücknehmen</button>
             <button type="button" aria-expanded={verlauf} onClick={() => setVerlauf(!verlauf)}><Icon n="liste" g={20} />Verlauf</button>
