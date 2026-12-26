@@ -50,11 +50,11 @@ describe('Angriffe aus Lastenheft Abschnitt 6', () => {
   it('4 und 5: nur das Gerät mit Einlöserecht löst ein; Weitergabe gilt nur für das Zielgerät', async () => {
     const { b, k } = await start();
     const v = await voll(b, k, 3, papa);
-    await expect(B.einloesen(v, papa, k, 3, T + STD)).rejects.toThrow('anderen Gerät');
+    await expect(B.einloesen(v, papa, k, 3, T + STD)).rejects.toThrow('Diese Karte wird bei');
     await expect(B.weitergeben(v, papa, k, mama.id, T + STD)).rejects.toThrow('nicht');
     await expect(B.weitergeben(v, mama, k, dieb.id, T + STD)).rejects.toThrow('nicht gekoppelt');
     const [w] = await B.weitergeben(v, mama, k, papa.id, T + STD);
-    await expect(B.einloesen(w, mama, k, 3, T + STD)).rejects.toThrow('anderen Gerät');
+    await expect(B.einloesen(w, mama, k, 3, T + STD)).rejects.toThrow('Diese Karte wird bei');
     const [e] = await B.einloesen(w, papa, k, 3, T + STD);
     expect((await B.standVon(e, k, T + STD)).abgeschlossen?.geraet).toBe(papa.id);
     // selbst unterschriebene Einlösung ohne Recht wird beim Zusammenführen nicht anerkannt

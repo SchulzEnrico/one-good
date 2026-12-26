@@ -7,7 +7,7 @@ export const FASSUNG = 1;
 
 export type AusgeberArt = 'familie' | 'laden' | 'club' | 'online' | 'freunde';
 
-export interface Geraet { id: string; name: string; pub: string; gesperrtAb?: number }
+export interface Geraet { id: string; name: string; pub: string; gesperrtAb?: number; /** Wer es entfernt hat, übernimmt sein Einlöserecht */ gesperrtVon?: string }
 export interface Person { id: string; name: string; rechte: string[] }
 export interface Ausgeber {
   v: number; id: string; art: AusgeberArt; name: string;
@@ -15,6 +15,8 @@ export interface Ausgeber {
   /** Feste Einlösestelle für neue Karten (Geräte-Nummer) */
   einloesestelle: string;
   personal?: Person[];
+  /** Gemeinsamer Schlüssel der eigenen Geräte: Der Abgleich ist damit verschlüsselt (F-23) */
+  geheim?: string;
 }
 
 export type Gueltig =
@@ -41,7 +43,9 @@ export interface Vorlage { v: number; id: string; ausgeber: string; stand: numbe
 export interface Sammler { id: string; name?: string; pub?: string }
 export interface Karte { v: number; id: string; vorlage: string; ausgeber: string; regeln: Regel[]; sammler: Sammler[]; angelegt: number; einloeser: string }
 
-export type BuchungsArt = 'stempel' | 'zurueck' | 'einloesen' | 'weitergabe' | 'sperren' | 'regel' | 'ablage' | 'verbinden';
+export type BuchungsArt = 'stempel' | 'zurueck' | 'einloesen' | 'weitergabe' | 'sperren' | 'regel' | 'ablage' | 'verbinden'
+  /** Ohne Karte (`karte` leer): Gerät vorstellen, Gerät entfernen, Name und Einlösestelle des Ausgebers */
+  | 'geraet' | 'geraetweg' | 'ausgeber';
 export interface Buchung {
   v: number;
   /** Seriennummer – zählt genau einmal */
@@ -64,4 +68,10 @@ export interface Stempelbuch {
   /** Zuletzt benutzte Zeitmarke je Karten-Code (gegen Bildschirmfotos) */
   gesehen: Record<string, number>;
   geloescht: string[];
+  /** Nur auf diesem Gerät: Was die anderen Geräte beim letzten Abgleich schon kannten */
+  partner?: Record<string, { am: number; kennt: Kennt }>;
+  /** Nur auf diesem Gerät: Aus einer Sicherung geholt und seitdem nicht abgeglichen */
+  veraltet?: boolean;
 }
+/** Prüfsumme und jüngste Zeit, damit beim Abgleich nur Neues über den QR-Code geht */
+export interface Kennt { b: Record<string, [string, number]>; k: [string, number]; v: string; g: string }

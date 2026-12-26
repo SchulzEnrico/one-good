@@ -3,7 +3,8 @@
  * ändern, schreiben. So geht auch bei zwei offenen Fenstern (Slot und schwebendes Fenster) kein Stempel verloren.
  */
 import { neuerSchluessel, type Schluessel } from './model/krypto';
-import { neuesBuch, zusammenfuehren } from './model/buch';
+import { aktive, neuesBuch, zusammenfuehren } from './model/buch';
+import { ordne } from './model/geraete';
 import { leer, vereine, type Sammlung } from './model/sammlung';
 import type { Stempelbuch } from './model/types';
 import { ausSicherung } from './sicherung';
@@ -88,10 +89,11 @@ export const zurueckspielen = (n: { inhalt: unknown; schluessel: Schluessel }): 
   const { buch: neu, sammlung: dazu } = await ausSicherung(n.inhalt) as { buch: Stempelbuch; sammlung: Sammlung };
   const sammlung = vereine(da.sammlung, dazu);
   let i: Inhalt;
-  if (da.buch.ausgeber.id === neu.ausgeber.id) i = { schluessel: da.schluessel, buch: zusammenfuehren(da.buch, neu), sammlung };
+  if (da.buch.ausgeber.id === neu.ausgeber.id) i = { schluessel: da.schluessel, buch: await ordne(zusammenfuehren(da.buch, neu)), sammlung };
   else if (!neu.karten.length) i = { ...da, sammlung }; // reine Sammler-Sicherung
   else if (da.buch.karten.length) throw new Error('Hier gibt es schon andere Karten. Die Sicherung passt nur in ein leeres One Good.');
-  else i = { schluessel: n.schluessel, buch: neu, sammlung };
+  // Andere Geräte könnten seitdem eingelöst haben: Einlösen erst nach einem Abgleich (Lastenheft 6)
+  else i = { schluessel: n.schluessel, buch: { ...neu, veraltet: aktive(neu).length > 1 || undefined }, sammlung };
   await schreib({ ...i });
   funk?.postMessage(1);
   return i;

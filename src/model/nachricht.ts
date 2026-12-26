@@ -3,16 +3,22 @@
  * Einladung, Einmal-Code und Quittung sind Links auf One Good: Die normale Kamera-App öffnet sie direkt. Der Inhalt steht hinter
  * „#“ und wird darum nie an einen Server geschickt (NF-02). Namen von Sammlern kommen in keinem Code vor (E1).
  */
-import type { EinmalCode, Regel } from './types';
+import type { Buchung, EinmalCode, Regel } from './types';
 import { Abgelehnt } from './fehler';
 
 /** Karte aufs Handy des Sammlers. Ohne `karte` ist es das Angebot „Karte holen“ für alle. */
 export interface Einladung { ausgeber: string; name: string; pub: string; vorlage: string; titel: string; symbol: string; farbe: string; r: unknown[]; karte?: string; punkte: number; am: number; wo: string; sig: string }
 /** Wechselnder Code des Sammlers für die Kasse, mit den noch nicht gebuchten Einmal-Codes. */
-export interface KartenCode { karte: string; zeit: number; vorlage?: string; pub?: string; codes?: EinmalCode[]; sig: string }
+export interface KartenCode { karte: string; zeit: number; vorlage?: string; pub?: string; codes?: EinmalCode[]; /** Buchungen, die noch nicht alle Geräte des Ausgebers kennen (F-21) */ mit?: Buchung[]; sig: string }
 /** Stand der Karte, vom Ausgeber unterschrieben. */
-export interface Quittung { karte: string; am: number; punkte: number; ziel: number; praemie: string; bis: number; fertig: number; codes: string[]; nein: string[]; geraet: string; sig: string }
-export type Nachricht = { t: 'e'; x: Einladung } | { t: 'c'; x: EinmalCode } | { t: 'k'; x: KartenCode } | { t: 'q'; x: Quittung };
+export interface Quittung { karte: string; am: number; punkte: number; ziel: number; praemie: string; bis: number; fertig: number; codes: string[]; nein: string[]; geraet: string;
+  /** Nur bei mehreren Geräten: Buchungen zum Mitnehmen, je Gerät die Zeit, bis zu der alle alles kennen, Vorstellungen neuer Geräte, Einlösestelle */
+  mit?: Buchung[]; fest?: Record<string, number>; geraete?: Buchung[]; wo?: string; sig: string }
+/** F-20: Der erste Schritt beim Koppeln. Enthält den gemeinsamen Schlüssel, darum nur dem eigenen Gerät zeigen. */
+export interface Kopplung { ausgeber: string; name: string; art: string; pub: string; geraet: string; geheim: string; stelle: string; am: number; sig: string }
+/** F-23: verschlüsselter Abgleich für genau ein Gerät. `neu`: Antwort beim Koppeln, das Gerät stellt sich vor. */
+export interface Abgleich { an: string; von: string; am: number; d: string; neu?: { pub: string; name: string }; sig: string }
+export type Nachricht = { t: 'e'; x: Einladung } | { t: 'c'; x: EinmalCode } | { t: 'k'; x: KartenCode } | { t: 'q'; x: Quittung } | { t: 'g'; x: Kopplung } | { t: 'a'; x: Abgleich };
 
 /** Regeln in Kurzform: Der Sammler braucht nur, was er sieht. */
 export const kurz = (r: Regel[]): unknown[] => r.flatMap((x): unknown[] => {
@@ -47,11 +53,20 @@ const KOPF = 'og1';
 const codeKurz = (c: EinmalCode) => [c.id, c.n, c.am, c.geraet, c.sig];
 const codeLang = (a: unknown, vorlage: string): EinmalCode => { const [id, n, am, geraet, sig] = a as [string, number, number, string, string]; return { v: 1, id, vorlage, n, am, geraet, sig }; };
 
+const buKurz = (b: Buchung) => [b.v, b.id, b.art, b.n, b.am, b.geraet, b.sig, b.bezug ?? 0, b.daten ?? 0];
+const buLang = (a: unknown, karte: string): Buchung => {
+  const [v, id, art, n, am, geraet, sig, bezug, daten] = a as [number, string, string, number, number, string, string, string, Record<string, unknown>];
+  if ([id, art, geraet, sig].some((x) => typeof x !== 'string') || [v, n, am].some((x) => typeof x !== 'number')) throw 0;
+  return { v, id, art, karte, n, am, geraet, ...(bezug ? { bezug } : {}), ...(daten ? { daten } : {}), sig };
+};
+const buListe = (x: unknown, karte: string) => (Array.isArray(x) ? x.slice(0, 400).map((b) => buLang(b, karte)) : undefined);
 export function schreibe(m: Nachricht): string {
   const a = m.t === 'e' ? [m.x.ausgeber, m.x.name, m.x.pub, m.x.vorlage, m.x.titel, m.x.symbol, m.x.farbe, m.x.r, m.x.karte ?? 0, m.x.punkte, m.x.am, m.x.wo, m.x.sig]
     : m.t === 'c' ? [m.x.vorlage, ...codeKurz(m.x)]
-    : m.t === 'k' ? [m.x.karte, m.x.vorlage ?? 0, m.x.zeit, m.x.pub ?? 0, m.x.codes ? m.x.codes.map(codeKurz) : 0, m.x.sig]
-    : [m.x.karte, m.x.am, m.x.punkte, m.x.ziel, m.x.praemie, m.x.bis, m.x.fertig, m.x.codes, m.x.nein, m.x.geraet, m.x.sig];
+    : m.t === 'k' ? [m.x.karte, m.x.vorlage ?? 0, m.x.zeit, m.x.pub ?? 0, m.x.codes ? m.x.codes.map(codeKurz) : 0, m.x.sig, ...(m.x.mit ? [m.x.mit.map(buKurz)] : [])]
+    : m.t === 'g' ? [m.x.ausgeber, m.x.name, m.x.art, m.x.pub, m.x.geraet, m.x.geheim, m.x.stelle, m.x.am, m.x.sig]
+    : m.t === 'a' ? [m.x.an, m.x.von, m.x.am, m.x.d, m.x.sig, ...(m.x.neu ? [m.x.neu.pub, m.x.neu.name] : [])]
+    : [m.x.karte, m.x.am, m.x.punkte, m.x.ziel, m.x.praemie, m.x.bis, m.x.fertig, m.x.codes, m.x.nein, m.x.geraet, m.x.sig, ...(m.x.mit ? [m.x.mit.map(buKurz), m.x.fest, m.x.geraete?.map(buKurz) ?? [], m.x.wo ?? ''] : [])];
   // Das „z“ am Ende schützt vor Kamera-Apps, die Satzzeichen am Ende eines Links abschneiden
   return `${KOPF}${m.t}${encodeURIComponent(tausche(JSON.stringify(a))).replace(/%(2C|3A|2B|2F|3B|40|3D)/g, decodeURIComponent)}z`;
 }
@@ -70,8 +85,10 @@ export function lies(roh: string): Nachricht {
     const liste = (x: unknown): any[] => { if (!Array.isArray(x)) throw 0; return x; };
     if (t === 'e') { str(0, 1, 2, 3, 4, 5, 6, 11, 12); num(9, 10); return { t, x: { ausgeber: a[0], name: a[1], pub: a[2], vorlage: a[3], titel: a[4], symbol: a[5], farbe: a[6], r: liste(a[7]), karte: a[8] ? String(a[8]) : undefined, punkte: a[9], am: a[10], wo: a[11], sig: a[12] } }; }
     if (t === 'c') { str(0, 1, 4, 5); num(2, 3); return { t, x: codeLang(a.slice(1), a[0]) }; }
-    if (t === 'k') { str(0, 5); num(2); return { t, x: { karte: a[0], vorlage: a[1] || undefined, zeit: a[2], pub: a[3] || undefined, codes: a[4] ? liste(a[4]).slice(0, 60).map((c) => codeLang(c, a[1])) : undefined, sig: a[5] } }; }
-    if (t === 'q') { str(0, 4, 9, 10); num(1, 2, 3, 5, 6); return { t, x: { karte: a[0], am: a[1], punkte: a[2], ziel: a[3], praemie: a[4], bis: a[5], fertig: a[6], codes: liste(a[7]).map(String), nein: liste(a[8]).map(String), geraet: a[9], sig: a[10] } }; }
+    if (t === 'k') { str(0, 5); num(2); return { t, x: { karte: a[0], vorlage: a[1] || undefined, zeit: a[2], pub: a[3] || undefined, codes: a[4] ? liste(a[4]).slice(0, 60).map((c) => codeLang(c, a[1])) : undefined, ...(a[6] ? { mit: buListe(a[6], a[0]) } : {}), sig: a[5] } }; }
+    if (t === 'g') { str(0, 1, 2, 3, 4, 5, 6, 8); num(7); return { t, x: { ausgeber: a[0], name: a[1], art: a[2], pub: a[3], geraet: a[4], geheim: a[5], stelle: a[6], am: a[7], sig: a[8] } }; }
+    if (t === 'a') { str(0, 1, 3, 4); num(2); if (a[5]) str(5, 6); return { t, x: { an: a[0], von: a[1], am: a[2], d: a[3], ...(a[5] ? { neu: { pub: a[5], name: a[6] } } : {}), sig: a[4] } }; }
+    if (t === 'q') { str(0, 4, 9, 10); num(1, 2, 3, 5, 6); return { t, x: { karte: a[0], am: a[1], punkte: a[2], ziel: a[3], praemie: a[4], bis: a[5], fertig: a[6], codes: liste(a[7]).map(String), nein: liste(a[8]).map(String), geraet: a[9], ...(a[11] ? { mit: buListe(a[11], a[0]), fest: a[12], geraete: buListe(a[13], ''), wo: String(a[14]) } : {}), sig: a[10] } }; }
   } catch { /* unten */ }
   throw new Abgelehnt('Dieser Code ist beschädigt. Bitte noch einmal scannen.');
 }

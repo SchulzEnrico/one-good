@@ -58,18 +58,19 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | --- | --- | --- | --- |
 | F-10 | Kassenmodus | Ausgeber scannt den wechselnden Karten-Code, bucht und zeigt eine Quittung als QR-Code | fertig (OG02) |
 | F-11 | Selbstscan | Einmal-Code mit Seriennummer und Unterschrift. Jede Seriennummer zählt genau einmal | fertig (OG02). Beim Sammler zuerst vorgemerkt, die Kasse bucht endgültig |
-| F-12 | Einlösen | Erst Eintrag ins Stempelbuch mit Kartennummer, Prämie und Uhrzeit, dann Prämie | fertig (OG02), ein Gerät. Mehrere Geräte mit F-20 bis F-23 |
+| F-12 | Einlösen | Erst Eintrag ins Stempelbuch mit Kartennummer, Prämie und Uhrzeit, dann Prämie | fertig (OG02, mehrere Geräte OG04) |
 | F-13 | Abschluss-Stempel | Sammler scannt den Einlöse-Code. Die Karte bekommt den Zusatzstempel (bei 10 den 11.) und wird ungültig | fertig (OG02) |
-| F-14 | Einlösestelle | Der Ausgeber legt ein Gerät fest. Die Karte zeigt dem Sammler, wo er einlösen kann | teilweise: Die Karte zeigt die Stelle (OG02). Festlegen eines Geräts kommt mit F-20 |
+| F-14 | Einlösestelle | Der Ausgeber legt ein Gerät fest. Die Karte zeigt dem Sammler, wo er einlösen kann | fertig (OG04): für neue Karten unter „Mehrere Geräte“, für eine laufende Karte an der Karte unter „Einlösestelle“ |
 
 ### Mehrere Geräte ohne Internet
 
 | Nr. | Funktion | Fertig, wenn | Status |
 | --- | --- | --- | --- |
-| F-20 | Geräte koppeln | Beide scannen sich gegenseitig. Danach erkennt jedes die Unterschrift des anderen | teilweise: Kern und Tests fertig, Oberfläche offen |
-| F-21 | Quittungen mitnehmen | Das Handy des Sammlers bringt die Quittungen aller Geräte zur Einlösestelle | teilweise: Kern fertig, Oberfläche offen |
-| F-22 | Einlöserecht weitergeben | Per QR-Code, nur für das empfangende Gerät gültig. Erneutes Zeigen schadet nicht | teilweise: Kern und Tests fertig, Oberfläche offen |
-| F-23 | Abgleich zweier Ausgeber-Geräte | Per QR-Codes, bei großen Mengen per Datei. Zusammenführen, nie ersetzen | teilweise: Kern und Tests fertig, Oberfläche offen |
+| F-20 | Geräte koppeln | Beide scannen sich gegenseitig. Danach erkennt jedes die Unterschrift des anderen | fertig (OG04). Weitere Geräte lernt jedes beim Abgleich kennen, weil ein bekanntes Gerät sie mit Unterschrift vorstellt. Eigene Karten des neuen Geräts kommen mit |
+| F-21 | Quittungen mitnehmen | Das Handy des Sammlers bringt die Quittungen aller Geräte zur Einlösestelle | fertig (OG04): Die Buchungen reisen im Karten-Code mit, bis alle Geräte sie kennen |
+| F-22 | Einlöserecht weitergeben | Per QR-Code, nur für das empfangende Gerät gültig. Erneutes Zeigen schadet nicht | fertig (OG04) |
+| F-23 | Abgleich zweier Ausgeber-Geräte | Per QR-Codes, bei großen Mengen per Datei. Zusammenführen, nie ersetzen | fertig (OG04): verschlüsselt, nur Neues, Hinweis auf die Datei ab etwa 9.000 Zeichen |
+| F-24 | Gerät entfernen, zum Beispiel verloren oder verkauft (OG04) | Neue Stempel von dort zählen nicht mehr. Das Einlöserecht geht an das Gerät, das entfernt hat | fertig (OG04) |
 
 ### Sammeln
 
@@ -90,7 +91,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-44 | App über das Online-Portfolio aufs Handy (Enrico, 26.12.2026) | Mindestens zwei Smartphones holen One Good über schulzenrico.github.io und legen es auf den Home-Bildschirm | teilweise: App ist vorbereitet, inklusive QR-Code für weitere Handys. Online seit 26.12.2026, auf dem iPhone installiert. Offen: zweites Handy, Knopf im Portfolio (Text in docs/Austausch/One-Good_an_Portfolio.md) |
 | F-45 | Werkbank auf dem Mac (Enrico, 26.12.2026) | Per Doppelklick auf localhost: Ausgeber und Sammler nebeneinander, mit Beispielen, Größen, dunkel und hell, um am Design zu arbeiten | fertig (OG02) |
 | F-47 | „So geht’s“: Hilfe mit Trickfilmen (Enrico, 26.12.2026) | Aufbau wie die Werkbank mit zwei Handys. Bewegte Bilder zeigen Anlegen, Stempeln, Karte aufs Handy, Laden und Einlösen. Auch kleine Kinder verstehen es: kurze Sätze, zeigende Hand, Vorlesen auf dem Gerät. Erreichbar über das Fragezeichen, die Startseite und die Adresse mit #hilfe | fertig (OG03), Urteil von Enrico offen |
-| F-48 | Zeichen mit gestempeltem „GOOD“ (Enrico, 26.12.2026: gestempelt, schwarz, rund, darf die 1 nicht berühren, nicht perfekt gedruckt) | Rote Münze mit Chromrand und weißer 1. Um die 1 ein runder schwarzer Stempelabdruck mit „GOOD“ oben und unten im Ring, leicht gedreht und durchscheinend, stellenweise ohne Farbe. Berührt weder die 1 noch den Chromrand. In App, Browser-Reiter und Handy-Symbol | fertig (OG03), Urteil von Enrico offen |
+| F-48 | Zeichen mit gestempeltem „GOOD“ (Enrico, 26.12.2026, neue Vorlage in OG04: klassischer runder Stempel) | Rote Münze mit Chromrand und weißer 1. Darauf ein schwarzer Stempelabdruck: dicker Außenring, dünner Innenring, dazwischen „DU HAST“ und „EINEN GUT“ in Serifenschrift mit zwei Punkten, in der Mitte „GOOD“ schräg über der 1, stellenweise ohne Farbe. Englische Fassung mit „I OWE“ und „YOU ONE“ (Enrico, 26.12.2026). Beide einzeln in docs/Logo | fertig (OG04), von Enrico mit „das ist gut“ bestätigt. Englisch: Wortwahl ist Annahme |
 | F-46 | Große Auswahl an Stempelbildern (Enrico, 26.12.2026: „Das müssen viel mehr sein“) | Über 300 Bilder für alle Zielgruppen, nach Bereichen und mit Suche, per Tastatur bedienbar, ohne Internet. Keine Bilder für Tabak und Arzneimittel (E11) | fertig (OG03): 329 Bilder in 13 Bereichen (Liste: scripts/icons.txt) |
 
 ## 4. Funktionen später
@@ -108,7 +109,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-58 | Online: Einmal-Codes für Paket, Rechnung, Lieferschein und Bestellmail | Version 2 (Annahme) |
 | F-59 | Retouren: Code beim Packen scannen, Stempel zählt nach der Rückgabefrist, Seriennummer sperrbar | Version 2 (Annahme) |
 | F-60 | Mehrfachkarten zum Abstreichen und Gutschein von Mensch zu Mensch | Version 2 (Annahme) |
-| F-61 | Englische Fassung mit Erklärung des Wortspiels | später |
+| F-61 | Englische Fassung mit Erklärung des Wortspiels. Kurzbeschreibung und Zeichen gibt es schon (OG04) | später |
 | F-62 | Mehrere Läden mit einer Karte | später |
 | F-63 | Store-App: Smartwatch mit wechselndem Code, NFC, sicherer Schlüsselspeicher | später |
 | F-64 | Freischaltung ohne Server: unterschriebener Code mit sichtbarem Namen, Prüfung auf dem Gerät, wandert mit der Sicherung | vor dem Verkauf |
@@ -155,7 +156,11 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 - „Karte aufs Handy“ gehört dem Handy, das zuerst an der Kasse damit gescannt wird. Wer den Code vorher abfotografiert, könnte schneller sein. Dann „Altes Handy trennen“.
 - Vorgemerkte Stempel aus dem Selbstscan sind bis zur Kasse vorläufig.
 - Der Browser schützt Schlüssel schwächer als eine Store-App.
-- Eine alte Sicherung der Einlösestelle kennt spätere Einlösungen nicht. Nach dem Zurückspielen warnt die App und verlangt erst einen Abgleich, falls weitere Geräte gekoppelt sind.
+- Eine alte Sicherung der Einlösestelle kennt spätere Einlösungen nicht. Nach dem Zurückspielen warnt die App und verlangt erst einen Abgleich, falls weitere Geräte gekoppelt sind (gebaut in OG04).
+- Zwei Kassen, die sich noch nicht abgeglichen haben, können denselben Einmal-Code je einmal annehmen. Nach dem Abgleich zählt nur die frühere Buchung.
+- Wird die Einlösestelle geändert, gilt das auf dem anderen Gerät erst nach dem Abgleich.
+- Mitgebrachte Stempel eines entfernten Geräts zählen nicht, auch ehrliche. Es könnte zurückdatieren.
+- Ein entferntes Gerät kennt den gemeinsamen Schlüssel weiter. Es kann nichts mehr buchen, aber einen abgefilmten Abgleich lesen.
 
 ## 7. Umsetzung
 
@@ -171,9 +176,11 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 - **Ausgeber:** Art, Geräte, Einlösestelle, Personal mit Rechten.
 - **Kartenvorlage:** Regeln als Bausteine (Ziel, Punkte, Gültigkeit, Aktion, Prämien, Altersgrenze, Rückgabefrist).
 - **Karte:** zufällige Nummer, Stand der Regeln, ein oder mehrere Sammler.
-- **Buchung:** Art, Menge, Zeit, Gerät, Seriennummer, Unterschrift. Arten: Stempeln, Zurücknehmen, Einlösen, Weitergeben, Sperren, Regel verbessern, Weglegen, Handy verbinden.
+- **Buchung:** Art, Menge, Zeit, Gerät, Seriennummer, Unterschrift. Arten: Stempeln, Zurücknehmen, Einlösen, Weitergeben, Sperren, Regel verbessern, Weglegen, Handy verbinden. Ohne Karte: Gerät vorstellen, Gerät entfernen, Name und Einlösestelle des Ausgebers.
+- **Geräteliste:** wird aus den unterschriebenen Buchungen abgeleitet (`ordne` in `geraete.ts`), darum auf jedem Gerät gleich.
+- **Namen der Sammler** gehen nur beim Abgleich zwischen eigenen Geräten mit, verschlüsselt (Annahme, Auslegung von E1).
 - **Sammlung** (Handy des Sammlers): je Karte ein eigener Schlüssel, die letzte Quittung und vorgemerkte Einmal-Codes.
-- **Nachrichten** (QR-Codes, `nachricht.ts`): Einladung, Einmal-Code, Karten-Code, Quittung. Alle unterschrieben, Kopf „og1“ für die Fassung. Der Inhalt steht hinter „#“ und geht an keinen Server.
+- **Nachrichten** (QR-Codes, `nachricht.ts`): Einladung, Einmal-Code, Karten-Code, Quittung, Kopplung, Abgleich. Alle unterschrieben, Kopf „og1“ für die Fassung. Der Inhalt steht hinter „#“ und geht an keinen Server.
 - **Kartennummer:** Bei selbst geholten Karten ist sie der Fingerabdruck des Sammler-Schlüssels. So legen auch zwei nicht verbundene Kassen dieselbe Karte an.
 
 Alle Funktionen F-50 bis F-62 müssen sich mit neuen Buchungsarten oder Regelbausteinen abbilden lassen, ohne bestehende Daten umzubauen. Das wird vor dem Bau der Oberfläche mit Beispieldaten je Zielgruppe getestet.

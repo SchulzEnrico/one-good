@@ -4,7 +4,7 @@ import { echt, geraeteNummer, neuerSchluessel, type Schluessel } from './krypto'
 import { lang, type KartenCode, type Nachricht } from './nachricht';
 import { eine, gueltigBis, hauptpraemie, ziel } from './regeln';
 import { kartenCode } from './buch';
-import type { EinmalCode, Regel } from './types';
+import type { Buchung, EinmalCode, Regel } from './types';
 
 export interface SammelKarte {
   v: number; id: string;
@@ -16,10 +16,34 @@ export interface SammelKarte {
   angelegt: number;
   /** Je Karte ein eigener Schlüssel: Zwei Läden können ihre Karten nicht derselben Person zuordnen */
   schluessel: Schluessel;
-  stand: { am: number; punkte: number; ziel?: number; praemie?: string; bis?: number; fertig?: number };
+  stand: { am: number; punkte: number; ziel?: number; praemie?: string; bis?: number; fertig?: number; geraet?: string };
   codes: EinmalCode[];
   /** Zuletzt an der Kasse abgelehnte Einmal-Codes */
   abgelehnt?: number;
+  /** F-21: Buchungen, die noch nicht alle Geräte des Ausgebers kennen. Dieses Handy trägt sie zur nächsten Kasse */
+  mit?: Buchung[];
+  /** Davon in der letzten Quittung nicht enthalten: Sie kam von einem Gerät, das diese Stempel noch nicht kannte */
+  neben?: string[];
+}
+/** Stempel von anderen Kassen, die in der letzten Quittung fehlen */
+const extra = (k: SammelKarte): number => {
+  const m = k.mit ?? [], neben = new Set(k.neben), weg = new Set(m.filter((b) => b.art === 'zurueck').map((b) => b.bezug));
+  let n = 0;
+  for (const b of m) if (neben.has(b.id)) {
+    if (b.art === 'stempel' && !weg.has(b.id)) n += b.n;
+    else if (b.art === 'zurueck') { const z = m.find((x) => x.id === b.bezug); if (z && !neben.has(z.id)) n -= z.n; }
+  }
+  return n;
+};
+/** Neue Geräte des Ausgebers: Es zählt nur, wen ein schon bekanntes Gerät mit seiner Unterschrift vorstellt. */
+async function lerne(k: SammelKarte, l: Buchung[] = []): Promise<Record<string, string>> {
+  const g = { ...k.geraete };
+  for (let runde = 0; runde < 4; runde++) for (const b of l) {
+    const { id, pub } = (b.daten ?? {}) as { id?: string; pub?: string };
+    if (b.art !== 'geraet' || typeof id !== 'string' || typeof pub !== 'string' || g[id] || !g[b.geraet] || !(await echt(b, g[b.geraet]))) continue;
+    if ((await geraeteNummer(pub).catch(() => '')) === id) g[id] = pub;
+  }
+  return g;
 }
 export interface Sammlung { v: number; karten: SammelKarte[] }
 export const leer = (): Sammlung => ({ v: 1, karten: [] });
@@ -28,10 +52,11 @@ export interface Ansicht { punkte: number; vorgemerkt: number; ziel: number; pra
 export function ansicht(k: SammelKarte, jetzt: number): Ansicht {
   const n = k.stand.ziel ?? ziel(k.regeln);
   const vorgemerkt = k.codes.reduce((a, c) => a + c.n, 0);
+  const fest = Math.max(0, k.stand.punkte + extra(k));
   const erster = Math.min(...k.codes.map((c) => c.am), k.stand.punkte ? k.stand.am : Infinity);
   const bis = k.stand.bis || gueltigBis(eine(k.regeln, 'gueltig'), Number.isFinite(erster) ? erster : undefined);
   const fertig = k.stand.fertig ? { am: k.stand.fertig } : undefined;
-  return { punkte: k.stand.punkte + vorgemerkt, vorgemerkt, ziel: n, praemie: k.stand.praemie ?? hauptpraemie(k.regeln), voll: k.stand.punkte + vorgemerkt >= n, bis, abgelaufen: !fertig && jetzt > bis, fertig };
+  return { punkte: fest + vorgemerkt, vorgemerkt, ziel: n, praemie: k.stand.praemie ?? hauptpraemie(k.regeln), voll: fest + vorgemerkt >= n, bis, abgelaufen: !fertig && jetzt > bis, fertig };
 }
 const ersetze = (s: Sammlung, k: SammelKarte): Sammlung => ({ ...s, karten: s.karten.map((x) => (x.id === k.id ? k : x)) });
 const offen = (k: SammelKarte, jetzt: number) => { const a = ansicht(k, jetzt); return !a.fertig && !a.abgelaufen; };
@@ -40,14 +65,16 @@ export interface Fund { id: string; was: 'neu' | 'da' | 'stempel' | 'quittung'; 
 /** Ein Scanner für alles: Karte holen, Stempel sammeln, Quittung mitnehmen. */
 export async function annehmen(s: Sammlung, m: Nachricht, jetzt: number): Promise<[Sammlung, Fund]> {
   if (m.t === 'k') return halt('Das ist der Karten-Code eines Sammlers. Er gehört an die Kasse.');
+  if (m.t === 'g' || m.t === 'a') return halt('Dieser Code verbindet Geräte zum Ausgeben. Er gehört in die Einstellungen unter „Mehrere Geräte“.');
   if (m.t === 'e') {
     const e = m.x;
     if (!(await echt(e, e.pub))) halt('Dieser Code ist nicht echt.');
     const da = e.karte ? s.karten.find((k) => k.id === e.karte) : s.karten.find((k) => k.vorlage === e.vorlage && k.ausgeber === e.ausgeber && offen(k, jetzt));
     if (da) {
-      if (da.ausgeber !== e.ausgeber) halt('Dieser Code ist nicht echt.');
+      const bekannt = da.geraete[await geraeteNummer(e.pub)] === e.pub;
+      if (da.ausgeber !== e.ausgeber && !bekannt) halt('Dieser Code ist nicht echt.');
       const vorher = ansicht(da, jetzt).punkte;
-      return [e.karte && e.am > da.stand.am ? ersetze(s, { ...da, stand: { ...da.stand, am: e.am, punkte: e.punkte } }) : s, { id: da.id, was: 'da', vorher }];
+      return [e.karte && bekannt && e.am > da.stand.am && !da.mit?.length ? ersetze(s, { ...da, stand: { ...da.stand, am: e.am, punkte: e.punkte } }) : s, { id: da.id, was: 'da', vorher }];
     }
     const schluessel = await neuerSchluessel();
     const k: SammelKarte = {
@@ -65,28 +92,33 @@ export async function annehmen(s: Sammlung, m: Nachricht, jetzt: number): Promis
     if (alle.some((k) => k.codes.some((x) => x.id === c.id))) halt('Diesen Stempel hast du schon.');
     const k = alle.find((x) => offen(x, jetzt)) ?? halt('Deine Karte ist nicht mehr gültig. Hol dir zuerst eine neue.');
     const pub = k.geraete[c.geraet];
-    if (!pub || !(await echt(c, pub)) || !(c.n > 0 && c.n <= 1000)) halt('Dieser Code ist nicht echt.');
+    // Unbekannt heißt: eine weitere Kasse. Der Stempel ist nur vorgemerkt, die Kasse prüft ihn
+    if ((pub && !(await echt(c, pub))) || !(c.n > 0 && c.n <= 1000)) halt('Dieser Code ist nicht echt.');
     return [ersetze(s, { ...k, codes: [...k.codes, c] }), { id: k.id, was: 'stempel', vorher: ansicht(k, jetzt).punkte }];
   }
   const q = m.x;
   const k = s.karten.find((x) => x.id === q.karte) ?? halt('Diese Quittung gehört zu einer Karte, die nicht auf diesem Handy ist.');
-  const pub = k.geraete[q.geraet];
+  const geraete = await lerne(k, q.geraete), pub = geraete[q.geraet];
   if (!pub || !(await echt(q, pub))) halt('Diese Quittung ist nicht echt.');
-  if (q.am < k.stand.am) halt('Diese Quittung ist älter als dein Stand.');
+  // Zwei Kassen können um Sekunden verschiedene Uhren haben
+  if (q.am < k.stand.am - (k.stand.geraet && k.stand.geraet !== q.geraet ? 120_000 : 0)) halt('Diese Quittung ist älter als dein Stand.');
   const weg = new Set([...q.codes, ...q.nein]);
   const nein = k.codes.filter((c) => q.nein.includes(c.id.slice(0, 8))).length;
+  const drin = new Set(q.mit?.map((b) => b.id));
+  const alt = (k.mit ?? []).filter((b) => !drin.has(b.id) && !q.nein.includes(b.id.slice(0, 8)) && !(b.am <= (q.fest?.[b.geraet] ?? 0)));
+  const fertig = q.fertig || k.stand.fertig || undefined, mit = fertig ? [] : [...(q.mit ?? []), ...alt];
   return [ersetze(s, {
-    ...k, codes: k.codes.filter((c) => !weg.has(c.id.slice(0, 8))), abgelehnt: nein || undefined,
-    stand: { am: q.am, punkte: Math.max(0, Math.min(1e5, q.punkte)), ziel: Math.max(1, Math.min(200, Math.round(q.ziel))), praemie: q.praemie.slice(0, 60), bis: q.bis || undefined, fertig: q.fertig || undefined },
+    ...k, geraete, wo: q.wo !== undefined ? q.wo.slice(0, 40) : k.wo, mit: mit.length ? mit : undefined, neben: mit.length && alt.length ? alt.map((b) => b.id) : undefined, codes: k.codes.filter((c) => !weg.has(c.id.slice(0, 8))), abgelehnt: nein || undefined,
+    stand: { am: Math.max(q.am, k.stand.am), geraet: q.geraet, punkte: Math.max(0, Math.min(1e5, q.punkte)), ziel: Math.max(1, Math.min(200, Math.round(q.ziel))), praemie: q.praemie.slice(0, 60), bis: q.bis || undefined, fertig },
   }), { id: k.id, was: 'quittung', vorher: ansicht(k, jetzt).punkte }];
 }
-export const zeigeCode = (k: SammelKarte, zeit: number): Promise<KartenCode> => kartenCode(k.id, k.schluessel, zeit, { vorlage: k.vorlage, pub: k.schluessel.pub, codes: k.codes.length ? k.codes : undefined });
+export const zeigeCode = (k: SammelKarte, zeit: number): Promise<KartenCode> => kartenCode(k.id, k.schluessel, zeit, { vorlage: k.vorlage, pub: k.schluessel.pub, codes: k.codes.length ? k.codes : undefined, mit: k.mit?.length ? k.mit : undefined });
 /** Nächste Runde einer selbst geholten Karte: neue Nummer, neuer Schlüssel. */
 export async function neueRunde(s: Sammlung, id: string, jetzt: number): Promise<[Sammlung, string]> {
   const alt = s.karten.find((k) => k.id === id) ?? halt('Diese Karte gibt es hier nicht.');
   if (!alt.geholt) halt('Die nächste Karte bekommst du vom Ausgeber.');
   const schluessel = await neuerSchluessel();
-  return [{ ...s, karten: [{ ...alt, id: schluessel.id, schluessel, angelegt: jetzt, codes: [], abgelehnt: undefined, stand: { am: 0, punkte: 0 } }, ...s.karten] }, schluessel.id];
+  return [{ ...s, karten: [{ ...alt, id: schluessel.id, schluessel, angelegt: jetzt, codes: [], abgelehnt: undefined, mit: undefined, neben: undefined, stand: { am: 0, punkte: 0 } }, ...s.karten] }, schluessel.id];
 }
 export const wegwerfen = (s: Sammlung, id: string): Sammlung => ({ ...s, karten: s.karten.filter((k) => k.id !== id) });
 /** Zusammenführen nach dem Zurückspielen: je Karte der neuere Stand, Einmal-Codes vereint. */

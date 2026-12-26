@@ -28,7 +28,7 @@ export async function geprueft(buch: Stempelbuch, schon: ReadonlySet<string> = n
   return new Set(buch.buchungen.filter((_, i) => ok[i]).map((b) => b.sig));
 }
 
-const reihe = (a: Buchung, b: Buchung) => a.am - b.am || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+export const reihe = (a: Buchung, b: Buchung) => a.am - b.am || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 /** Welche Buchung einen Einmal-Code bekommt: die früheste – auf jedem Gerät dasselbe Ergebnis. */
 export function codeGewinner(buch: Stempelbuch, ok: ReadonlySet<string>): Map<string, string> {
   const m = new Map<string, string>();
@@ -75,6 +75,9 @@ export function stand(buch: Stempelbuch, karte: Karte, ok: ReadonlySet<string>, 
   for (;;) {
     const i = kette.length - 1;
     const w = weiter.find((b) => b.geraet === kette[i] && b.daten?.folge === i);
+    // Entferntes Gerät: Sein Recht geht an das Gerät, das es entfernt hat
+    const erbe = buch.ausgeber.geraete.find((x) => x.id === kette[i])?.gesperrtVon;
+    if (!w && erbe) { kette.push(erbe); continue; }
     if (!w || typeof w.daten?.an !== 'string') break;
     kette.push(w.daten.an);
   }

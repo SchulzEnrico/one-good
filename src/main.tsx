@@ -2,6 +2,7 @@ import { StrictMode, useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './one-good.css';
 import * as B from './model/buch';
+import * as G from './model/geraete';
 import { nummer } from './model/krypto';
 import { hauptpraemie } from './model/regeln';
 import { codeGewinner, geprueft, stand, type Stand } from './model/stand';
@@ -11,6 +12,7 @@ import { Blick, punkteVon, type Tue } from './ui/Blick';
 import { Icon, kornMalen } from './ui/deko';
 import { Editor } from './ui/Editor';
 import { tonAn, tonWecken } from './ui/freude';
+import { Geraete, type Ansicht as GeraeteAnsicht } from './ui/Geraete';
 import { Hilfe } from './ui/Hilfe';
 import { Kasse, Selbstscan } from './ui/Kasse';
 import { Marke } from './ui/marke';
@@ -20,7 +22,7 @@ import { Stempelkarte } from './ui/Stempelkarte';
 import { Fenster, Rad, fehlerText } from './ui/teile';
 
 interface Zeig { k: Karte; v: Vorlage; s: Stand }
-type Auf = { was: 'neu' | 'mehr' | 'hilfe' | 'kasse' | 'selbst' } | { was: 'karte'; id: string; bon?: B.Kassenbon; einladen?: boolean } | { was: 'aendern' | 'loeschen'; id: string } | null;
+type Auf = { was: 'neu' | 'mehr' | 'hilfe' | 'kasse' | 'selbst' } | { was: 'karte'; id: string; bon?: B.Kassenbon; einladen?: boolean } | { was: 'aendern' | 'loeschen'; id: string } | { was: 'geraete'; start?: GeraeteAnsicht } | null;
 /** Ein Link aus einem QR-Code: Inhalt lesen und sofort aus der Adresse nehmen. */
 const ausAdresse = () => { const h = location.hash; if (!/^#og\d/.test(h)) return ''; history.replaceState(null, '', location.pathname + location.search); return h; };
 
@@ -82,9 +84,10 @@ function App() {
       ) : (
         <main className="heim">
           <div className="heim__leiste">{namen.length > 1 && <Rad name="Karten von" wert={namen.includes(wer) ? wer : 'alle'} setze={setWer} wahl={[['alle', 'allen'], ...namen.map((x): [string, string] => [x, x])]} />}
-            <div className="dock"><div className="leiste leiste--kasse" role="group" aria-label="Mit dem Handy des Sammlers"><button type="button" onClick={() => setAuf({ was: 'kasse' })}><Icon n="scan" g={20} />Kasse</button><button type="button" onClick={() => setAuf({ was: 'selbst' })}><Icon n="qr" g={20} />Selbstscan</button></div>
+            <div className="dock"><div className="leiste leiste--kasse" role="group" aria-label="Mit dem Handy des Sammlers"><button type="button" onClick={() => setAuf({ was: 'kasse' })}><Icon n="scan" g={20} />Kasse</button><button type="button" onClick={() => setAuf({ was: 'selbst' })}><Icon n="qr" g={20} />Selbstscan</button>{B.aktive(inhalt.buch).length > 1 && <button type="button" onClick={() => setAuf({ was: 'geraete' })}><Icon n="abgleich" g={20} />Abgleich</button>}</div>
             <button type="button" className="los los--neu" onClick={() => setAuf({ was: 'neu' })}><Icon n="plus" />Neue Karte</button></div></div>
           {da.length ? <Karten l={da} /> : <p className="hinweis hinweis--mitte">Hier liegt gerade keine Karte.</p>}
+          {inhalt.buch.veraltet && <p className="fehler" role="alert">Diese Karten kommen aus einer Sicherung. Bitte einmal mit einem anderen Gerät abgleichen, erst dann geht das Einlösen wieder.</p>}
           {weg.length > 0 && <details className="weg"><summary>Weggelegt ({weg.length})</summary><Karten l={weg} /><div className="weg__liste">{weg.map((z) => <button type="button" key={z.k.id} className="knopf knopf--rot" onClick={() => setAuf({ was: 'loeschen', id: z.k.id })}><Icon n="eimer" g={20} />{z.v.name}{z.k.sammler[0]?.name ? `, ${z.k.sammler[0].name}` : ''}, {new Date(z.k.angelegt).toLocaleDateString('de-DE')} löschen</button>)}</div></details>}
         </main>
       )}
@@ -94,10 +97,11 @@ function App() {
         setAuf(w.length > 1 ? null : { was: 'karte', id: erste });
       }} />}
       {auf?.was === 'hilfe' && <Hilfe zu={() => setAuf(null)} los={() => { setE({ ...e, rolle: 'geben' }); setAuf({ was: 'neu' }); }} />}
-      {auf?.was === 'mehr' && <Mehr inhalt={inhalt} e={e} setze={(x: Einstellungen) => setE(x)} zu={() => setAuf(null)} neu={(i) => void nimm(i)} umbenennen={(name) => tue(async (b) => ({ ...b, ausgeber: { ...b.ausgeber, name } }))} />}
+      {auf?.was === 'mehr' && <Mehr inhalt={inhalt} e={e} setze={(x: Einstellungen) => setE(x)} zu={() => setAuf(null)} neu={(i) => void nimm(i)} umbenennen={(name) => tue((b, s) => G.umbenennen(b, s, name, Date.now()))} geraete={() => setAuf({ was: 'geraete' })} />}
+      {auf?.was === 'geraete' && <Geraete buch={inhalt.buch} ich={inhalt.schluessel.id} tue={tue} start={auf.start} zu={() => setAuf(null)} />}
       {auf?.was === 'kasse' && <Kasse tue={tue} zu={() => setAuf(null)} fertig={(bon) => setAuf({ was: 'karte', id: bon.karte, bon })} />}
       {auf?.was === 'selbst' && <Selbstscan vorlagen={inhalt.buch.vorlagen} zu={() => setAuf(null)} />}
-      {auf?.was === 'karte' && jetzt && <Blick key={jetzt.k.id} karte={jetzt.k} v={jetzt.v} s={jetzt.s} tue={tue} zu={() => setAuf(null)} aendern={() => setAuf({ was: 'aendern', id: jetzt.k.id })} oeffne={(id, einladen) => setAuf({ was: 'karte', id, einladen })} start={auf.einladen ? 'einladung' : ''} bon={auf.bon} naechste={auf.bon && (() => setAuf({ was: 'kasse' }))} />}
+      {auf?.was === 'karte' && jetzt && <Blick key={jetzt.k.id} karte={jetzt.k} v={jetzt.v} s={jetzt.s} buch={inhalt.buch} ich={inhalt.schluessel.id} abgleich={(start) => setAuf({ was: 'geraete', start })} tue={tue} zu={() => setAuf(null)} aendern={() => setAuf({ was: 'aendern', id: jetzt.k.id })} oeffne={(id, einladen) => setAuf({ was: 'karte', id, einladen })} start={auf.einladen ? 'einladung' : ''} bon={auf.bon} naechste={auf.bon && (() => setAuf({ was: 'kasse' }))} />}
       {auf?.was === 'aendern' && jetzt && <Editor alt={jetzt.v} namen={namen} wer={jetzt.k.sammler[0]?.name} zu={() => setAuf({ was: 'karte', id: jetzt.k.id })} fertig={async (v) => { await tue((b, s) => B.vorlageAendern(b, s, v, Date.now())); setAuf({ was: 'karte', id: jetzt.k.id }); }} />}
       {auf?.was === 'loeschen' && jetzt && <Fenster titel="Karte löschen" zu={() => setAuf(null)} kinder={<><p>„{jetzt.v.name}“ mit allen Stempeln endgültig löschen? Das lässt sich nicht rückgängig machen.</p><div className="leiste"><button type="button" onClick={() => setAuf(null)}>Behalten</button><button type="button" className="ist-rot" onClick={() => void tue(async (b) => B.loeschen(b, jetzt.k.id)).then(() => setAuf(null))}>Löschen</button></div></>} />}
     </>

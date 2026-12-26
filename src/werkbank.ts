@@ -1,11 +1,11 @@
-/** Werkbank (F-45): zwei Handys nebeneinander mit Beispielen, um am Design zu arbeiten. Läuft nur mit „npm run dev“. */
+/** Werkbank (F-45): Handys nebeneinander mit Beispielen, um am Design zu arbeiten. Läuft nur mit „npm run dev“. */
 import './one-good.css';
 import * as B from './model/buch';
 import { neuerSchluessel } from './model/krypto';
 import { annehmen, leer, zeigeCode } from './model/sammlung';
 import type { Regel, Stempelbuch, Vorlage } from './model/types';
 
-const GERAETE = [['a', 'Ausgeber', 'geben'], ['b', 'Sammler', 'sammeln']] as const;
+const GERAETE = [['a', 'Ausgeber', 'geben'], ['b', 'Sammler', 'sammeln'], ['c', 'Zweites Gerät zum Ausgeben', 'geben']] as const;
 const GROESSEN: Record<string, [number, number]> = { 'Klein': [320, 600], 'iPhone': [390, 780], 'iPad': [768, 960], 'Laptop': [1180, 760] };
 const merk = (k: string, v: string): string => localStorage.getItem(`onegood.werkbank.${k}`) ?? v;
 let groesse = merk('groesse', 'iPhone'), licht = merk('licht', 'dunkel');
@@ -45,6 +45,7 @@ async function beispiele() {
   [m] = await annehmen(m, { t: 'c', x: await B.einmalCode(b, s, 'kaffee', 1, jetzt) }, jetzt);
   await schreib('a', { buch: b, schluessel: s });
   await schreib('b', { sammlung: m });
+  await schreib('c', {});
 }
 function zeichne() {
   localStorage.setItem('onegood.werkbank.groesse', groesse); localStorage.setItem('onegood.werkbank.licht', licht);

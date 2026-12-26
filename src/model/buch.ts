@@ -3,6 +3,7 @@ import { Abgelehnt, halt } from './fehler';
 import { echt, fest, geraeteNummer, nummer, unterschreibe, type Schluessel } from './krypto';
 import { kurz, type Einladung, type KartenCode, type Quittung } from './nachricht';
 import { besteAktion, bessereRegeln, eine, gueltigBis, hauptpraemie } from './regeln';
+import { mitnehmen, uebernimm, vorstellungen, watermark } from './geraete';
 import { codeGewinner, geprueft, stand, type Stand } from './stand';
 import { FASSUNG, type AusgeberArt, type Buchung, type EinmalCode, type Geraet, type Karte, type Sammler, type Stempelbuch, type Vorlage } from './types';
 
@@ -16,7 +17,7 @@ const finde = (b: Stempelbuch, id: string): Karte => b.karten.find((k) => k.id =
 export async function standVon(b: Stempelbuch, id: string, jetzt: number): Promise<Stand> {
   return stand(b, finde(b, id), await geprueft(b), jetzt);
 }
-async function buche(b: Stempelbuch, s: Schluessel, x: Pick<Buchung, 'art' | 'karte' | 'n'> & Partial<Buchung>, am: number): Promise<[Stempelbuch, Buchung]> {
+export async function buche(b: Stempelbuch, s: Schluessel, x: Pick<Buchung, 'art' | 'karte' | 'n'> & Partial<Buchung>, am: number): Promise<[Stempelbuch, Buchung]> {
   if (!b.ausgeber.geraete.some((g) => g.id === s.id && g.gesperrtAb === undefined)) halt('Dieses Gerät gehört nicht zum Ausgeber.');
   const neu = (await unterschreibe({ v: FASSUNG, id: nummer(), am, geraet: s.id, ...x }, s)) as Buchung;
   return [{ ...b, buchungen: [...b.buchungen, neu] }, neu];
@@ -57,7 +58,8 @@ export async function einloesen(b: Stempelbuch, s: Schluessel, id: string, ab: n
   const st = await standVon(b, id, am);
   if (st.abgeschlossen) halt('Diese Karte ist schon eingelöst.');
   if (st.abgelaufen) halt('Diese Karte ist abgelaufen.');
-  if (st.einloeser !== s.id) halt('Diese Karte wird an einem anderen Gerät eingelöst.');
+  if (st.einloeser !== s.id) halt(`Diese Karte wird bei „${b.ausgeber.geraete.find((g) => g.id === st.einloeser)?.name ?? 'einem anderen Gerät'}“ eingelöst.`);
+  if (b.veraltet && aktive(b).length > 1) halt('Dieses Stempelbuch kommt aus einer Sicherung. Bitte zuerst mit einem anderen Gerät abgleichen.');
   const p = st.bereit.find((x) => x.ab === ab) ?? halt('Dafür fehlen noch Stempel.');
   return buche(b, s, { art: 'einloesen', karte: id, n: 0, daten: { ab, praemie: p.text, folge: st.folge, schluss: ab >= st.ziel } }, am);
 }
@@ -75,8 +77,15 @@ export const loeschen = (b: Stempelbuch, id: string): Stempelbuch => ({ ...b, ge
 /** Vorlage ändern; laufende Karten bekommen nur die Verbesserungen (F-05). */
 export async function vorlageAendern(b: Stempelbuch, s: Schluessel, v: Vorlage, am: number): Promise<Stempelbuch> {
   let neu: Stempelbuch = { ...b, vorlagen: b.vorlagen.map((x) => (x.id === v.id ? { ...v, stand: x.stand + 1 } : x)) };
-  for (const k of b.karten.filter((x) => x.vorlage === v.id)) {
-    const st = await standVon(neu, k.id, am);
+  return verbessere(neu, s, neu.karten.filter((x) => x.vorlage === v.id), am);
+}
+export async function verbessere(b: Stempelbuch, s: Schluessel, karten: Karte[], am: number): Promise<Stempelbuch> {
+  let neu = b;
+  const ok = await geprueft(b), g = codeGewinner(b, ok);
+  for (const k of karten) {
+    const v = b.vorlagen.find((x) => x.id === k.vorlage);
+    if (!v) continue;
+    const st = stand(b, k, ok, am, g);
     if (st.abgeschlossen) continue;
     const r = bessereRegeln(st.regeln, v.regeln);
     if (fest(sortiert(r)) !== fest(sortiert(st.regeln))) [neu] = await buche(neu, s, { art: 'regel', karte: k.id, n: 0, daten: { regeln: r } }, am);
@@ -104,7 +113,7 @@ export async function codeAnnehmen(b: Stempelbuch, s: Schluessel, id: string, c:
 
 /* ---- Kassenmodus (F-10): wechselnder Karten-Code des Sammlers ---- */
 export const TOLERANZ = 90_000;
-export const kartenCode = (karte: string, s: Schluessel, zeit: number, mehr: Pick<KartenCode, 'vorlage' | 'pub' | 'codes'> = {}): Promise<KartenCode> => unterschreibe({ karte, zeit, ...mehr }, s);
+export const kartenCode = (karte: string, s: Schluessel, zeit: number, mehr: Pick<KartenCode, 'vorlage' | 'pub' | 'codes' | 'mit'> = {}): Promise<KartenCode> => unterschreibe({ karte, zeit, ...mehr }, s);
 export async function codePruefen(b: Stempelbuch, c: KartenCode, jetzt: number): Promise<Stempelbuch> {
   const { pubs } = await standVon(b, c.karte, jetzt);
   if (!(await Promise.all(pubs.map((p) => echt(c, p)))).some(Boolean)) halt('Dieser Karten-Code ist nicht echt.');
@@ -115,7 +124,7 @@ export async function codePruefen(b: Stempelbuch, c: KartenCode, jetzt: number):
 /** Handy des Sammlers verbinden oder trennen (`pub` leer). Die letzte Buchung gilt. */
 export const verbinden = async (b: Stempelbuch, s: Schluessel, id: string, pub: string, am: number): Promise<Stempelbuch> => (await buche(b, s, { art: 'verbinden', karte: finde(b, id).id, n: 0, daten: { pub } }, am))[0];
 
-export interface Kassenbon { karte: string; neu: boolean; gebucht: number; nein: { id: string; grund: string }[] }
+export interface Kassenbon { karte: string; neu: boolean; gebucht: number; /** Vom Sammler-Handy mitgebrachte Buchungen anderer Geräte (F-21) */ mit: number; nein: { id: string; grund: string }[] }
 /**
  * F-10: Der Sammler zeigt seinen Karten-Code. Prüfen, das Handy beim ersten Mal verbinden, mitgebrachte Einmal-Codes buchen.
  * Selbst geholte Karten entstehen erst hier. Ihre Nummer ist der Fingerabdruck des Sammler-Schlüssels, darum legen auch
@@ -124,38 +133,44 @@ export interface Kassenbon { karte: string; neu: boolean; gebucht: number; nein:
 export async function kasse(b: Stempelbuch, s: Schluessel, c: KartenCode, am: number): Promise<[Stempelbuch, Kassenbon]> {
   let neu = false;
   if (b.geloescht.includes(c.karte)) halt('Diese Karte wurde gelöscht.');
-  if (!b.karten.some((k) => k.id === c.karte)) {
+  const unbekannt = !b.karten.some((k) => k.id === c.karte);
+  if (unbekannt) {
     const v = b.vorlagen.find((x) => x.id === c.vorlage) ?? halt('Diese Karte gehört zu einem anderen Stempelbuch.');
-    if (!c.pub || (await geraeteNummer(c.pub)) !== c.karte) halt('Diese Karte gibt es hier nicht.');
+    if (!c.pub || (await geraeteNummer(c.pub)) !== c.karte) halt(aktive(b).length > 1 ? 'Diese Karte kennt dieses Gerät noch nicht. Bitte zuerst die Geräte abgleichen.' : 'Diese Karte gibt es hier nicht.');
     [b] = await karteAnlegen(b, s, v, [{ id: nummer(6), pub: c.pub }], am, 0, c.karte);
     neu = true;
-  } else if (c.pub && !(await standVon(b, c.karte, am)).pubs.length) { b = await verbinden(b, s, c.karte, c.pub, am); neu = true; }
+  }
+  const nein: Kassenbon['nein'] = [];
+  let mit = 0;
+  if (c.mit) [b, mit] = await uebernimm(b, c.karte, c.mit, nein);
+  if (!unbekannt && c.pub && !(await standVon(b, c.karte, am)).pubs.length) { b = await verbinden(b, s, c.karte, c.pub, am); neu = true; }
   b = await codePruefen(b, c, am);
   let gebucht = 0;
-  const nein: Kassenbon['nein'] = [];
   for (const e of c.codes ?? []) {
     // Schon auf dieser Karte: Der Sammler hat nur die letzte Quittung nicht gescannt
     if (b.buchungen.some((x) => x.bezug === e.id && x.karte === c.karte && x.art === 'stempel')) continue;
     try { let x: Buchung; [b, x] = await codeAnnehmen(b, s, c.karte, e, am); gebucht += x.n; } catch (f) { if (!(f instanceof Abgelehnt)) throw f; nein.push({ id: e.id, grund: f.message }); }
   }
-  return [b, { karte: c.karte, neu, gebucht, nein }];
+  return [b, { karte: c.karte, neu, gebucht, mit, nein }];
 }
 /** Stand zum Mitnehmen: Der Sammler scannt ihn und sieht seine Stempel, nach dem Einlösen den Abschluss-Stempel (F-13). */
 export async function quittung(b: Stempelbuch, s: Schluessel, id: string, am: number, nein: string[] = []): Promise<Quittung> {
   const st = await standVon(b, id, am);
   const codes = st.zeilen.filter((z) => z.zaehlt && z.b.art === 'stempel' && z.b.bezug).slice(-30).map((z) => z.b.bezug!.slice(0, 8));
-  return unterschreibe({ karte: id, am, punkte: st.punkte, ziel: st.ziel, praemie: hauptpraemie(st.regeln), bis: Number.isFinite(st.bis) ? st.bis : 0, fertig: st.abgeschlossen?.am ?? 0, codes, nein: nein.map((x) => x.slice(0, 8)), geraet: s.id }, s);
+  return unterschreibe({ karte: id, am, punkte: st.punkte, ziel: st.ziel, praemie: hauptpraemie(st.regeln), bis: Number.isFinite(st.bis) ? st.bis : 0, fertig: st.abgeschlossen?.am ?? 0, codes, nein: nein.map((x) => x.slice(0, 8)), geraet: s.id, ...(aktive(b).length > 1 ? { mit: mitnehmen(b, id, s.id), fest: watermark(b, s.id), geraete: vorstellungen(b), wo: b.ausgeber.geraete.find((g) => g.id === st.einloeser)?.name ?? '' } : {}) }, s);
 }
 /** QR-Code „Aufs Handy“ (mit Kartennummer) oder „Karte holen“ (nur Vorlage, für alle gleich). */
 export async function einladung(b: Stempelbuch, s: Schluessel, von: { karte: string } | { vorlage: string }, am: number): Promise<Einladung> {
   const st = 'karte' in von ? await standVon(b, von.karte, am) : undefined;
   const vid = 'karte' in von ? finde(b, von.karte).vorlage : von.vorlage;
   const v = b.vorlagen.find((x) => x.id === vid) ?? halt('Diese Vorlage gibt es nicht.');
-  const stelle = b.ausgeber.geraete.length > 1 ? b.ausgeber.geraete.find((g) => g.id === (st?.einloeser ?? b.ausgeber.einloesestelle))?.name : undefined;
+  const stelle = aktive(b).length > 1 ? b.ausgeber.geraete.find((g) => g.id === (st?.einloeser ?? b.ausgeber.einloesestelle))?.name : undefined;
   return unterschreibe({ ausgeber: b.ausgeber.id, name: b.ausgeber.name, pub: s.pub, vorlage: v.id, titel: v.name, symbol: v.symbol, farbe: v.farbe, r: kurz(st?.regeln ?? v.regeln), karte: 'karte' in von ? von.karte : undefined, punkte: st?.punkte ?? 0, am, wo: stelle ?? '' }, s);
 }
 
 /* ---- Mehrere Geräte (F-20, F-23) ---- */
+/** Geräte, die noch dazugehören */
+export const aktive = (b: Stempelbuch): Geraet[] => b.ausgeber.geraete.filter((g) => g.gesperrtAb === undefined);
 export const koppeln = (b: Stempelbuch, g: Geraet): Stempelbuch =>
   b.ausgeber.geraete.some((x) => x.id === g.id) ? b : { ...b, ausgeber: { ...b.ausgeber, geraete: [...b.ausgeber.geraete, g] } };
 /** Zusammenführen, nie ersetzen: Vereinigung beider Bücher. Fremde Geräte kommen dabei nie dazu. */
@@ -163,8 +178,13 @@ export function zusammenfuehren(a: Stempelbuch, b: Stempelbuch): Stempelbuch {
   if (a.ausgeber.id !== b.ausgeber.id) halt('Diese Stempelbücher gehören zu verschiedenen Ausgebern.');
   const weg = new Set([...a.geloescht, ...b.geloescht]);
   const vor = new Map(a.vorlagen.map((v) => [v.id, v]));
-  for (const v of b.vorlagen) if (!vor.has(v.id) || vor.get(v.id)!.stand < v.stand) vor.set(v.id, v);
-  const kar = new Map([...b.karten, ...a.karten].filter((k) => !weg.has(k.id)).map((k) => [k.id, k]));
+  for (const v of b.vorlagen) if (!vor.has(v.id) || vor.get(v.id)!.stand < v.stand || (vor.get(v.id)!.stand === v.stand && fest(vor.get(v.id)) < fest(v))) vor.set(v.id, v);
+  // Zwei Kassen können dieselbe Karte angelegt haben: Beide Seiten nehmen dieselbe, die frühere
+  const kar = new Map<string, Karte>();
+  for (const k of [...a.karten, ...b.karten]) {
+    const x = kar.get(k.id);
+    if (!weg.has(k.id) && (!x || k.angelegt < x.angelegt || (k.angelegt === x.angelegt && fest(k) < fest(x)))) kar.set(k.id, k);
+  }
   const buc = new Map([...b.buchungen, ...a.buchungen].filter((x) => !weg.has(x.karte) || !!x.bezug).map((x) => [x.sig, x]));
   const gesehen = { ...b.gesehen };
   for (const [k, t] of Object.entries(a.gesehen)) gesehen[k] = Math.max(gesehen[k] ?? 0, t);

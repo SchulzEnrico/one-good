@@ -179,5 +179,6 @@ const FRAGEN: [string, string][] = [
   ['Was ist der Selbstscan?', 'Ein Code zum Aushängen oder Zeigen, mit dem sich Sammler selbst eine Karte oder einen Stempel holen. Solche Stempel sind gestrichelt, bis die Kasse sie bucht.'],
   ['Falsch gestempelt?', 'Karte öffnen und „Zurücknehmen“ antippen. Nach dem Einlösen geht das nicht mehr.'],
   ['Die Kamera geht nicht?', 'Unter dem Kamerabild auf „Geht nicht mit der Kamera?“ tippen. Dort kannst du ein Bild auswählen oder einen Link einfügen.'],
+  ['Mama und Papa, oder zwei Kassen?', 'Unter „Einstellungen“ › „Geräte verbinden“ scannen sich beide Geräte gegenseitig. Danach stempeln beide dieselben Karten. Einmal am Tag abgleichen genügt, das geht ohne Internet.'],
   ['Neues Handy?', 'Unter „Einstellungen“ eine Sicherung mit Passwort anlegen und auf dem neuen Handy zurückspielen. Danach nur noch dort stempeln.'],
 ];

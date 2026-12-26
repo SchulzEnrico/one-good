@@ -3,9 +3,10 @@ import { entsichern, sichern } from '../model/krypto';
 import { fuerSicherung } from '../sicherung';
 import { AlsApp } from './Installieren';
 import { zurueckspielen, type Einstellungen, type Inhalt } from '../speicher';
+import { Icon } from './deko';
 import { Fenster, Rad, fehlerText } from './teile';
 
-export function Mehr({ inhalt, e, setze, zu, neu, umbenennen }: { umbenennen: (name: string) => Promise<void>; inhalt: Inhalt; e: Einstellungen; setze: (e: Einstellungen) => void; zu: () => void; neu: (i: Inhalt) => void }) {
+export function Mehr({ inhalt, e, setze, zu, neu, umbenennen, geraete }: { geraete: () => void; umbenennen: (name: string) => Promise<void>; inhalt: Inhalt; e: Einstellungen; setze: (e: Einstellungen) => void; zu: () => void; neu: (i: Inhalt) => void }) {
   const [pw, setPw] = useState('');
   const [name, setName] = useState(inhalt.buch.ausgeber.name);
   const [text, setText] = useState('');
@@ -27,6 +28,7 @@ export function Mehr({ inhalt, e, setze, zu, neu, umbenennen }: { umbenennen: (n
       <Rad name="Ton" wert={e.ton ? 'an' : 'aus'} wahl={[['an', 'an'], ['aus', 'aus']]} setze={(t) => setze({ ...e, ton: t === 'an' })} />
       <label className="eingabe">Dein Name als Ausgeber<input value={name} maxLength={40} onChange={(x) => setName(x.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== inhalt.buch.ausgeber.name) void umbenennen(n); else setName(inhalt.buch.ausgeber.name); }} /></label>
       <p className="hinweis hinweis--eng">So sehen Sammler, von wem die Karte ist. Zum Beispiel „Mama und Papa“ oder der Name deines Ladens.</p>
+      <section><h3>Mehrere Geräte</h3><p className="hinweis">Zum Beispiel Mama und Papa oder zwei Kassen: Alle stempeln dieselben Karten, ohne Internet.</p><button type="button" className="knopf knopf--luft" onClick={geraete}><Icon n="abgleich" g={20} />{inhalt.buch.ausgeber.geraete.length > 1 ? 'Geräte und Abgleich' : 'Geräte verbinden'}</button></section>
       {!__VORSCHAU__ && <AlsApp />}
       {__VORSCHAU__ ? <p className="hinweis">Das ist die Vorschau zum Ausprobieren. Sicherung und Start ohne Internet gibt es in der richtigen App. Lege hier nichts Wichtiges an.</p> : <><section><h3>Sicherung</h3><p className="hinweis">Die Karten liegen nur auf diesem Gerät. Eine Sicherung schützt vor Verlust und bringt sie auf ein neues Gerät. Danach bitte nur dort weiterstempeln: Zwei Geräte mit derselben Sicherung wissen nichts voneinander.</p>
         <label className="eingabe">Passwort für die Sicherung<input type="password" autoComplete="new-password" value={pw} onChange={(x) => setPw(x.target.value)} /></label>

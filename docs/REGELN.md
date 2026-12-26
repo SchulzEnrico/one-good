@@ -9,4 +9,4 @@ Jeder Chat liest diese Datei zuerst.
 5. **Commit:** Enrico macht „cpo“ in GitHub Desktop. Claude liefert Summary und Description vollständig im Chat und schreibt vorher Übergabe, Lastenheft und Handbuch. Nach dem cpo keine Änderung mehr am Repo.
 6. **Chats** heißen „OGxx One Good“, Übergaben `OGxx_Uebergabe_One-Good.md`.
 7. **Deutsch**, auch in Zwischentexten und Kommentaren. Bei Anleitungen immer nur ein Schritt.
-8. **Vor jeder Übergabe:** `npm test`, `npm run build` `python3 scripts/oberflaeche_pruefen.py` und `python3 scripts/zwei_handys_pruefen.py` ohne Fehler.
+8. **Vor jeder Übergabe:** `npm test`, `npm run build`, `python3 scripts/oberflaeche_pruefen.py`, `python3 scripts/zwei_handys_pruefen.py` und `python3 scripts/mehrere_geraete_pruefen.py` ohne Fehler.

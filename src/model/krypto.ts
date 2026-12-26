@@ -50,6 +50,26 @@ export async function echt(x: { sig: string }, pub: string): Promise<boolean> {
   }
 }
 
+/* ---- Abgleich zwischen den eigenen Geräten (F-23): gepackt und mit AES-GCM verschlüsselt ---- */
+export const neuerGeheim = (): string => nummer(32);
+const aes = (geheim: string) => crypto.subtle.importKey('raw', unb64(geheim), 'AES-GCM', false, ['encrypt', 'decrypt']);
+const durch = async (b: Uint8Array<ArrayBuffer>, s: CompressionStream | DecompressionStream) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+export async function packe(x: unknown, geheim: string): Promise<string> {
+  let d: Uint8Array<ArrayBuffer> = new TextEncoder().encode(JSON.stringify(x)), art = 0;
+  if (typeof CompressionStream !== 'undefined') try { d = await durch(d, new CompressionStream('deflate-raw')); art = 1; } catch { /* alter Browser: ungepackt */ }
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(geheim), d));
+  const r = new Uint8Array(13 + c.length);
+  r[0] = art; r.set(iv, 1); r.set(c, 13);
+  return b64(r);
+}
+export async function entpacke(s: string, geheim: string): Promise<unknown> {
+  const r = unb64(s);
+  let d: Uint8Array<ArrayBuffer> = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.slice(1, 13) }, await aes(geheim), r.slice(13)));
+  if (r[0]) d = await durch(d, new DecompressionStream('deflate-raw'));
+  return JSON.parse(new TextDecoder().decode(d));
+}
+
 /* ---- Sicherungsdatei (F-40): AES-GCM, Schlüssel aus dem Passwort per PBKDF2 ---- */
 const RUNDEN = 600_000;
 async function ausPasswort(pw: string, salz: Uint8Array<ArrayBuffer>, runden: number): Promise<CryptoKey> {

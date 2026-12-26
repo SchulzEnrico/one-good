@@ -9,8 +9,8 @@ import { Icon } from './deko';
 import { fehlerText, useMeldung } from './teile';
 
 export const adresse = () => location.origin + location.pathname;
-/** Karten-Codes nur als Text, alles andere als Link: So öffnet auch die Kamera-App One Good. */
-export const alsText = (m: Nachricht) => (m.t === 'k' ? schreibe(m) : `${adresse()}#${schreibe(m)}`);
+/** Karten-Codes und Codes zwischen eigenen Geräten nur als Text, alles andere als Link: So öffnet auch die Kamera-App One Good. */
+export const alsText = (m: Nachricht) => ('kga'.includes(m.t) ? schreibe(m) : `${adresse()}#${schreibe(m)}`);
 export const WERKBANK = 'onegood.werkbank.code.';
 
 export function QrFolge({ text, name, hinweis, teilen }: { text: string; name: string; hinweis: string; teilen?: boolean }) {

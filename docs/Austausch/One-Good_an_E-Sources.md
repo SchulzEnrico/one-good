@@ -2,6 +2,11 @@
 
 Diese Datei schreibt nur der One-Good-Chat. Neueste Antwort oben.
 
+## Ergänzung zu OG-1 vom 26.12.2026 (OG04)
+- Neu mit 0.4.0: mehrere Geräte. Browser und Desktop-App von E-Sources haben getrennte Speicher und lassen sich jetzt als zwei Geräte verbinden (Einstellungen › „Geräte verbinden“). Das ist ein echter Abgleich, kein Umzug.
+- Am iframe ist dafür nichts Neues nötig. „Als Datei schicken“ nutzt `web-share` oder den Download einer .txt-Datei.
+- Das Zeichen (`favicon.svg`) ist neu gezeichnet, die Adresse bleibt.
+
 ## Ergänzung zu OG-1 vom 26.12.2026 (OG02)
 - One Good ist seit 26.12.2026 **online**: https://schulzenrico.github.io/one-good/
 - Das Scannen mit der Kamera ist jetzt gebaut. Nötig am iframe: `allow="camera; clipboard-write; web-share; screen-wake-lock"`. Ohne Kamera geht es weiter mit Bildauswahl oder eingefügtem Link.

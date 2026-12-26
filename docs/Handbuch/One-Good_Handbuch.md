@@ -1,6 +1,6 @@
 # One Good: Handbuch
 
-Stand: OG03, 26.12.2026. Beschrieben ist nur, was es schon gibt.
+Stand: OG04, 26.12.2026. Beschrieben ist nur, was es schon gibt.
 
 ## So geht’s: Hilfe mit Trickfilmen
 Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen Anlegen, Stempeln, die Karte aufs andere Handy holen, Stempel im Laden und Einlösen. „Zurück“, „Anhalten“ und „Weiter“ steuern den Film. Der Lautsprecher liest jeden Satz vor. Er erscheint nur, wenn das Gerät eine eigene deutsche Stimme hat. Darunter stehen Antworten für Erwachsene. Direkt aufrufen: https://schulzenrico.github.io/one-good/#hilfe
@@ -33,6 +33,25 @@ Quittung verpasst? Kein Stempel ist verloren. Die nächste Quittung bringt alles
 - **Stempel:** Jeder Code gilt genau einmal. „Nächster Code“ macht einen neuen.
 - Beim Sammler sind diese Stempel zuerst gestrichelt, also vorgemerkt. Sie zählen, sobald die Kasse seinen Karten-Code gescannt hat.
 
+## Mehrere Geräte
+Mama und Papa oder zwei Kassen stempeln dieselben Karten, ohne Internet.
+
+**Verbinden** (beide Geräte nebeneinander):
+1. Gerät 1: Einstellungen › „Geräte verbinden“, einen Namen eintragen, „Gerät hinzufügen“.
+2. Gerät 2: Einstellungen › „Geräte verbinden“ › „Bei einem anderen Gerät mitmachen“, Code scannen, Namen eintragen, „Verbinden“.
+3. Gerät 1: „Antwort scannen“. Danach zeigt es selbst einen Code.
+4. Gerät 2: „Weiter: Code scannen“. Fertig.
+
+Karten, die Gerät 2 schon hatte, kommen mit ins gemeinsame Stempelbuch.
+
+**Abgleichen:** „Abgleich“ antippen. Ein Gerät wählt „Abgleichen“ und zeigt den Code, das andere „Code scannen“. Danach umgekehrt. Einmal am Tag genügt. Bei sehr vielen Stempeln geht es als Datei schneller: „Als Datei schicken“ und auf dem anderen Gerät „Datei vom anderen Gerät öffnen“. Der Inhalt ist verschlüsselt.
+
+**Zwischendurch** bringt das Handy des Sammlers seine Stempel von Gerät zu Gerät mit.
+
+**Einlösestelle:** Eine Karte löst immer nur ein Gerät ein, damit es keine Prämie doppelt gibt. Für neue Karten stellst du es unter „Mehrere Geräte“ ein. Bei einer laufenden Karte: Karte öffnen, „Einlösestelle“, Gerät wählen und den Code dort scannen.
+
+**Gerät entfernen:** der rote Knopf neben dem Gerät, zum Beispiel bei Verlust. Vorher möglichst abgleichen. Soll es später wieder mitmachen, One Good dort löschen und neu einrichten.
+
 ## Wenn die Kamera nicht geht
 Unter dem Kamerabild „Geht nicht mit der Kamera?“ antippen. Dort lässt sich ein Bild mit QR-Code wählen oder ein Link einfügen.
 
@@ -62,4 +81,4 @@ Laufende Karten bekommen nur, was für den Sammler besser ist: weniger Stempel, 
 „Weglegen“ räumt die Karte nach unten unter „Weggelegt“. Dort lässt sie sich zurückholen oder endgültig löschen.
 
 ## Sicherung
-Die Sicherung enthält ausgegebene und gesammelte Karten. In den Einstellungen ein Passwort mit mindestens 8 Zeichen eingeben und „Sichern“ antippen. Auf dem neuen Gerät dasselbe Passwort eingeben und „Zurückspielen“ wählen. Ohne Passwort ist die Datei wertlos. Nach dem Umzug nur noch auf dem neuen Gerät stempeln.
+Die Sicherung enthält ausgegebene und gesammelte Karten. In den Einstellungen ein Passwort mit mindestens 8 Zeichen eingeben und „Sichern“ antippen. Auf dem neuen Gerät dasselbe Passwort eingeben und „Zurückspielen“ wählen. Ohne Passwort ist die Datei wertlos. Nach dem Umzug nur noch auf dem neuen Gerät stempeln. Gibt es weitere verbundene Geräte, verlangt One Good vor dem ersten Einlösen einen Abgleich.

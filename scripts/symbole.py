@@ -9,4 +9,8 @@ with sync_playwright() as p:
         s = b.new_page(viewport={'width': g, 'height': g})
         s.set_content(f'<style>body{{margin:0}}svg{{display:block;width:{g}px}}</style>{voll}')
         s.screenshot(path=f'public/{name}.png')
+    for l in ('DE', 'EN'):  # einzeln zum Weitergeben, mit runden Ecken
+        s = b.new_page(viewport={'width': 1024, 'height': 1024})
+        s.set_content('<style>body{margin:0;background:transparent}svg{display:block;width:1024px}</style>' + open(f'docs/Logo/One-Good_Logo_{l}.svg').read())
+        s.screenshot(path=f'docs/Logo/One-Good_Logo_{l}.png', omit_background=True)
     b.close()
