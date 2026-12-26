@@ -26,7 +26,7 @@ describe('Nachrichten', () => {
     expect(s.length).toBeLessThan(600);
   });
   it('Fremdes, Beschädigtes und Neueres wird verständlich abgelehnt', () => {
-    expect(() => lies('https://example.org')).toThrow('kein Code von One Good');
+    expect(() => lies('https://example.org')).toThrow('kein Code von OneGood');
     expect(() => lies('og1e*kaputtz')).toThrow('beschädigt');
     expect(() => lies('og1q*!z')).toThrow('beschädigt');
     expect(() => lies('https://x.de/#og2eabc')).toThrow('neuere Fassung');

@@ -23,9 +23,9 @@ function Zeige({ an, neu, titel, hinweis }: { an: string; neu?: boolean; titel: 
   const [text, fehler] = useCode(async () => { const i = await laden(); return alsText({ t: 'a', x: await G.abgleich(i.buch, i.schluessel, an, Date.now(), neu) }); }, `${an} ${neu}`);
   const [m, melde] = useMeldung();
   const datei = async () => {
-    const f = new File([text], `One-Good_Abgleich_${new Date().toLocaleDateString('sv-SE')}.txt`, { type: 'text/plain' });
+    const f = new File([text], `OneGood_Abgleich_${new Date().toLocaleDateString('sv-SE')}.txt`, { type: 'text/plain' });
     try {
-      if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'One Good Abgleich' }); return; }
+      if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'OneGood Abgleich' }); return; }
       const u = URL.createObjectURL(f), a = document.createElement('a');
       a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 20_000); melde('Datei gespeichert');
     } catch (e) { if ((e as Error).name !== 'AbortError') melde('Das ging hier nicht.'); }
@@ -60,7 +60,7 @@ export function Geraete({ buch, ich, tue, zu, start }: { buch: Stempelbuch; ich:
   let titel = 'Mehrere Geräte', kinder: ReactNode;
   if (a.z === 'einladen') {
     titel = 'Gerät hinzufügen';
-    kinder = <><Schritt n={1} k="Auf dem anderen Gerät: One Good öffnen, Einstellungen › „Geräte verbinden“ › „Bei einem anderen Gerät mitmachen“." /><KopplungZeigen /><div className="leiste">{zurueck()}<button type="button" className="ist-haupt" onClick={() => geh({ z: 'antwort' })}><Icon n="scan" g={20} />Antwort scannen</button></div></>;
+    kinder = <><Schritt n={1} k="Auf dem anderen Gerät: OneGood öffnen, Einstellungen › „Geräte verbinden“ › „Bei einem anderen Gerät mitmachen“." /><KopplungZeigen /><div className="leiste">{zurueck()}<button type="button" className="ist-haupt" onClick={() => geh({ z: 'antwort' })}><Icon n="scan" g={20} />Antwort scannen</button></div></>;
   } else if (a.z === 'antwort') {
     titel = 'Gerät hinzufügen';
     kinder = <><Schritt n={2} k="Das andere Gerät zeigt jetzt seine Antwort." /><Scanner hinweis="Die Antwort des anderen Geräts scannen." fund={nimm(true, (e) => ({ z: 'zeigen', an: e.von.id, neu: false, zweiter: true }))} /><div className="leiste">{zurueck({ z: 'einladen' })}</div></>;

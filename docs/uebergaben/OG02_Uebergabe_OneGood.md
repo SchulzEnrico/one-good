@@ -1,16 +1,16 @@
-# OG02: Übergabe One Good (Kasse, Selbstscan, Sammler, Werkbank)
+# OG02: Übergabe OneGood (Kasse, Selbstscan, Sammler, Werkbank)
 
-Stand: 26.12.2026 · Nächster Chat: **OG03 One Good** · Fassung 0.2.0 · ein Repo: `one-good`
+Stand: 26.12.2026 · Nächster Chat: **OG03 OneGood** · Fassung 0.2.0 · ein Repo: `one-good`
 
 ## Startanweisung für den neuen Chat
-> Das ist Chat **OG03 One Good**. Zuerst `docs/REGELN.md`, diese Datei und `docs/Lastenheft/Lastenheft_One-Good.md` lesen, dann `~/Projects/Claude outputs/One Good Austausch/E-Sources_an_One-Good.md` auf Neues prüfen. Nur `~/Projects/one-good` ändern.
+> Das ist Chat **OG03 OneGood**. Zuerst `docs/REGELN.md`, diese Datei und `docs/Lastenheft/Lastenheft_OneGood.md` lesen, dann `~/Projects/Claude outputs/One Good Austausch/E-Sources_an_One-Good.md` auf Neues prüfen. Nur `~/Projects/one-good` ändern.
 
 **Arbeitsumgebung:** in der Cloud bauen, fertige Dateien einzeln auf den Mac schreiben. Git bedient nur Enrico.
 
 ## Stand online (F-44)
 - **Online seit 26.12.2026:** https://schulzenrico.github.io/one-good/ baut sich bei jedem Push auf `main` selbst (`.github/workflows/pages.yml`, auf github.com angelegt).
 - **Auf dem iPhone** installiert (Home-Bildschirm), dort mit dem Design vom letzten cpo.
-- **Noch offen:** zweites Handy (Einstellungen › „Auf ein weiteres Handy bringen“), Start ohne Internet am Handy prüfen (im eingebauten Browser ließ sich der Service Worker nicht anlegen, in Chrome ging es), Knopf im Portfolio (`docs/Austausch/One-Good_an_Portfolio.md`), dem E-Sources-Chat „One Good ist online“ sagen.
+- **Noch offen:** zweites Handy (Einstellungen › „Auf ein weiteres Handy bringen“), Start ohne Internet am Handy prüfen (im eingebauten Browser ließ sich der Service Worker nicht anlegen, in Chrome ging es), Knopf im Portfolio (`docs/Austausch/One-Good_an_Portfolio.md`), dem E-Sources-Chat „OneGood ist online“ sagen.
 
 ## Design (Enrico, 26.12.2026)
 - Das gelbe Design aus OG01 gefiel ihm „überhaupt noch nicht“. Vorgabe: „Als erstes will ich, dass das schön neumorph wird“. Er will das Design nicht selbst ausarbeiten: Claude entwirft, er sagt nur ja oder nein.
@@ -27,7 +27,7 @@ Stand: 26.12.2026 · Nächster Chat: **OG03 One Good** · Fassung 0.2.0 · ein R
 - Prüfungen: 23 Tests, dazu `oberflaeche_pruefen.py` und `zwei_handys_pruefen.py`.
 
 ## Lehren
-1. Über `http://192.168…` läuft One Good am Handy nicht: Der Browser sperrt dort Verschlüsselung und Kamera. Handys brauchen die Online-Adresse.
+1. Über `http://192.168…` läuft OneGood am Handy nicht: Der Browser sperrt dort Verschlüsselung und Kamera. Handys brauchen die Online-Adresse.
 2. Auf dem iPhone haben Safari und die App vom Home-Bildschirm getrennte Speicher. Zuerst installieren, dann Karten holen.
 3. Kommt ein Einmal-Code nach verpasster Quittung noch einmal an die Kasse, darf er nicht als „schon benutzt“ gelten.
 

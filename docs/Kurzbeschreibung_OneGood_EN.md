@@ -1,6 +1,6 @@
-# One Good: Short Description
+# OneGood: Short Description
 
-**“I owe you one.”** One Good is a digital stamp card for your phone. It replaces the paper card in your wallet and the reward chart on the fridge.
+**“I owe you one.”** OneGood is a digital stamp card for your phone. It replaces the paper card in your wallet and the reward chart on the fridge.
 
 **Who is it for?**
 - **Families:** Kids collect stamps for tidying up, helping out or studying, and trade them in for a reward.

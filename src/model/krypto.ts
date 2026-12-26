@@ -85,8 +85,8 @@ export async function sichern(inhalt: unknown, s: Schluessel, pw: string): Promi
 }
 export async function entsichern(datei: string, pw: string): Promise<{ inhalt: unknown; schluessel: Schluessel }> {
   let d: { app?: string; runden: number; salz: string; iv: string; daten: string };
-  try { d = JSON.parse(datei); } catch { throw new Error('Das ist keine Sicherung von One Good.'); }
-  if (d.app !== 'one-good' || !(d.runden > 0 && d.runden <= 5_000_000)) throw new Error('Das ist keine Sicherung von One Good.');
+  try { d = JSON.parse(datei); } catch { throw new Error('Das ist keine Sicherung von OneGood.'); }
+  if (d.app !== 'one-good' || !(d.runden > 0 && d.runden <= 5_000_000)) throw new Error('Das ist keine Sicherung von OneGood.');
   let klar: ArrayBuffer;
   try {
     klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(d.iv) }, await ausPasswort(pw, unb64(d.salz), d.runden), unb64(d.daten));

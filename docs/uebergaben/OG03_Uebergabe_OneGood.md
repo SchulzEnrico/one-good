@@ -1,9 +1,9 @@
-# OG03: Übergabe One Good (Design, 329 Bilder, Hilfe, Logo, Bezahlmodell)
+# OG03: Übergabe OneGood (Design, 329 Bilder, Hilfe, Logo, Bezahlmodell)
 
-Stand: 26.12.2026 · Nächster Chat: **OG04 One Good** · Fassung 0.3.0 · ein Repo: `one-good`
+Stand: 26.12.2026 · Nächster Chat: **OG04 OneGood** · Fassung 0.3.0 · ein Repo: `one-good`
 
 ## Startanweisung für den neuen Chat
-> Das ist Chat **OG04 One Good**. Zuerst `docs/REGELN.md`, diese Datei und `docs/Lastenheft/Lastenheft_One-Good.md` lesen, dann `~/Projects/Claude outputs/One Good Austausch/E-Sources_an_One-Good.md` auf Neues prüfen. Nur `~/Projects/one-good` ändern.
+> Das ist Chat **OG04 OneGood**. Zuerst `docs/REGELN.md`, diese Datei und `docs/Lastenheft/Lastenheft_OneGood.md` lesen, dann `~/Projects/Claude outputs/One Good Austausch/E-Sources_an_One-Good.md` auf Neues prüfen. Nur `~/Projects/one-good` ändern.
 
 **Arbeitsumgebung:** in der Cloud bauen (Repo von GitHub klonen, nicht unter /mnt/user-data/outputs, dort scheitert `npm ci`), fertige Dateien auf den Mac schreiben. Dafür verlangt der Mac bei bestehenden Dateien, sie vorher einzulesen (`device_stage_files`) und deren `mtimeMs` mitzugeben. Git bedient nur Enrico.
 
@@ -14,7 +14,7 @@ Stand: 26.12.2026 · Nächster Chat: **OG04 One Good** · Fassung 0.3.0 · ein R
 - **Hilfe „So geht’s“** (F-47): `Hilfe.tsx`, fünf Trickfilme mit zeigender Hand, Vorlesen nur mit Stimmen auf dem Gerät, Antworten für Erwachsene. Adresse `#hilfe`.
 - **Logo** (F-48): rote Münze mit weißer 1, darum ein runder schwarzer Stempelabdruck mit „GOOD“ oben und unten im Ring. Er berührt weder die 1 noch den Rand (Vorgabe Enrico). Vorher verworfen: weißes Schild, ganz rostroter Abdruck, schwarzes Rechteck quer über der 1. Erzeugt mit `scripts/logo.py`, danach `scripts/symbole.py`.
 - **Neue Fassungen** kommen ohne die zehn Minuten Zwischenspeicher von GitHub an (`vite.config.ts`, Service Worker). Am echten Handy noch nicht geprüft.
-- **Kurzbeschreibung:** `docs/Kurzbeschreibung_One-Good.md`.
+- **Kurzbeschreibung:** `docs/Kurzbeschreibung_OneGood.md`.
 - Prüfungen: 25 Tests, `oberflaeche_pruefen.py` 24, `zwei_handys_pruefen.py` 19, alle ohne Fehler.
 
 ## Bezahlmodell: entschieden am 26.12.2026

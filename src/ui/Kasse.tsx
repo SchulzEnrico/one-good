@@ -12,7 +12,7 @@ import { Fenster, Rad, Zaehler } from './teile';
 import { QrFolge, alsText, useCode } from './Zeigen';
 
 export function Kasse({ tue, zu, fertig }: { tue: Tue; zu: () => void; fertig: (b: B.Kassenbon) => void }) {
-  return <Fenster titel="Kasse" zu={zu} klasse="fenster--schmal" kinder={<Scanner hinweis="Der Sammler öffnet seine Karte in One Good und zeigt dir den Code." fund={async (t) => {
+  return <Fenster titel="Kasse" zu={zu} klasse="fenster--schmal" kinder={<Scanner hinweis="Der Sammler öffnet seine Karte in OneGood und zeigt dir den Code." fund={async (t) => {
     const m = lies(t);
     if (m.t !== 'k') throw new B.Abgelehnt('An der Kasse zählt nur der Karten-Code des Sammlers. Er steht unter seiner Karte.');
     let bon!: B.Kassenbon;
@@ -38,7 +38,7 @@ export function Selbstscan({ vorlagen, zu }: { vorlagen: Vorlage[]; zu: () => vo
       {vorlagen.length > 1 && <div className="muster" role="group" aria-label="Karte">{vorlagen.map((x) => <button type="button" key={x.id} aria-pressed={x.id === v.id} style={farbStil(x.farbe)} onClick={() => { setId(x.id); setPunkte(alle(x.regeln, 'aufgabe')[0]?.punkte ?? 1); }}><Bild s={x.symbol} />{x.name}</button>)}</div>}
       <Rad name="Der Code gibt" wert={was} wahl={[['holen', 'eine neue Karte'], ['stempel', 'Stempel']]} setze={setWas} />
       {was === 'stempel' && <section><h3>Wie viele Stempel?</h3><Zaehler name="Stempel je Code" wert={punkte} von={1} bis={50} setze={setPunkte} />{faktor > 1 && <p className="hinweis">Gerade läuft eine Aktion: Der Code gibt {punkte * faktor} Stempel.</p>}</section>}
-      {fehler ? <p className="fehler">{fehler}</p> : text && <QrFolge key={text} text={text} name={was === 'holen' ? 'Karte holen' : 'Stempel'} teilen hinweis={was === 'holen' ? 'Dieser Code darf offen aushängen. Jeder holt sich damit eine eigene, leere Karte.' : 'Gilt genau einmal. Endgültig zählt der Stempel, wenn der Sammler danach an die Kasse kommt.'} />}
+      {fehler ? <p className="fehler">{fehler}</p> : text && <QrFolge key={text} text={text} name={was === 'holen' ? 'Karte holen' : 'Stempel'} teilen={was === 'holen' ? `Eine Stempelkarte für dich: „${v.name}“. Antippen und holen:` : `${punkte * faktor === 1 ? 'Ein Stempel' : `${punkte * faktor} Stempel`} für deine Karte „${v.name}“. Antippen und sammeln:`} hinweis={was === 'holen' ? 'Dieser Code darf offen aushängen. Jeder holt sich damit eine eigene, leere Karte.' : 'Gilt genau einmal. Endgültig zählt der Stempel, wenn der Sammler danach an die Kasse kommt.'} />}
       {was === 'stempel' && <button type="button" className="los" onClick={() => setNr(nr + 1)}>Nächster Code</button>}
     </div>} />
   );

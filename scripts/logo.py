@@ -48,7 +48,7 @@ def zeichen(p, sprache='de'):
         f'<path stroke-width=".12" d="{bogen(TEXT[sprache][0], 3.9, .9, 21.2)}{bogen(TEXT[sprache][1], 3.9, .8, 21.2, True)}"/><path stroke-width=".5" stroke-linejoin="round" d="{gerade("GOOD", 6.1, .3)}"/></g></g>')
 if __name__ == '__main__':
     os.makedirs('docs/Logo', exist_ok=True)
-    for sprache, datei in (('de', 'public/favicon.svg'), ('de', 'docs/Logo/One-Good_Logo_DE.svg'), ('en', 'docs/Logo/One-Good_Logo_EN.svg')):
+    for sprache, datei in (('de', 'public/favicon.svg'), ('de', 'docs/Logo/OneGood_Logo_DE.svg'), ('en', 'docs/Logo/OneGood_Logo_EN.svg')):
         open(datei, 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3d47"/><stop offset="1" stop-color="#1c1d22"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><g transform="translate(32 32) scale(.84) translate(-32 -32)">' + zeichen('a', sprache) + '</g></svg>\n')
     t = zeichen('og').replace('stroke-width', 'strokeWidth').replace('stroke-linejoin', 'strokeLinejoin').replace('stop-color', 'stopColor')
     open('src/ui/marke.tsx', 'w').write('/** Erzeugt von scripts/logo.py, nicht von Hand ändern. Das Zeichen (F-48): rote Münze mit der 1, darüber „GOOD“ als runder Stempelabdruck. */\nexport const Marke = () => <svg viewBox="0 0 64 64" aria-hidden="true">' + t + '</svg>;\n')

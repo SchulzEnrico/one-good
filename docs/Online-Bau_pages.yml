@@ -1,4 +1,4 @@
-# Baut One Good bei jedem Push auf main und stellt es unter https://schulzenrico.github.io/one-good/ bereit.
+# Baut OneGood bei jedem Push auf main und stellt es unter https://schulzenrico.github.io/one-good/ bereit.
 name: Online
 on:
   push:

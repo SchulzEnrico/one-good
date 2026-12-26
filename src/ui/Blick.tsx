@@ -6,7 +6,7 @@ import type { Stand } from '../model/stand';
 import type { Karte, Stempelbuch, Vorlage } from '../model/types';
 import { Bild, FARBEN, Handstempel, Icon, farbStil, farbe } from './deko';
 import type { Ansicht as GeraeteAnsicht } from './Geraete';
-import { Einladen, QuittungZeigen } from './Zeigen';
+import { Einladen, QuittungZeigen, Schicken } from './Zeigen';
 import { fanfare, konfetti, ruhig, schlag, tonWecken, wumms } from './freude';
 import { Stempelkarte, type Punkt } from './Stempelkarte';
 import { Fenster, datum, fehlerText, useMeldung } from './teile';
@@ -25,7 +25,7 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
   const [neuAb, setNeuAb] = useState(Infinity);
   const [arbeitet, setArbeitet] = useState(false);
   const [frage, setFrage] = useState<'' | 'einloesen' | 'zurueck' | 'stelle'>('');
-  const [zeige, setZeige] = useState(start);
+  const [zeige, setZeige] = useState<'' | 'einladung' | 'quittung' | 'schicken'>(start);
   const [verlauf, setVerlauf] = useState(false);
   const [meldung, melde] = useMeldung();
   const beschaeftigt = useRef(false);
@@ -97,7 +97,7 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
     <Fenster titel={wer || v.name} zu={zu} klasse="fenster--blick" kinder={
       <div className="blick" style={farbStil(v.farbe)}>
         <div className="blick__karte" ref={feld}><Stempelkarte v={v} n={s.ziel} punkte={zeigP} neuAb={neuAb} praemie={hauptpraemie(s.regeln)} wer={wer} fertig={s.abgeschlossen} bis={s.bis} abgelaufen={s.abgelaufen} /></div>
-        {zeige ? <div className="blick__tun">{zeileBon}
+        {zeige === 'schicken' ? <div className="blick__tun"><Schicken karte={karte.id} titel={v.name} s={s} zurKarte={() => setZeige('')} /></div> : zeige ? <div className="blick__tun">{zeileBon}
           {zeige === 'einladung' ? <Einladen karte={karte.id} pubs={s.pubs.length} tue={tue} /> : <QuittungZeigen karte={karte.id} nein={bon?.nein.map((x) => x.id)} />}
           <div className="leiste"><button type="button" onClick={() => setZeige('')}>Zur Karte</button>{naechste ? <button type="button" className="ist-haupt" onClick={naechste}><Icon n="scan" g={20} />Nächster</button> : <button type="button" className="ist-haupt" onClick={zu}>Fertig</button>}</div>
         </div> : <div className="blick__tun">{zeileBon}
@@ -106,7 +106,7 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
             {gehtNoch || arbeitet ? <><div className="stempelplatz" aria-hidden="true"><div className="stempel" ref={griff}><Handstempel s={v.symbol} /></div><i className="kissen" /></div><p className="buehne__text">{aktion ? <b className="aktion">{aktion.name}!</b> : auf.length > 1 ? 'Was ist geschafft?' : 'Geschafft? Dann drauf damit!'}</p></>
               : s.abgeschlossen ? <p className="jubel"><b>Erledigt.</b>{hauptpraemie(s.regeln)} ist eingelöst.</p>
               : s.abgelaufen ? <p className="jubel"><b>Zu spät.</b>Diese Karte war bis {datum(s.bis, true)} gültig.</p>
-              : s.neuereApp ? <p className="jubel"><b>Bitte aktualisieren.</b>Diese Karte braucht eine neuere Fassung von One Good.</p>
+              : s.neuereApp ? <p className="jubel"><b>Bitte aktualisieren.</b>Diese Karte braucht eine neuere Fassung von OneGood.</p>
               : <p className="jubel"><b>Du hast einen gut!</b>{hauptpraemie(s.regeln)}</p>}
           </div>
           <p className="meldung" role="status">{meldung}</p>
@@ -117,14 +117,14 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
             : s.voll && !arbeitet && s.bereit.length > 0 && !hier ? <p className="hinweis hinweis--mitte hinweis--eng">Einlösen bei: <b>{nameVon(s.einloeser)}</b></p>
             : s.voll && !arbeitet && s.bereit.length > 0 ? <button type="button" className="los los--jubel" onClick={() => setFrage('einloesen')}>Einlösen</button>
             : (gehtNoch || arbeitet) && <div className="tasten">{auf.map((a) => <button type="button" key={a.id} aria-disabled={arbeitet} onClick={() => void stempeln(a)}><span>{a.name}</span><b aria-label={`${a.punkte * (aktion?.faktor ?? 1)} Stempel`}>{a.punkte * (aktion?.faktor ?? 1)}<Bild s={v.symbol} /></b></button>)}</div>}
-          <div className="leiste leiste--handy"><button type="button" disabled={arbeitet} onClick={() => setZeige('einladung')}><Icon n="handy" g={20} />Aufs Handy</button><button type="button" disabled={arbeitet} onClick={() => setZeige('quittung')}><Icon n="qr" g={20} />Quittung</button>{andere.length > 0 && !s.abgeschlossen && <button type="button" disabled={arbeitet} aria-expanded={frage === 'stelle'} onClick={() => setFrage(frage === 'stelle' ? '' : 'stelle')}><Icon n="stelle" g={20} />Einlösestelle</button>}{naechste && <button type="button" disabled={arbeitet} onClick={naechste}><Icon n="scan" g={20} />Nächster</button>}</div>
+          <div className="leiste leiste--handy"><button type="button" disabled={arbeitet} onClick={() => setZeige('einladung')}><Icon n="handy" g={20} />Aufs Handy</button><button type="button" disabled={arbeitet} onClick={() => setZeige('quittung')}><Icon n="qr" g={20} />Quittung</button><button type="button" disabled={arbeitet} onClick={() => setZeige('schicken')}><Icon n="teilen" g={20} />Schicken</button>{andere.length > 0 && !s.abgeschlossen && <button type="button" disabled={arbeitet} aria-expanded={frage === 'stelle'} onClick={() => setFrage(frage === 'stelle' ? '' : 'stelle')}><Icon n="stelle" g={20} />Einlösestelle</button>}{naechste && <button type="button" disabled={arbeitet} onClick={naechste}><Icon n="scan" g={20} />Nächster</button>}</div>
           <div className="leiste leiste--neben">
             <button type="button" disabled={!letzter || !!s.eingeloest.length || arbeitet} onClick={() => setFrage('zurueck')}><Icon n="zurueck" g={20} />Zurücknehmen</button>
             <button type="button" aria-expanded={verlauf} onClick={() => setVerlauf(!verlauf)}><Icon n="liste" g={20} />Verlauf</button>
             <button type="button" onClick={aendern}><Icon n="stift" g={20} />Ändern</button>
             <button type="button" onClick={() => void tue((b, k) => B.ablegen(b, k, karte.id, !s.abgelegt, Date.now())).then(zu, (e) => melde(fehlerText(e)))}><Icon n="kiste" g={20} />{s.abgelegt ? 'Zurückholen' : 'Weglegen'}</button>
           </div>
-          {verlauf && <ol className="verlauf">{[...s.zeilen].reverse().filter((z) => z.b.art !== 'ablage').map((z) => <li key={z.b.sig} className={z.zaehlt ? '' : 'ist-aus'}><time>{datum(z.b.am, true)}</time><span>{({ stempel: String(z.b.daten?.was ?? 'Stempel'), zurueck: `Zurückgenommen: ${String(z.b.daten?.grund ?? '')}`, einloesen: `Eingelöst: ${String(z.b.daten?.praemie ?? '')}`, regel: 'Regeln verbessert', weitergabe: `Einlösestelle ist jetzt „${nameVon(String(z.b.daten?.an))}“`, sperren: 'Gesperrt', verbinden: z.b.daten?.pub ? 'Mit einem Handy verbunden' : 'Handy getrennt' } as Record<string, string>)[z.b.art] ?? z.b.art}{buch.ausgeber.geraete.length > 1 ? `, ${nameVon(z.b.geraet)}` : ''}{z.grund ? ` (${z.grund})` : ''}</span><b>{z.b.art === 'stempel' ? `+${z.b.n}` : ''}</b></li>)}{!s.zeilen.length && <li><span>Noch kein Stempel.</span></li>}</ol>}
+          {verlauf && <ol className="verlauf">{[...s.zeilen].reverse().filter((z) => z.b.art !== 'ablage').map((z) => <li key={z.b.sig} className={z.zaehlt ? '' : 'ist-aus'}><time>{datum(z.b.am, true)}</time><span>{({ stempel: String(z.b.daten?.was ?? 'Stempel'), zurueck: `Zurückgenommen: ${String(z.b.daten?.grund ?? '')}`, einloesen: `Eingelöst: ${String(z.b.daten?.praemie ?? '')}`, regel: z.b.daten?.frei ? 'Regeln geändert' : 'Regeln verbessert', weitergabe: `Einlösestelle ist jetzt „${nameVon(String(z.b.daten?.an))}“`, sperren: 'Gesperrt', verbinden: z.b.daten?.pub ? 'Mit einem Handy verbunden' : 'Handy getrennt' } as Record<string, string>)[z.b.art] ?? z.b.art}{buch.ausgeber.geraete.length > 1 ? `, ${nameVon(z.b.geraet)}` : ''}{z.grund ? ` (${z.grund})` : ''}</span><b>{z.b.art === 'stempel' ? `+${z.b.n}` : ''}</b></li>)}{!s.zeilen.length && <li><span>Noch kein Stempel.</span></li>}</ol>}
         </div>}
       </div>} />
   );

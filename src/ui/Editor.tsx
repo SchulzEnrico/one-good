@@ -69,7 +69,7 @@ export function Editor({ alt, namen, wer: werAlt, zu, fertig }: { alt?: Vorlage;
         <div className="editor__karte"><Stempelkarte v={{ name, symbol, farbe }} n={n} punkte={beispiel} praemie={praemie} wer={wer.join(' · ') || werAlt} /></div>
         <div className="editor__form">
           {!alt && <section><h3>Womit anfangen?</h3><div className="muster">{MUSTER.map((m, i) => <button type="button" key={m.name} aria-pressed={muster === i} style={{ '--papier': FARBEN[m.farbe].papier, '--schrift': FARBEN[m.farbe].schrift } as React.CSSProperties} onClick={() => nimm(i)}><Bild s={m.symbol} />{m.name}</button>)}</div></section>}
-          {alt && <p className="hinweis">Laufende Karten bekommen nur, was für den Sammler besser ist, zum Beispiel weniger Stempel oder mehr Punkte. Name, Bild und Farbe gelten sofort.</p>}
+          {alt && <p className="hinweis">Solange noch kein Stempel auf der Karte ist, gilt jede Änderung sofort. Danach bekommt sie nur, was für den Sammler besser ist, zum Beispiel weniger Stempel oder mehr Punkte. Name, Bild und Farbe gelten sofort.</p>}
           <label className="eingabe">Name der Karte<input value={name} maxLength={28} onChange={(e) => setName(e.target.value)} /></label>
           {!alt && <section><h3>Für wen?</h3>
             {alleNamen.length > 0 && <div className="wahl">{alleNamen.map((x) => <button type="button" key={x} aria-pressed={wer.includes(x)} onClick={() => setWer(wer.includes(x) ? wer.filter((y) => y !== x) : [...wer, x])}>{x}</button>)}</div>}

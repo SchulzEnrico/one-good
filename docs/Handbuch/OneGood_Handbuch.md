@@ -1,4 +1,4 @@
-# One Good: Handbuch
+# OneGood: Handbuch
 
 Stand: OG04, 26.12.2026. Beschrieben ist nur, was es schon gibt.
 
@@ -6,9 +6,9 @@ Stand: OG04, 26.12.2026. Beschrieben ist nur, was es schon gibt.
 Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen Anlegen, Stempeln, die Karte aufs andere Handy holen, Stempel im Laden und Einlösen. „Zurück“, „Anhalten“ und „Weiter“ steuern den Film. Der Lautsprecher liest jeden Satz vor. Er erscheint nur, wenn das Gerät eine eigene deutsche Stimme hat. Darunter stehen Antworten für Erwachsene. Direkt aufrufen: https://schulzenrico.github.io/one-good/#hilfe
 
 ## Aufs Handy holen
-1. https://schulzenrico.github.io/one-good/ auf dem Handy öffnen, sobald One Good online ist.
+1. https://schulzenrico.github.io/one-good/ auf dem Handy öffnen, sobald OneGood online ist.
 2. **iPhone:** in Safari „Teilen“, dann „Zum Home-Bildschirm“. **Android:** Einstellungen › „Auf diesem Gerät installieren“, oder im Menü des Browsers „App installieren“.
-3. One Good danach immer über das neue Symbol öffnen. Auf dem iPhone haben Safari und die App getrennte Speicher, deshalb zuerst installieren und dann Karten holen.
+3. OneGood danach immer über das neue Symbol öffnen. Auf dem iPhone haben Safari und die App getrennte Speicher, deshalb zuerst installieren und dann Karten holen.
 4. Für weitere Handys: Einstellungen › „Auf ein weiteres Handy bringen“ zeigt einen QR-Code.
 
 ## Ausgeben oder Sammeln
@@ -18,7 +18,16 @@ Das Rad oben schaltet um. **Ausgeben:** Du vergibst Stempel. **Sammeln:** Du bek
 1. Ausgeber: Karte öffnen, „Aufs Handy“.
 2. Sammler: „Sammeln“, dann „Scannen“. Die Karte ist da, mit allen Stempeln.
 
-„Link schicken“ geht auch über eine Nachricht. Bei einem neuen Handy zuerst „Aufs Handy“ › „Altes Handy trennen“.
+### Per Nachricht schicken
+1. Karte öffnen, „Schicken“.
+2. Beim ersten Mal: „Karte schicken“ und zum Beispiel WhatsApp wählen. Die Karte kommt mit allen Stempeln an, die schon darauf sind.
+3. Nach jedem Stempeln: „Stempel schicken“. Der Link zählt nur auf dem Handy, das diese Karte hat. Doppelt antippen schadet nicht.
+
+**Auf dem iPhone** öffnet sich ein Link immer in Safari, nie in der App. Darum fragt OneGood dort nach: „Link für die App kopieren“, dann die App öffnen, „Sammeln“, „Link einfügen“. Auf Android öffnet sich die Karte direkt.
+
+Wer den Link einer Karte hat, kann sie holen. Schick ihn nur der Person, der sie gehört.
+
+Unter „Selbstscan“ gibt es „Per Nachricht schicken“ auch für einen einzelnen Stempel ohne bestimmte Karte. Bei einem neuen Handy zuerst „Aufs Handy“ › „Altes Handy trennen“.
 
 ## Kasse
 1. Der Sammler öffnet seine Karte. Darunter steht sein Karten-Code, der alle 15 Sekunden wechselt.
@@ -50,7 +59,7 @@ Karten, die Gerät 2 schon hatte, kommen mit ins gemeinsame Stempelbuch.
 
 **Einlösestelle:** Eine Karte löst immer nur ein Gerät ein, damit es keine Prämie doppelt gibt. Für neue Karten stellst du es unter „Mehrere Geräte“ ein. Bei einer laufenden Karte: Karte öffnen, „Einlösestelle“, Gerät wählen und den Code dort scannen.
 
-**Gerät entfernen:** der rote Knopf neben dem Gerät, zum Beispiel bei Verlust. Vorher möglichst abgleichen. Soll es später wieder mitmachen, One Good dort löschen und neu einrichten.
+**Gerät entfernen:** der rote Knopf neben dem Gerät, zum Beispiel bei Verlust. Vorher möglichst abgleichen. Soll es später wieder mitmachen, OneGood dort löschen und neu einrichten.
 
 ## Wenn die Kamera nicht geht
 Unter dem Kamerabild „Geht nicht mit der Kamera?“ antippen. Dort lässt sich ein Bild mit QR-Code wählen oder ein Link einfügen.
@@ -72,13 +81,15 @@ Karte öffnen und die erledigte Aufgabe antippen. Der Stempel setzt so viele Abd
 „Zurücknehmen“ entfernt den letzten Stempel. Der Grund steht danach im „Verlauf“. Nach dem Einlösen geht das nicht mehr.
 
 ## Einlösen
-Ist die Karte voll, erscheint „Einlösen“. Nach „Ja, einlösen“ bekommt sie den Abschluss-Stempel und ist ungültig. „Neue Runde“ legt die gleiche Karte frisch an. Überzählige Stempel kommen mit. War die Karte auf einem Handy, zeigt One Good gleich den Code für die neue.
+Ist die Karte voll, erscheint „Einlösen“. Nach „Ja, einlösen“ bekommt sie den Abschluss-Stempel und ist ungültig. „Neue Runde“ legt die gleiche Karte frisch an. Überzählige Stempel kommen mit. War die Karte auf einem Handy, zeigt OneGood gleich den Code für die neue.
 
 ## Ändern
-Laufende Karten bekommen nur, was für den Sammler besser ist: weniger Stempel, mehr Punkte, längere Gültigkeit, neue Aufgaben. Name, Bild und Farbe gelten sofort.
+Solange noch kein Stempel auf der Karte ist, gilt jede Änderung sofort. Hast du dich nach dem ersten Stempel vertan: Stempel zurücknehmen, ändern, neu stempeln.
+
+Laufende Karten mit Stempeln bekommen nur, was für den Sammler besser ist: weniger Stempel, mehr Punkte, längere Gültigkeit, neue Aufgaben. Name, Bild und Farbe gelten sofort.
 
 ## Weglegen und löschen
 „Weglegen“ räumt die Karte nach unten unter „Weggelegt“. Dort lässt sie sich zurückholen oder endgültig löschen.
 
 ## Sicherung
-Die Sicherung enthält ausgegebene und gesammelte Karten. In den Einstellungen ein Passwort mit mindestens 8 Zeichen eingeben und „Sichern“ antippen. Auf dem neuen Gerät dasselbe Passwort eingeben und „Zurückspielen“ wählen. Ohne Passwort ist die Datei wertlos. Nach dem Umzug nur noch auf dem neuen Gerät stempeln. Gibt es weitere verbundene Geräte, verlangt One Good vor dem ersten Einlösen einen Abgleich.
+Die Sicherung enthält ausgegebene und gesammelte Karten. In den Einstellungen ein Passwort mit mindestens 8 Zeichen eingeben und „Sichern“ antippen. Auf dem neuen Gerät dasselbe Passwort eingeben und „Zurückspielen“ wählen. Ohne Passwort ist die Datei wertlos. Nach dem Umzug nur noch auf dem neuen Gerät stempeln. Gibt es weitere verbundene Geräte, verlangt OneGood vor dem ersten Einlösen einen Abgleich.

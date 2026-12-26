@@ -120,6 +120,27 @@ describe('Regeln', () => {
     expect(gleich.buchungen.length).toBe(z.buchungen.length);
     expect(bessereRegeln([{ t: 'gueltig', art: 'tage', tage: 5 }], [{ t: 'gueltig', art: 'tage', tage: 9 }])).toContainEqual({ t: 'gueltig', art: 'tage', tage: 9 });
   });
+  it('Regeländerung: Vor dem ersten Stempel gilt alles, auch das Entfernen einer Aktion', async () => {
+    const doppelt = { t: 'aktion' as const, id: 'a', name: 'Doppelte Stempel', faktor: 2, tage: [] };
+    const { b, k } = await start([doppelt], 10);
+    const ohne = b.vorlagen[0].regeln.filter((x) => x.t !== 'aktion' && x.t !== 'ziel');
+    const neu = { ...b.vorlagen[0], regeln: [{ t: 'ziel' as const, n: 12 }, ...ohne] };
+    const z = await B.vorlageAendern(b, mama, neu, T + STD);
+    let s = await B.standVon(z, k, T + STD);
+    expect([s.ziel, besteAktion(s.regeln, T + STD)]).toEqual([12, undefined]);
+    // Kein doppelter Eintrag, wenn sich nichts ändert
+    expect((await B.vorlageAendern(z, mama, z.vorlagen[0], T + 2 * STD)).buchungen.length).toBe(z.buchungen.length);
+    // Hat ein anderes Gerät vorher schon gestempelt, gilt der Schutz: Aktion und Ziel bleiben
+    const [frueher] = await B.stempeln(b, mama, k, { punkte: 1 }, T + STD / 2);
+    s = await B.standVon(B.zusammenfuehren(z, frueher), k, T + 2 * STD);
+    expect([s.ziel, besteAktion(s.regeln, T + STD)?.faktor]).toEqual([10, 2]);
+    // Mit Stempel lässt sich die Aktion nicht mehr wegnehmen, nach dem Zurücknehmen schon
+    let x = await B.vorlageAendern(frueher, mama, neu, T + STD);
+    expect(besteAktion((await B.standVon(x, k, T + STD)).regeln, T + STD)?.faktor).toBe(2);
+    x = await B.zuruecknehmen(x, mama, k, frueher.buchungen.at(-1)!.id, 'Vertippt', T + 2 * STD);
+    x = await B.vorlageAendern(x, mama, neu, T + 3 * STD);
+    expect(besteAktion((await B.standVon(x, k, T + 3 * STD)).regeln, T + 3 * STD)).toBeUndefined();
+  });
   it('Gültigkeit', () => {
     expect(gueltigBis({ t: 'gueltig', art: 'nacht', stunde: 6 }, new Date(2026, 0, 1, 2).getTime())).toBe(new Date(2026, 0, 1, 6).getTime());
     expect(gueltigBis({ t: 'gueltig', art: 'tage', tage: 30 }, undefined)).toBe(Infinity);

@@ -91,7 +91,7 @@ export const zurueckspielen = (n: { inhalt: unknown; schluessel: Schluessel }): 
   let i: Inhalt;
   if (da.buch.ausgeber.id === neu.ausgeber.id) i = { schluessel: da.schluessel, buch: await ordne(zusammenfuehren(da.buch, neu)), sammlung };
   else if (!neu.karten.length) i = { ...da, sammlung }; // reine Sammler-Sicherung
-  else if (da.buch.karten.length) throw new Error('Hier gibt es schon andere Karten. Die Sicherung passt nur in ein leeres One Good.');
+  else if (da.buch.karten.length) throw new Error('Hier gibt es schon andere Karten. Die Sicherung passt nur in ein leeres OneGood.');
   // Andere Geräte könnten seitdem eingelöst haben: Einlösen erst nach einem Abgleich (Lastenheft 6)
   else i = { schluessel: n.schluessel, buch: { ...neu, veraltet: aktive(neu).length > 1 || undefined }, sammlung };
   await schreib({ ...i });

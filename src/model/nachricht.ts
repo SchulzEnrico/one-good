@@ -1,6 +1,6 @@
 /**
  * Alles, was als QR-Code von Gerät zu Gerät geht. Kurz gehalten, damit der Code grob und gut lesbar bleibt.
- * Einladung, Einmal-Code und Quittung sind Links auf One Good: Die normale Kamera-App öffnet sie direkt. Der Inhalt steht hinter
+ * Einladung, Einmal-Code und Quittung sind Links auf OneGood: Die normale Kamera-App öffnet sie direkt. Der Inhalt steht hinter
  * „#“ und wird darum nie an einen Server geschickt (NF-02). Namen von Sammlern kommen in keinem Code vor (E1).
  */
 import type { Buchung, EinmalCode, Regel } from './types';
@@ -70,12 +70,15 @@ export function schreibe(m: Nachricht): string {
   // Das „z“ am Ende schützt vor Kamera-Apps, die Satzzeichen am Ende eines Links abschneiden
   return `${KOPF}${m.t}${encodeURIComponent(tausche(JSON.stringify(a))).replace(/%(2C|3A|2B|2F|3B|40|3D)/g, decodeURIComponent)}z`;
 }
-export const FREMD = 'Das ist kein Code von One Good.';
+/** F-68: Für Nachrichten. Manche Apps beenden einen Link an diesen Zeichen, darum stehen sie verschlüsselt darin. */
+export const fuerNachricht = (link: string): string => link.replace(/['()*!;]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+export const FREMD = 'Das ist kein Code von OneGood.';
 export function lies(roh: string): Nachricht {
-  const s = roh.trim();
+  // Aus einer Nachricht kopiert steht oft noch Text davor oder dahinter
+  const ganz = roh.trim(), ab = ganz.indexOf(`#${KOPF}`), s = ab < 0 ? ganz : ganz.slice(ab).split(/\s/)[0];
   const i = s.startsWith(KOPF) ? 0 : s.indexOf(`#${KOPF}`) + 1;
   if (!s.startsWith(KOPF, i) || (i === 0 && !s.startsWith(KOPF))) {
-    if (/(^|#)og\d/.test(s)) throw new Abgelehnt('Dieser Code braucht eine neuere Fassung von One Good.');
+    if (/(^|#)og\d/.test(s)) throw new Abgelehnt('Dieser Code braucht eine neuere Fassung von OneGood.');
     throw new Abgelehnt(FREMD);
   }
   try {

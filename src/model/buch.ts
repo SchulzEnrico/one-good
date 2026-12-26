@@ -34,7 +34,7 @@ export async function karteAnlegen(b: Stempelbuch, s: Schluessel, v: Vorlage, sa
 
 export async function stempeln(b: Stempelbuch, s: Schluessel, id: string, was: { punkte: number; name?: string; bezug?: string }, am: number): Promise<[Stempelbuch, Buchung]> {
   const st = await standVon(b, id, am);
-  if (st.neuereApp) halt('Diese Karte braucht eine neuere Fassung von One Good.');
+  if (st.neuereApp) halt('Diese Karte braucht eine neuere Fassung von OneGood.');
   if (st.abgeschlossen) halt('Diese Karte ist schon eingelöst.');
   if (st.abgelaufen) halt('Diese Karte ist abgelaufen.');
   const g = eine(st.regeln, 'gueltig');
@@ -74,7 +74,7 @@ export async function weitergeben(b: Stempelbuch, s: Schluessel, id: string, an:
 export const ablegen = async (b: Stempelbuch, s: Schluessel, id: string, weg: boolean, am: number): Promise<Stempelbuch> => (await buche(b, s, { art: 'ablage', karte: finde(b, id).id, n: 0, daten: { weg } }, am))[0];
 export const loeschen = (b: Stempelbuch, id: string): Stempelbuch => ({ ...b, geloescht: [...b.geloescht, id], karten: b.karten.filter((k) => k.id !== id), buchungen: b.buchungen.filter((x) => x.karte !== id || !!x.bezug) });
 
-/** Vorlage ändern; laufende Karten bekommen nur die Verbesserungen (F-05). */
+/** Vorlage ändern; leere Karten bekommen alles, laufende nur die Verbesserungen (F-05). */
 export async function vorlageAendern(b: Stempelbuch, s: Schluessel, v: Vorlage, am: number): Promise<Stempelbuch> {
   let neu: Stempelbuch = { ...b, vorlagen: b.vorlagen.map((x) => (x.id === v.id ? { ...v, stand: x.stand + 1 } : x)) };
   return verbessere(neu, s, neu.karten.filter((x) => x.vorlage === v.id), am);
@@ -87,8 +87,9 @@ export async function verbessere(b: Stempelbuch, s: Schluessel, karten: Karte[],
     if (!v) continue;
     const st = stand(b, k, ok, am, g);
     if (st.abgeschlossen) continue;
-    const r = bessereRegeln(st.regeln, v.regeln);
-    if (fest(sortiert(r)) !== fest(sortiert(st.regeln))) [neu] = await buche(neu, s, { art: 'regel', karte: k.id, n: 0, daten: { regeln: r } }, am);
+    const frei = !st.zeilen.some((z) => z.b.art === 'stempel' && z.grund !== 'zurückgenommen');
+    const r = frei ? v.regeln : bessereRegeln(st.regeln, v.regeln);
+    if (fest(sortiert(r)) !== fest(sortiert(st.regeln))) [neu] = await buche(neu, s, { art: 'regel', karte: k.id, n: 0, daten: frei ? { regeln: r, frei } : { regeln: r } }, am);
   }
   return neu;
 }

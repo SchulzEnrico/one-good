@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -31,7 +32,7 @@ function eineDatei(): Plugin {
         if (x.type === 'chunk') { const code = x.code.replace(/<\/script/g, '<\\/script'); s = s.replace(/<script type="module"[^>]*><\/script>/, '').replace('</body>', () => `<script type="module">${code}</script></body>`); delete bundle[n]; }
         else if (n.endsWith('.css')) { s = s.replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${String(x.source)}</style>`); delete bundle[n]; }
       }
-      s = s.replace('</title>', '</title>\n    <meta name="claude:search" content="Vorschau der App One Good: digitale Stempelkarten zum Ausprobieren. Bunte Karten anlegen, Aufgaben antippen, ein Stempel schlägt auf die Karte, volle Karten einlösen. Treuekarte, Bonuskarte, Belohnungsplan für Kinder." />');
+      s = s.replace('</title>', '</title>\n    <meta name="claude:search" content="Vorschau der App OneGood: digitale Stempelkarten zum Ausprobieren. Bunte Karten anlegen, Aufgaben antippen, ein Stempel schlägt auf die Karte, volle Karten einlösen. Treuekarte, Bonuskarte, Belohnungsplan für Kinder." />');
       h.source = s.replace(/\s*<link rel="(icon|apple-touch-icon|manifest)"[^>]*>/g, '');
     },
   };
@@ -40,7 +41,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
   const v = mode === 'vorschau';
   return {
     base: (command === 'build' || isPreview) && !v ? '/one-good/' : './',
-    define: { __FASSUNG__: JSON.stringify(FASSUNG), __VORSCHAU__: JSON.stringify(v) },
+    define: { __FASSUNG__: JSON.stringify(`${JSON.parse(readFileSync('package.json', 'utf8')).version} vom ${FASSUNG.slice(6, 8)}.${FASSUNG.slice(4, 6)}.${FASSUNG.slice(0, 4)}`), __VORSCHAU__: JSON.stringify(v) },
     plugins: [react(), ...(v ? [eineDatei()] : [offline()])],
     publicDir: v ? false : 'public',
     build: v ? { rollupOptions: { output: { inlineDynamicImports: true } }, outDir: 'vorschau', assetsInlineLimit: 1e8, cssCodeSplit: false, modulePreload: false } : {},

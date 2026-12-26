@@ -175,6 +175,7 @@ const FRAGEN: [string, string][] = [
   ['Braucht mein Kind ein eigenes Handy?', 'Nein. Du kannst die Karte auf deinem Handy führen, stempeln und einlösen. „Aufs Handy“ ist freiwillig.'],
   ['Brauchen wir Internet?', 'Nur beim ersten Laden. Danach läuft alles ohne Internet, ohne Konto und ohne Server.'],
   ['Was ist das Muster?', 'Ein QR-Code, also ein Bild, das ein anderes Handy mit der Kamera liest. Darin stehen die Karte und ihre Stempel.'],
+  ['Kann ich Karten und Stempel per Nachricht schicken?', 'Ja. Karte öffnen und „Schicken“ antippen. Beim ersten Mal schickst du die Karte, danach nach jedem Stempeln die neuen Stempel. Auf dem iPhone den Link kopieren und in der App unter „Sammeln“ auf „Link einfügen“ tippen.'],
   ['Was ist die Quittung?', 'Das Muster, das nach dem Stempeln im Laden erscheint. Der Sammler scannt es, dann sind die neuen Stempel auf seinem Handy. Verpasst? Kein Stempel ist verloren, die nächste Quittung bringt alles mit.'],
   ['Was ist der Selbstscan?', 'Ein Code zum Aushängen oder Zeigen, mit dem sich Sammler selbst eine Karte oder einen Stempel holen. Solche Stempel sind gestrichelt, bis die Kasse sie bucht.'],
   ['Falsch gestempelt?', 'Karte öffnen und „Zurücknehmen“ antippen. Nach dem Einlösen geht das nicht mehr.'],

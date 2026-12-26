@@ -1,5 +1,5 @@
 #!/bin/bash
-# F-45: startet One Good auf diesem Mac und öffnet die Werkbank. Doppelklick genügt. Beenden: dieses Fenster schließen.
+# F-45: startet OneGood auf diesem Mac und öffnet die Werkbank. Doppelklick genügt. Beenden: dieses Fenster schließen.
 cd "$(dirname "$0")" || exit 1
 export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.homebrew/bin"
 if ! command -v npm >/dev/null; then

@@ -1,4 +1,4 @@
-# Arbeitsregeln One Good
+# Arbeitsregeln OneGood
 
 Jeder Chat liest diese Datei zuerst.
 
@@ -7,6 +7,7 @@ Jeder Chat liest diese Datei zuerst.
 3. **Austausch mit E-Sources ohne Enrico.** Zu Beginn jedes Chats `~/Projects/Claude outputs/One Good Austausch/E-Sources_an_One-Good.md` lesen. Antworten in `docs/Austausch/One-Good_an_E-Sources.md`, mit der Nummer der Frage.
 4. **Neue Wünsche** kommen erst mit Nummer ins Lastenheft, dann wird gebaut. Grundsatzfragen gehen vorher in ein Doc.
 5. **Commit:** Enrico macht „cpo“ in GitHub Desktop. Claude liefert Summary und Description vollständig im Chat und schreibt vorher Übergabe, Lastenheft und Handbuch. Nach dem cpo keine Änderung mehr am Repo.
-6. **Chats** heißen „OGxx One Good“, Übergaben `OGxx_Uebergabe_One-Good.md`.
-7. **Deutsch**, auch in Zwischentexten und Kommentaren. Bei Anleitungen immer nur ein Schritt.
-8. **Vor jeder Übergabe:** `npm test`, `npm run build`, `python3 scripts/oberflaeche_pruefen.py`, `python3 scripts/zwei_handys_pruefen.py` und `python3 scripts/mehrere_geraete_pruefen.py` ohne Fehler.
+6. **Schreibweise:** immer „OneGood“, in einem Wort. Klein und mit Strich (`one-good`) nur in Adresse, Ordner und Speichernamen. Die zwei Dateien in `docs/Austausch` behalten ihren Namen, weil andere Chats sie so suchen.
+7. **Chats** heißen „OGxx OneGood“, Übergaben `OGxx_Uebergabe_OneGood.md`.
+8. **Deutsch**, auch in Zwischentexten und Kommentaren. Bei Anleitungen immer nur ein Schritt.
+9. **Vor jeder Übergabe:** `npm test`, `npm run build`, `python3 scripts/oberflaeche_pruefen.py`, `python3 scripts/zwei_handys_pruefen.py` `python3 scripts/mehrere_geraete_pruefen.py`, `python3 scripts/nachricht_pruefen.py` und `xvfb-run -a /usr/bin/python3.12 scripts/iphone_pruefen.py` (WebKit, Einrichtung steht in der Datei) ohne Fehler.

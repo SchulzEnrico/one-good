@@ -17,13 +17,13 @@ export function Mehr({ inhalt, e, setze, zu, neu, umbenennen, geraete }: { gerae
     if (pw.length < 8) throw new Error('Bitte ein Passwort mit mindestens 8 Zeichen eingeben.');
     const u = URL.createObjectURL(new Blob([await sichern(await fuerSicherung(inhalt.buch, inhalt.sammlung), inhalt.schluessel, pw)], { type: 'application/json' }));
     const a = document.createElement('a');
-    a.href = u; a.download = `One-Good_Sicherung_${new Date().toLocaleDateString('sv-SE')}.json`; a.click();
+    a.href = u; a.download = `OneGood_Sicherung_${new Date().toLocaleDateString('sv-SE')}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(u), 20_000);
     return 'Sicherung erstellt. Ohne das Passwort lässt sie sich nicht öffnen.';
   });
   const laden = (f?: File) => f && mach(async () => { const i = await zurueckspielen(await entsichern(await f.text(), pw)); neu(i); return `Fertig: ${i.buch.karten.length + i.sammlung.karten.length} Karten sind da.`; });
   return (
-    <Fenster titel="Einstellungen" zu={zu} kinder={<div className="mehr">
+    <Fenster titel="Einstellungen" zu={zu} klasse="fenster--schmal" kinder={<div className="mehr">
       <Rad name="Darstellung" wert={e.licht} wahl={[['dunkel', 'dunkel'], ['hell', 'hell'], ['system', 'wie das Gerät']]} setze={(licht) => setze({ ...e, licht })} />
       <Rad name="Ton" wert={e.ton ? 'an' : 'aus'} wahl={[['an', 'an'], ['aus', 'aus']]} setze={(t) => setze({ ...e, ton: t === 'an' })} />
       <label className="eingabe">Dein Name als Ausgeber<input value={name} maxLength={40} onChange={(x) => setName(x.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== inhalt.buch.ausgeber.name) void umbenennen(n); else setName(inhalt.buch.ausgeber.name); }} /></label>
@@ -35,7 +35,7 @@ export function Mehr({ inhalt, e, setze, zu, neu, umbenennen, geraete }: { gerae
         <div className="leiste"><button type="button" disabled={laeuft} onClick={() => void speichern()}>Sichern</button><button type="button" disabled={laeuft || !pw} onClick={() => datei.current?.click()}>Zurückspielen</button></div>
         <input ref={datei} hidden type="file" accept=".json,application/json" onChange={(x) => { void laden(x.target.files?.[0]); x.target.value = ''; }} />
         <p className="hinweis hinweis--stark" role="status">{laeuft ? 'Einen Moment …' : text}</p></section></>}
-      <p className="hinweis">One Good · Fassung {__FASSUNG__} · © 2026 Enrico Schulz, alle Rechte vorbehalten. Kein Konto, kein Server, keine Messung.</p>
+      <p className="hinweis">OneGood · Fassung {__FASSUNG__} · © 2026 Enrico Schulz, alle Rechte vorbehalten. Kein Konto, kein Server, keine Messung.</p>
     </div>} />
   );
 }

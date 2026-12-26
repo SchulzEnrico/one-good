@@ -1,4 +1,4 @@
-# One Good
+# OneGood
 
 **Du hast einen gut.** Digitale Stempelkarten ohne Konto, ohne Server und ohne Internet, für Familien, Läden, Clubs und Freunde.
 

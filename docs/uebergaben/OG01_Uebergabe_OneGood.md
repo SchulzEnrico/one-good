@@ -1,9 +1,9 @@
-# OG01: Übergabe One Good (Sicherheitskern, Eltern allein, Stempel-Oberfläche)
+# OG01: Übergabe OneGood (Sicherheitskern, Eltern allein, Stempel-Oberfläche)
 
-Stand: 26.12.2026 · Nächster Chat: **OG02 One Good** · ein Repo: `one-good`
+Stand: 26.12.2026 · Nächster Chat: **OG02 OneGood** · ein Repo: `one-good`
 
 ## Startanweisung für den neuen Chat
-> Das ist Chat **OG02 One Good**. Zuerst `docs/REGELN.md`, diese Datei und `docs/Lastenheft/Lastenheft_One-Good.md` lesen, dann `~/Projects/Claude outputs/One Good Austausch/E-Sources_an_One-Good.md` auf neue Fragen und die Antwort zu E-1 prüfen. Möglichst selbstständig arbeiten. Nur `~/Projects/one-good` ändern. Danach Schritt 3 bauen: Kassenmodus, Selbstscan und die Seite des Sammlers.
+> Das ist Chat **OG02 OneGood**. Zuerst `docs/REGELN.md`, diese Datei und `docs/Lastenheft/Lastenheft_OneGood.md` lesen, dann `~/Projects/Claude outputs/One Good Austausch/E-Sources_an_One-Good.md` auf neue Fragen und die Antwort zu E-1 prüfen. Möglichst selbstständig arbeiten. Nur `~/Projects/one-good` ändern. Danach Schritt 3 bauen: Kassenmodus, Selbstscan und die Seite des Sammlers.
 
 **Arbeitsumgebung:** in der Cloud bauen (`npm ci`, `npm test`, `npm run build`, `python3 scripts/oberflaeche_pruefen.py` braucht Playwright und Chrome). Ist das Repo online, von GitHub klonen, sonst die Dateien vom Mac holen. Fertige Dateien einzeln auf den Mac schreiben. Git bedient nur Enrico.
 
@@ -24,7 +24,7 @@ Im Doc warten noch zwei Vorschläge auf Annahme: Abschluss-Stempel und Altersfre
 - App-Symbole, Handbuch, Antwort OG-1 an E-Sources.
 
 ## Fehlt noch: Online-Bau
-`.github/workflows/pages.yml` darf Claude auf dem Mac nicht schreiben (geschützte Datei). Der Inhalt liegt in `docs/Online-Bau_pages.yml`. **Mit Enrico, immer nur ein Schritt:** Repo in GitHub Desktop anlegen und veröffentlichen (öffentlich) → auf github.com die Datei `.github/workflows/pages.yml` mit diesem Inhalt anlegen → Settings › Pages › Source „GitHub Actions“ → Lauf prüfen → in GitHub Desktop „Pull“ → dem E-Sources-Chat „One Good ist online“ sagen. Den Stand zuerst erfragen, vielleicht ist ein Teil schon erledigt.
+`.github/workflows/pages.yml` darf Claude auf dem Mac nicht schreiben (geschützte Datei). Der Inhalt liegt in `docs/Online-Bau_pages.yml`. **Mit Enrico, immer nur ein Schritt:** Repo in GitHub Desktop anlegen und veröffentlichen (öffentlich) → auf github.com die Datei `.github/workflows/pages.yml` mit diesem Inhalt anlegen → Settings › Pages › Source „GitHub Actions“ → Lauf prüfen → in GitHub Desktop „Pull“ → dem E-Sources-Chat „OneGood ist online“ sagen. Den Stand zuerst erfragen, vielleicht ist ein Teil schon erledigt.
 
 Vorschau zum Ausprobieren (privat, getrennte Daten): https://claude.ai/artifact/9gVB6BSPyAVnuw5WT5QRGL, gebaut mit `npm run vorschau`.
 

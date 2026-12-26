@@ -1,6 +1,6 @@
-# One Good: Kurzbeschreibung
+# OneGood: Kurzbeschreibung
 
-**„Du hast einen gut.“** One Good ist eine digitale Stempelkarte fürs Handy. Sie ersetzt die Pappkarte im Portemonnaie und den Belohnungsplan am Kühlschrank.
+**„Du hast einen gut.“** OneGood ist eine digitale Stempelkarte fürs Handy. Sie ersetzt die Pappkarte im Portemonnaie und den Belohnungsplan am Kühlschrank.
 
 **Wofür ist sie gedacht?**
 - **Familien:** Kinder sammeln Stempel fürs Aufräumen, Helfen oder Lernen und lösen sie gegen eine Belohnung ein.

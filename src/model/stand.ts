@@ -49,13 +49,14 @@ export function stand(buch: Stempelbuch, karte: Karte, ok: ReadonlySet<string>, 
   }
   const zurueck = new Set(gut.filter((b) => b.art === 'zurueck' && b.bezug).map((b) => b.bezug!));
 
-  // Regeln: Stand der Karte plus spätere Verbesserungen (F-05). Nur Verbesserungen zählen, darum ist die Reihenfolge egal
+  // Regeln: Stand der Karte plus spätere Änderungen (F-05). Vor dem ersten Stempel gilt alles (`frei`), danach nur, was für den Sammler besser ist
+  const erster = gut.find((b) => b.art === 'stempel' && !zurueck.has(b.id));
   let regeln = karte.regeln;
-  for (const b of gut) if (b.art === 'regel' && Array.isArray(b.daten?.regeln)) { regeln = bessereRegeln(regeln, b.daten.regeln as Regel[]); zeilen.push({ b, zaehlt: true }); }
+  for (const b of gut) if (b.art === 'regel' && Array.isArray(b.daten?.regeln)) { regeln = b.daten.frei === true && (!erster || reihe(b, erster) < 0) ? (b.daten.regeln as Regel[]) : bessereRegeln(regeln, b.daten.regeln as Regel[]); zeilen.push({ b, zaehlt: true }); }
   const n = ziel(regeln);
   const g = eine(regeln, 'gueltig');
   const stempel = gut.filter((b) => b.art === 'stempel');
-  const bis = gueltigBis(g, stempel.find((b) => !zurueck.has(b.id))?.am);
+  const bis = gueltigBis(g, erster?.am);
   const frist = eine(regeln, 'frist')?.tage ?? 0;
 
   let punkte = 0;

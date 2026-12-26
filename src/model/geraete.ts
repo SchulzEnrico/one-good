@@ -107,7 +107,7 @@ export async function aufnehmen(b: Stempelbuch, s: Schluessel, m: Abgleich, jetz
   if (m.von === s.id) halt('Das ist der Code dieses Geräts.');
   if (m.an !== s.id) halt('Dieser Code ist für ein anderes Gerät gedacht.');
   const da = b.ausgeber.geraete.find((g) => g.id === m.von);
-  if (da?.gesperrtAb !== undefined) halt('Dieses Gerät wurde entfernt. Zum neuen Verbinden One Good dort löschen und frisch einrichten.');
+  if (da?.gesperrtAb !== undefined) halt('Dieses Gerät wurde entfernt. Zum neuen Verbinden OneGood dort löschen und frisch einrichten.');
   const neu = !da && koppelt && m.neu && (await geraeteNummer(m.neu.pub)) === m.von ? { id: m.von, name: m.neu.name.slice(0, 30), pub: m.neu.pub } : undefined;
   const von = da ?? neu ?? halt(koppelt ? 'Das ist nicht die Antwort des neuen Geräts.' : 'Dieses Gerät ist noch nicht verbunden.');
   if (!(await echt(m, von.pub))) halt('Dieser Code ist nicht echt.');

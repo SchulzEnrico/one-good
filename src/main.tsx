@@ -9,6 +9,7 @@ import { codeGewinner, geprueft, stand, type Stand } from './model/stand';
 import type { Karte, Vorlage } from './model/types';
 import { aendern, beiAenderung, einstellungen, laden, merke, sammeln, type Einstellungen, type Inhalt } from './speicher';
 import { Blick, punkteVon, type Tue } from './ui/Blick';
+import { messeBildschirm } from './ui/bildschirm';
 import { Icon, kornMalen } from './ui/deko';
 import { Editor } from './ui/Editor';
 import { tonAn, tonWecken } from './ui/freude';
@@ -62,14 +63,15 @@ function App() {
   const da = zeig.filter((z) => !z.s.abgelegt && passt(z)).sort((a, b) => Number(b.s.bereit.length > 0) - Number(a.s.bereit.length > 0) || b.k.angelegt - a.k.angelegt);
   const weg = zeig.filter((z) => z.s.abgelegt && passt(z)).reverse();
   const jetzt = auf && 'id' in auf ? zeig.find((z) => z.k.id === auf.id) : undefined;
-  const Karten = ({ l }: { l: Zeig[] }) => <ul className="stapel">{l.map(({ k, v, s }) => <li key={k.id} className={s.bereit.length ? 'ist-voll' : ''}><button type="button" className="griff" onClick={() => setAuf({ was: 'karte', id: k.id })} aria-label={`${v.name}${k.sammler[0]?.name ? ` von ${k.sammler[0].name}` : ''}: ${Math.min(s.punkte, s.ziel)} von ${s.ziel} Stempeln. Öffnen`}><Stempelkarte v={v} n={s.ziel} punkte={punkteVon(s)} praemie={hauptpraemie(s.regeln)} wer={k.sammler.map((x) => x.name).filter(Boolean).join(' · ') || (k.sammler[0]?.pub ? `Karte ${k.id.slice(0, 4)}` : '')} fertig={s.abgeschlossen} abgelaufen={s.abgelaufen} /></button></li>)}</ul>;
+  // Kein eigener Baustein: Sonst entsteht die Liste bei jedem Öffnen neu und WebKit springt nach oben
+  const stapel = (l: Zeig[]) => <ul className="stapel">{l.map(({ k, v, s }) => <li key={k.id} className={s.bereit.length ? 'ist-voll' : ''}><button type="button" className="griff" onClick={() => setAuf({ was: 'karte', id: k.id })} aria-label={`${v.name}${k.sammler[0]?.name ? ` von ${k.sammler[0].name}` : ''}: ${Math.min(s.punkte, s.ziel)} von ${s.ziel} Stempeln. Öffnen`}><Stempelkarte v={v} n={s.ziel} punkte={punkteVon(s)} praemie={hauptpraemie(s.regeln)} wer={k.sammler.map((x) => x.name).filter(Boolean).join(' · ') || (k.sammler[0]?.pub ? `Karte ${k.id.slice(0, 4)}` : '')} fertig={s.abgeschlossen} abgelaufen={s.abgelaufen} /></button></li>)}</ul>;
 
-  if (!globalThis.crypto?.subtle) return <main className="start"><h1>One Good</h1><p className="fehler" role="alert">Diese Adresse ist nicht gesichert. One Good braucht https:// oder localhost.</p></main>;
-  if (fehler) return <main className="start"><h1>One Good</h1><p className="fehler" role="alert">{fehler}</p></main>;
+  if (!globalThis.crypto?.subtle) return <main className="start"><h1>OneGood</h1><p className="fehler" role="alert">Diese Adresse ist nicht gesichert. OneGood braucht https:// oder localhost.</p></main>;
+  if (fehler) return <main className="start"><h1>OneGood</h1><p className="fehler" role="alert">{fehler}</p></main>;
   if (!inhalt || !ok) return <main className="start" aria-busy="true"><span className="marke marke--gross"><Marke /></span></main>;
   return (
     <>
-      <header className="kopf"><span className="marke"><Marke /></span><h1>One Good</h1>
+      <header className="kopf"><span className="marke"><Marke /></span><h1>OneGood</h1>
         <div className="kopf__rolle"><Rad name="Stempel" wert={e.rolle} wahl={[['geben', 'Ausgeben'], ['sammeln', 'Sammeln']]} setze={(rolle) => setE({ ...e, rolle })} /></div>
         <div className="kopf__tun"><button type="button" className="rund" aria-label="So geht’s: Hilfe" onClick={() => { tonWecken(); setAuf({ was: 'hilfe' }); }}><Icon n="frage" /></button><button type="button" className="rund" aria-label="Einstellungen" onClick={() => setAuf({ was: 'mehr' })}><Icon n="rad" /></button></div></header>
       {e.rolle === 'sammeln' ? <Sammeln sammlung={inhalt.sammlung} sammle={sammle} uhr={uhr} link={link} linkWeg={linkWeg} /> : zeig.length === 0 ? (
@@ -86,9 +88,9 @@ function App() {
           <div className="heim__leiste">{namen.length > 1 && <Rad name="Karten von" wert={namen.includes(wer) ? wer : 'alle'} setze={setWer} wahl={[['alle', 'allen'], ...namen.map((x): [string, string] => [x, x])]} />}
             <div className="dock"><div className="leiste leiste--kasse" role="group" aria-label="Mit dem Handy des Sammlers"><button type="button" onClick={() => setAuf({ was: 'kasse' })}><Icon n="scan" g={20} />Kasse</button><button type="button" onClick={() => setAuf({ was: 'selbst' })}><Icon n="qr" g={20} />Selbstscan</button>{B.aktive(inhalt.buch).length > 1 && <button type="button" onClick={() => setAuf({ was: 'geraete' })}><Icon n="abgleich" g={20} />Abgleich</button>}</div>
             <button type="button" className="los los--neu" onClick={() => setAuf({ was: 'neu' })}><Icon n="plus" />Neue Karte</button></div></div>
-          {da.length ? <Karten l={da} /> : <p className="hinweis hinweis--mitte">Hier liegt gerade keine Karte.</p>}
+          {da.length ? stapel(da) : <p className="hinweis hinweis--mitte">Hier liegt gerade keine Karte.</p>}
           {inhalt.buch.veraltet && <p className="fehler" role="alert">Diese Karten kommen aus einer Sicherung. Bitte einmal mit einem anderen Gerät abgleichen, erst dann geht das Einlösen wieder.</p>}
-          {weg.length > 0 && <details className="weg"><summary>Weggelegt ({weg.length})</summary><Karten l={weg} /><div className="weg__liste">{weg.map((z) => <button type="button" key={z.k.id} className="knopf knopf--rot" onClick={() => setAuf({ was: 'loeschen', id: z.k.id })}><Icon n="eimer" g={20} />{z.v.name}{z.k.sammler[0]?.name ? `, ${z.k.sammler[0].name}` : ''}, {new Date(z.k.angelegt).toLocaleDateString('de-DE')} löschen</button>)}</div></details>}
+          {weg.length > 0 && <details className="weg"><summary>Weggelegt ({weg.length})</summary>{stapel(weg)}<div className="weg__liste">{weg.map((z) => <button type="button" key={z.k.id} className="knopf knopf--rot" onClick={() => setAuf({ was: 'loeschen', id: z.k.id })}><Icon n="eimer" g={20} />{z.v.name}{z.k.sammler[0]?.name ? `, ${z.k.sammler[0].name}` : ''}, {new Date(z.k.angelegt).toLocaleDateString('de-DE')} löschen</button>)}</div></details>}
         </main>
       )}
       {auf?.was === 'neu' && <Editor namen={namen} zu={() => setAuf(null)} fertig={async (v, w) => {
@@ -103,10 +105,10 @@ function App() {
       {auf?.was === 'selbst' && <Selbstscan vorlagen={inhalt.buch.vorlagen} zu={() => setAuf(null)} />}
       {auf?.was === 'karte' && jetzt && <Blick key={jetzt.k.id} karte={jetzt.k} v={jetzt.v} s={jetzt.s} buch={inhalt.buch} ich={inhalt.schluessel.id} abgleich={(start) => setAuf({ was: 'geraete', start })} tue={tue} zu={() => setAuf(null)} aendern={() => setAuf({ was: 'aendern', id: jetzt.k.id })} oeffne={(id, einladen) => setAuf({ was: 'karte', id, einladen })} start={auf.einladen ? 'einladung' : ''} bon={auf.bon} naechste={auf.bon && (() => setAuf({ was: 'kasse' }))} />}
       {auf?.was === 'aendern' && jetzt && <Editor alt={jetzt.v} namen={namen} wer={jetzt.k.sammler[0]?.name} zu={() => setAuf({ was: 'karte', id: jetzt.k.id })} fertig={async (v) => { await tue((b, s) => B.vorlageAendern(b, s, v, Date.now())); setAuf({ was: 'karte', id: jetzt.k.id }); }} />}
-      {auf?.was === 'loeschen' && jetzt && <Fenster titel="Karte löschen" zu={() => setAuf(null)} kinder={<><p>„{jetzt.v.name}“ mit allen Stempeln endgültig löschen? Das lässt sich nicht rückgängig machen.</p><div className="leiste"><button type="button" onClick={() => setAuf(null)}>Behalten</button><button type="button" className="ist-rot" onClick={() => void tue(async (b) => B.loeschen(b, jetzt.k.id)).then(() => setAuf(null))}>Löschen</button></div></>} />}
+      {auf?.was === 'loeschen' && jetzt && <Fenster titel="Karte löschen" klasse="fenster--klein" zu={() => setAuf(null)} kinder={<><p>„{jetzt.v.name}“ mit allen Stempeln endgültig löschen? Das lässt sich nicht rückgängig machen.</p><div className="leiste"><button type="button" onClick={() => setAuf(null)}>Behalten</button><button type="button" className="ist-rot" onClick={() => void tue(async (b) => B.loeschen(b, jetzt.k.id)).then(() => setAuf(null))}>Löschen</button></div></>} />}
     </>
   );
 }
-kornMalen();
+kornMalen(); messeBildschirm();
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 if (import.meta.env.PROD && !__VORSCHAU__ && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js').catch(() => undefined);

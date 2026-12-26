@@ -1,9 +1,9 @@
-# OG04: Übergabe One Good (mehrere Geräte, neuer Stempel, Englisch)
+# OG04: Übergabe OneGood (mehrere Geräte, neuer Stempel, Englisch)
 
-Stand: 26.12.2026 · Nächster Chat: **OG05 One Good** · Fassung 0.4.0 · ein Repo: `one-good`
+Stand: 26.12.2026 · Nächster Chat: **OG05 OneGood** · Fassung 0.4.0 · ein Repo: `one-good`
 
 ## Startanweisung für den neuen Chat
-> Das ist Chat **OG05 One Good**. Zuerst `docs/REGELN.md`, diese Datei und `docs/Lastenheft/Lastenheft_One-Good.md` lesen, dann `~/Projects/Claude outputs/One Good Austausch/E-Sources_an_One-Good.md` auf Neues prüfen. Nur `~/Projects/one-good` ändern.
+> Das ist Chat **OG05 OneGood**. Zuerst `docs/REGELN.md`, diese Datei und `docs/Lastenheft/Lastenheft_OneGood.md` lesen, dann `~/Projects/Claude outputs/One Good Austausch/E-Sources_an_One-Good.md` auf Neues prüfen. Nur `~/Projects/one-good` ändern.
 
 **Arbeitsumgebung:** in der Cloud bauen (Repo von GitHub klonen), fertige Dateien nach /mnt/user-data/outputs legen und mit `device_commit_files` auf den Mac schreiben. Git bedient nur Enrico. Ob eine Fassung online ist, zeigt nur der eingebaute Browser, die Cloud erreicht github.io nicht. Für `logo.py` vorher `pip install brotli`.
 
@@ -12,7 +12,7 @@ Stand: 26.12.2026 · Nächster Chat: **OG05 One Good** · Fassung 0.4.0 · ein R
 - **Handy des Sammlers trägt Stempel von Kasse zu Kasse** (F-21), solange nicht alle Geräte sie kennen. Die Quittung stellt neue Geräte vor.
 - **Alte Sicherung** bei mehreren Geräten: Einlösen erst nach einem Abgleich.
 - **Neuer Stempel im Zeichen** (F-48) nach Enricos Vorlage, dazu eine englische Fassung mit „I owe you one“. Einzeln in `docs/Logo`.
-- **Kurzbeschreibung auf Englisch:** `docs/Kurzbeschreibung_One-Good_EN.md`.
+- **Kurzbeschreibung auf Englisch:** `docs/Kurzbeschreibung_OneGood_EN.md`.
 - Werkbank zeigt jetzt ein zweites Gerät zum Ausgeben.
 - Prüfungen: 36 Tests, `oberflaeche_pruefen.py` 24, `zwei_handys_pruefen.py` 19, `mehrere_geraete_pruefen.py` 14, alle ohne Fehler.
 - 0.3.0 war zu Beginn online (Hilfe unter `#hilfe` geprüft).

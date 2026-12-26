@@ -1,4 +1,4 @@
-# Lastenheft One Good
+# Lastenheft OneGood
 
 Untertitel: „Du hast einen gut“ · Stand: 26.12.2026 · Auftraggeber: Enrico Schulz
 Arbeitsregeln: docs/REGELN.md
@@ -9,7 +9,7 @@ Status: offen · teilweise · fertig. „Annahme“ heißt: von Claude festgeleg
 
 ## 1. Ziel
 
-One Good ist eine digitale Stempelkarte ohne Server, ohne Konto und ohne Internet. Eine App deckt zwei Rollen ab:
+OneGood ist eine digitale Stempelkarte ohne Server, ohne Konto und ohne Internet. Eine App deckt zwei Rollen ab:
 
 - **Ausgeber** vergibt Stempel und löst Prämien ein (Eltern, Laden, Club, Freunde, Onlineshop).
 - **Sammler** bekommt Stempel (Kind, Kunde, Gast).
@@ -28,7 +28,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | E6 | Gedruckte Karte in Version 1, nur für kleine Prämien |
 | E7 | Verlorenes Sammler-Handy: Sicherungsdatei |
 | E8 | Ersetzt durch E13 bis E17. Bis nach dem Test mit einigen Familien und zwei bis drei Läden bleibt alles kostenlos |
-| E9 | Arbeitstitel „One Good“, Untertitel „Du hast einen gut“ |
+| E9 | Name „OneGood“, überall in einem Wort (Enrico, 26.12.2026, vorher Arbeitstitel „One Good“). Untertitel „Du hast einen gut“ |
 | E10 | Eigener Chat, eigener Ordner ~/Projects/one-good, eigenes Repo |
 | E11 | Tabak und verschreibungspflichtige Arzneimittel sind generell ausgeschlossen |
 | E12 | Kein Name und kein Geburtsdatum des Sammlers. Bei Alkohol höchstens „Alter geprüft“ |
@@ -48,7 +48,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-02 | Gültigkeit | Unbegrenzt, bis Datum, x Tage ab erstem Stempel, „heute Nacht bis 6 Uhr“, Festivalzeitraum. Es gilt die Uhr des Ausgebers | fertig (OG01) |
 | F-03 | Aktionszeitraum mit mehrfachen Punkten | Datum, Wochentag und Uhrzeit einstellbar, Faktor wählbar | fertig (OG01) |
 | F-04 | Punkte je Aufgabe | Zum Beispiel Müll 1, Rasenmähen 5 | fertig (OG01) |
-| F-05 | Regeländerung | Laufende Karten behalten ihre Regeln. Änderungen zum Vorteil des Sammlers gelten auch für laufende Karten | fertig (OG01) |
+| F-05 | Regeländerung | Laufende Karten behalten ihre Regeln. Änderungen zum Vorteil des Sammlers gelten auch für laufende Karten. Solange kein Stempel auf der Karte ist, gilt jede Änderung (Enrico, 26.12.2026: „Doppelte Stempel“ ließen sich nicht mehr entfernen) | fertig (OG01, leere Karten OG05) |
 | F-06 | Stempel zurücknehmen | Mit Grund, im Protokoll sichtbar | fertig (OG01) |
 | F-07 | Karten ohne Gerät des Kindes | Eltern legen an, stempeln per Antippen und lösen auf ihrem Handy ein | fertig (OG01) |
 
@@ -79,6 +79,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-30 | Übersicht aller Karten | Stand, Prämie, Gültigkeit und Einlösestelle auf einen Blick | fertig (OG02) |
 | F-31 | Gedruckte Karte | Druckseite mit QR-Code, auch als Papierarmband. Hinweis „kopierbar, nur für kleine Prämien“ | offen |
 | F-32 | Festes Code-Bild für die Uhr | Bild speichern, gleicher Hinweis wie F-31 | offen |
+| F-68 | Karte und Stempel per Nachricht schicken (Enrico, 26.12.2026) | An der Karte: „Schicken“ mit „Karte schicken“ und „Stempel schicken“ über die Teilen-Funktion des Geräts. Stempel zählen nur auf dem Handy mit dieser Karte. iPhone: Link aus Safari in die App mitnehmen | fertig (OG05), echte Handys offen |
 
 ### Daten und Rahmen
 
@@ -88,10 +89,11 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-41 | Hinweis auf den Home-Bildschirm | iPhone-Nutzer sehen, wie es geht und warum es nötig ist | fertig (OG02): Einstellungen und Hinweis unter „Sammeln“ |
 | F-42 | Tour und Hilfe mit Klick-Erklärung | Alle Bereiche abgedeckt | teilweise: Hilfe mit Trickfilmen fertig (F-47), Klick-Erklärung offen |
 | F-43 | Benutzerhandbuch | Von Claude bei jeder Funktion mitgepflegt | teilweise: für den gebauten Umfang fertig |
-| F-44 | App über das Online-Portfolio aufs Handy (Enrico, 26.12.2026) | Mindestens zwei Smartphones holen One Good über schulzenrico.github.io und legen es auf den Home-Bildschirm | teilweise: App ist vorbereitet, inklusive QR-Code für weitere Handys. Online seit 26.12.2026, auf dem iPhone installiert. Offen: zweites Handy, Knopf im Portfolio (Text in docs/Austausch/One-Good_an_Portfolio.md) |
+| F-44 | App über das Online-Portfolio aufs Handy (Enrico, 26.12.2026) | Mindestens zwei Smartphones holen OneGood über schulzenrico.github.io und legen es auf den Home-Bildschirm | teilweise: App ist vorbereitet, inklusive QR-Code für weitere Handys. Online seit 26.12.2026, auf dem iPhone installiert. Offen: zweites Handy, Knopf im Portfolio (Text in docs/Austausch/One-Good_an_Portfolio.md) |
 | F-45 | Werkbank auf dem Mac (Enrico, 26.12.2026) | Per Doppelklick auf localhost: Ausgeber und Sammler nebeneinander, mit Beispielen, Größen, dunkel und hell, um am Design zu arbeiten | fertig (OG02) |
 | F-47 | „So geht’s“: Hilfe mit Trickfilmen (Enrico, 26.12.2026) | Aufbau wie die Werkbank mit zwei Handys. Bewegte Bilder zeigen Anlegen, Stempeln, Karte aufs Handy, Laden und Einlösen. Auch kleine Kinder verstehen es: kurze Sätze, zeigende Hand, Vorlesen auf dem Gerät. Erreichbar über das Fragezeichen, die Startseite und die Adresse mit #hilfe | fertig (OG03), Urteil von Enrico offen |
 | F-48 | Zeichen mit gestempeltem „GOOD“ (Enrico, 26.12.2026, neue Vorlage in OG04: klassischer runder Stempel) | Rote Münze mit Chromrand und weißer 1. Darauf ein schwarzer Stempelabdruck: dicker Außenring, dünner Innenring, dazwischen „DU HAST“ und „EINEN GUT“ in Serifenschrift mit zwei Punkten, in der Mitte „GOOD“ schräg über der 1, stellenweise ohne Farbe. Englische Fassung mit „I OWE“ und „YOU ONE“ (Enrico, 26.12.2026). Beide einzeln in docs/Logo | fertig (OG04), von Enrico mit „das ist gut“ bestätigt. Englisch: Wortwahl ist Annahme |
+| F-49 | Schreibweise „OneGood“ überall (Enrico, 26.12.2026, OG05) | App, Name unter dem Symbol, Hilfe, Meldungen, Dateinamen und Unterlagen. Technische Namen bleiben, damit keine Karten verloren gehen: Adresse und Ordner `one-good`, Speichernamen (NF-05), Kennung der Sicherung | fertig (OG05) |
 | F-46 | Große Auswahl an Stempelbildern (Enrico, 26.12.2026: „Das müssen viel mehr sein“) | Über 300 Bilder für alle Zielgruppen, nach Bereichen und mit Suche, per Tastatur bedienbar, ohne Internet. Keine Bilder für Tabak und Arzneimittel (E11) | fertig (OG03): 329 Bilder in 13 Bereichen (Liste: scripts/icons.txt) |
 
 ## 4. Funktionen später
@@ -128,9 +130,10 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | NF-05 | Alle Speichernamen beginnen mit „onegood.“ oder „one-good-“. Andere Speichernamen werden nie angefasst |
 | NF-06 | Vollständig per Tastatur bedienbar, Beschriftungen für Vorleseprogramme, ausreichender Kontrast |
 | NF-07 | Neumorph-Stil wie ES-zen, dunkel als Standard, hell wählbar. Knöpfe stehen hervor, Werte sind eingesenkt. Seit 26.12.2026 (Enrico: „schön neumorph“): alles aus einer Fläche, Open Sans, Chromkanten und Rostrot wie Portfolio und E-Sources, Farbe nur in den Stempeln und im Bild der Karte, wichtigste Knöpfe am Handy unten. Zweiter Entwurf (OG03, Urteil von Enrico offen): mehr Tiefe, Bild der Karte als Medaillon, volle Karten mit rotem „voll!“, Umschalt-Räder neben ihrem Namen, Handstempel mit graviertem Bild auf Stempelkissen, Leiste unten als feste Platte |
-| NF-08 | X zum Schließen oben links. Löschen immer rot. Umschalter als Umschalt-Rad wie in E-Sources |
+| NF-08 | X zum Schließen oben links. Löschen immer rot. Umschalter als Umschalt-Rad wie in E-Sources. Am Handy auch durch Wischen, ohne dass sich die Seite bewegt (Enrico, 26.12.2026) |
 | NF-09 | Meldungen am Ort des Geschehens, höchstens 2 Sekunden |
 | NF-10 | Keine Silbentrennung, gut lesbar auf iPhone, iPad, Laptop und großen Monitoren |
+| NF-16 | Fenster am Handy (Enrico, 26.12.2026): Jedes Fenster füllt den Bildschirm bis unten, sein Inhalt scrollt, die App dahinter steht still. Nur kurze Rückfragen bleiben klein. Geprüft in WebKit, der Browser-Technik des iPhones (`scripts/iphone_pruefen.py`) |
 | NF-11 | Fachwörter werden sichtbar erklärt |
 | NF-13 | Datenmodell nach Abschnitt 7a: Buchungen nur ergänzen, Stand berechnen, Regeln als Bausteine, Versionsnummer je Datensatz, Unbekanntes behalten |
 | NF-14 | Oberfläche mit Spaß: Ein sichtbarer Stempel fliegt auf die Karte, jeder Abdruck ist anders, jeder Schlag spielt einen Ton der Leiter, volle Karten jubeln. Ton abschaltbar, bei „Bewegung reduzieren“ ohne Animation (Enrico, 26.12.2026) |
@@ -167,7 +170,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 - Ordner ~/Projects/one-good, Adresse https://schulzenrico.github.io/one-good/
 - Technik wie ES-zen: React, TypeScript, Vite, Vitest, Service Worker (Annahme)
 - Bausteine aus E-Sources (Symbole, QR-Code, Umschalt-Rad, Stil) werden kopiert, nicht eingebunden. E-Sources wird nie geändert.
-- Der Aufruf in E-Sources kommt vom Anwendungs-Chat, sobald One Good online ist.
+- Der Aufruf in E-Sources kommt vom Anwendungs-Chat, sobald OneGood online ist.
 
 **Baureihenfolge:** 1. Sicherheitskern mit Tests · 2. Eltern allein (F-01 bis F-07) · 3. Kassenmodus und Selbstscan · 4. Einlösen · 5. mehrere Geräte · 6. Druck, Sicherung, Tour und Hilfe
 
@@ -189,9 +192,9 @@ Alle Funktionen F-50 bis F-62 müssen sich mit neuen Buchungsarten oder Regelbau
 
 - [ ] Vor dem Verkauf: Gewerbe, Impressum, Widerruf, AGB, Umsatzsteuer
 - [ ] „Goodys“ (E15, E17) prüfen lassen, vor allem § 16 Abs. 2 UWG
-- [ ] Marke „One Good“ bei DPMA und EUIPO
+- [ ] Marke „OneGood“ bei DPMA und EUIPO
 - [ ] Freigetränke mit Alkohol
 - [ ] Bücher und Preisbindung (Idee: freier Versand statt Rabatt)
-- [ ] Datenschutz: Verantwortung beim Ausgeber, was bleibt bei One Good?
+- [ ] Datenschutz: Verantwortung beim Ausgeber, was bleibt bei OneGood?
 - [ ] Regeln der App Stores für Kinder-Apps
 - [ ] Verbuchung der Gratis-Prämien

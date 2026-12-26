@@ -39,8 +39,8 @@ try:
         a.get_by_role('button', name='Zur Karte').click(); a.get_by_role('button', name='Neue Runde').click(); a.get_by_text('Karte aufs Handy').wait_for(); ist('Neue Runde zeigt gleich den Code für das Handy', True); a.keyboard.press('Escape')
         # Selbstscan, die Karte kommt über den Link der Kamera-App
         a.get_by_role('button', name='Selbstscan').click(); a.locator('.qr__bild').wait_for(); a.wait_for_timeout(300); a.screenshot(path='/tmp/og/37_selbstscan.png')
-        a.evaluate("navigator.share=undefined;navigator.clipboard.writeText=async t=>{window.L=t}"); a.get_by_role('button', name='Link schicken').click(); l = a.evaluate('window.L')
-        ist('Link führt auf One Good, Inhalt hinter #', l.startswith(U + '#og1e'), f'{len(l)} Zeichen')
+        a.evaluate("navigator.share=undefined;navigator.clipboard.writeText=async t=>{window.L=t}"); a.get_by_role('button', name='Per Nachricht schicken').click(); l = a.evaluate('window.L').split()[-1]
+        ist('Link führt auf OneGood, Inhalt hinter #', l.startswith(U + '#og1e'), f'{len(l)} Zeichen')
         k.goto('about:blank'); k.goto(l); k.locator('.blick').wait_for(); ist('Link öffnet die Karte und verschwindet aus der Adresse', k.url == U)
         a.get_by_role('button', name='Der Code gibt').click(); a.wait_for_timeout(300); s1 = qr(a, '/tmp/og/q6.png'); a.get_by_role('button', name='Nächster Code').click(); a.wait_for_timeout(300); s2 = qr(a, '/tmp/og/q7.png'); a.screenshot(path='/tmp/og/38_selbst_stempel.png')
         for i, x in enumerate((s1, s2)):
