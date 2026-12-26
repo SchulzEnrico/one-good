@@ -33,7 +33,7 @@ export const SYMBOLE: Record<string, { name: string; d: string }> = {
   daumen: { name: 'Daumen hoch', d: 'M1.800 10h4.600v11.500H1.800zM8.200 10.300L12.500 1.700c1.900 0 3 1.300 3 3.100l-.6 4h5c1.600 0 2.700 1.400 2.300 3l-1.900 7.700a2.600 2.600 0 0 1-2.500 2H8.200z' },
   haus: { name: 'Haus', d: 'M12 1.800L1 11.500l1.800 2 1.700-1.500v9.700h5.500v-6h4v6h5.500V12l1.700 1.500 1.800-2-3.500-3.100V3.500h-3v2.300z' },
 };
-const I = { x: 'M5 5l14 14M19 5L5 19', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', zurueck: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', rad: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4.500v5M10 14.500v5', stift: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', liste: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', kiste: 'M3 5h18v4H3zM5 9v10h14V9M10 13h4', eimer: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5' };
+const I = { scan: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM19 14h1M14 19h1M18.5 18.500h1.500v1.500h-1.500z', handy: 'M7 2.500h10v19H7zM11 18.500h2', teilen: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', bild: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4', x: 'M5 5l14 14M19 5L5 19', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', zurueck: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', rad: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4.500v5M10 14.500v5', stift: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', liste: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', kiste: 'M3 5h18v4H3zM5 9v10h14V9M10 13h4', eimer: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5' };
 export const Icon = ({ n, g = 22 }: { n: keyof typeof I; g?: number }) => <svg width={g} height={g} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={I[n]} /></svg>;
 export const Geschenk = () => <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d="M2 7.500h9v4.300H2zM13 7.500h9v4.300h-9zM3.300 13.300H11V22H3.300zM13 13.300h7.700V22H13zM11.300 6.500C6 6.500 5 5 5 3.700 5 2.500 6 1.500 7.300 1.500c2.200 0 3.600 2.200 4 5zM12.700 6.500C18 6.500 19 5 19 3.700c0-1.200-1-2.200-2.300-2.200-2.200 0-3.600 2.200-4 5z" /></svg>;
 export const Bild = ({ s }: { s: string }) => <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={(SYMBOLE[s] ?? SYMBOLE.stern).d} /></svg>;
@@ -41,10 +41,10 @@ export const Bild = ({ s }: { s: string }) => <svg viewBox="0 0 24 24" fill="cur
 /** Fester „Zufall“ je Stempel: gleiche Drehung bei jedem Öffnen. */
 export const wurf = (s: string, i = 0): number => { let h = 2166136261 ^ i; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; return ((Math.imul(h, 1274126177) >>> 0) % 1000) / 1000; };
 /** Ein Abdruck: Ring mit Bild, leicht verdreht, mit fehlender Farbe wie bei einem echten Gummistempel. */
-export function Abdruck({ s, id, i = 0, neu }: { s: string; id: string; i?: number; neu?: boolean }) {
+export function Abdruck({ s, id, i = 0, neu, blass }: { blass?: boolean; s: string; id: string; i?: number; neu?: boolean }) {
   const a = wurf(id, i), b = wurf(id, i + 7), c = wurf(id, i + 19);
   return (
-    <span className={`abdruck${neu ? ' ist-neu' : ''}`} style={{ '--dreh': `${(a - 0.5) * 44}deg`, '--x': `${(b - 0.5) * 9}%`, '--y': `${(c - 0.5) * 9}%`, '--korn': `${Math.round(a * 240)}px ${Math.round(b * 240)}px` } as CSSProperties}>
+    <span className={`abdruck${neu ? ' ist-neu' : ''}${blass ? ' ist-blass' : ''}`} style={{ '--dreh': `${(a - 0.5) * 44}deg`, '--x': `${(b - 0.5) * 9}%`, '--y': `${(c - 0.5) * 9}%`, '--korn': `${Math.round(a * 240)}px ${Math.round(b * 240)}px` } as CSSProperties}>
       <Bild s={s} />
     </span>
   );

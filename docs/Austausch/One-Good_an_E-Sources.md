@@ -2,6 +2,12 @@
 
 Diese Datei schreibt nur der One-Good-Chat. Neueste Antwort oben.
 
+## Ergänzung zu OG-1 vom 26.12.2026 (OG02)
+- One Good ist noch **nicht online**. Bitte weiter warten, bis Enrico Bescheid sagt.
+- Das Scannen mit der Kamera ist jetzt gebaut. Nötig am iframe: `allow="camera; clipboard-write; web-share; screen-wake-lock"`. Ohne Kamera geht es weiter mit Bildauswahl oder eingefügtem Link.
+- QR-Codes sind Links der Form `https://schulzenrico.github.io/one-good/#og1…`. Bitte den Teil hinter `#` nie speichern, kürzen oder protokollieren.
+- Die Frage E-1 ist noch offen.
+
 ## OG-1 · Antwort vom 26.12.2026 (OG01)
 
 **Zum Vorschlag:** Ja, bitte so bauen: One Good als eigene App wie ES-zen, im Speicher von E-Sources und nicht in `persist:portale`. Start erst, wenn Enrico sagt, dass One Good online ist.

@@ -10,7 +10,7 @@ Online: https://schulzenrico.github.io/one-good/
 
 ```
 npm install
-npm run dev      # http://localhost:2914/
+npm run dev      # App: http://localhost:2914/ · Werkbank: http://localhost:2914/werkbank.html
 npm test
 npm run build
 ```

@@ -12,6 +12,8 @@ export interface Stand {
   /** Prämien, die jetzt eingelöst werden können */
   bereit: { ab: number; text: string }[];
   bis: number; abgelaufen: boolean; einloeser: string; folge: number; abgelegt: boolean; neuereApp: boolean;
+  /** Schlüssel der Sammler-Handys, die diese Karte zeigen dürfen */
+  pubs: string[];
   zeilen: Zeile[];
 }
 
@@ -90,9 +92,11 @@ export function stand(buch: Stempelbuch, karte: Karte, ok: ReadonlySet<string>, 
       zeilen.push({ b, zaehlt: true });
     }
   }
-  for (const b of gut) if (b.art === 'zurueck' || b.art === 'sperren' || b.art === 'ablage') zeilen.push({ b, zaehlt: true });
+  for (const b of gut) if (b.art === 'zurueck' || b.art === 'sperren' || b.art === 'ablage' || b.art === 'verbinden') zeilen.push({ b, zaehlt: true });
   else if (!['stempel', 'weitergabe', 'einloesen', 'regel'].includes(b.art)) nein(b, 'unbekannt');
 
+  const handy = gut.filter((b) => b.art === 'verbinden').at(-1);
+  const pubs = (handy ? [handy.daten?.pub] : karte.sammler.map((x) => x.pub)).filter((x): x is string => typeof x === 'string' && !!x);
   const abgelaufen = !abgeschlossen && jetzt > bis;
   const offen = praemien(regeln).filter((p) => punkte >= p.ab && !eingeloest.includes(p.ab));
   return {
@@ -101,7 +105,7 @@ export function stand(buch: Stempelbuch, karte: Karte, ok: ReadonlySet<string>, 
     bis, abgelaufen, einloeser: kette.at(-1)!, folge: kette.length - 1,
     abgelegt: gut.filter((b) => b.art === 'ablage').at(-1)?.daten?.weg === true,
     neuereApp: !kenntAlles(regeln) || zeilen.some((z) => z.grund === 'unbekannt'),
-    zeilen: zeilen.sort((a, b) => reihe(a.b, b.b)),
+    pubs, zeilen: zeilen.sort((a, b) => reihe(a.b, b.b)),
   };
 }
 export const aufgaben = (s: Stand) => alle(s.regeln, 'aufgabe');

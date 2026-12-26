@@ -41,7 +41,7 @@ export interface Vorlage { v: number; id: string; ausgeber: string; stand: numbe
 export interface Sammler { id: string; name?: string; pub?: string }
 export interface Karte { v: number; id: string; vorlage: string; ausgeber: string; regeln: Regel[]; sammler: Sammler[]; angelegt: number; einloeser: string }
 
-export type BuchungsArt = 'stempel' | 'zurueck' | 'einloesen' | 'weitergabe' | 'sperren' | 'regel' | 'ablage';
+export type BuchungsArt = 'stempel' | 'zurueck' | 'einloesen' | 'weitergabe' | 'sperren' | 'regel' | 'ablage' | 'verbinden';
 export interface Buchung {
   v: number;
   /** Seriennummer – zählt genau einmal */

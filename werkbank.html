@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Werkbank (F-45): nur mit „npm run dev“ auf diesem Mac, kommt nie ins Internet. -->
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>One Good · Werkbank</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      body { padding: 18px 22px 40px; }
+      .wb { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 22px; margin-bottom: 22px; }
+      .wb h1 { font-size: 28px; color: var(--stark); margin-right: auto; }
+      .wb .leiste { margin: 6px 0 0; } .wb .leiste button { flex: none; padding: 6px 18px; white-space: nowrap; } .wb .leiste [aria-pressed='true'] { background: linear-gradient(145deg, var(--mulde-a), var(--mulde-b)); box-shadow: var(--tief); color: var(--akz); }
+      .wb__name { font-weight: 800; }
+      .geraete { display: flex; flex-wrap: wrap; gap: 34px; justify-content: center; }
+      .geraet h2 { font-size: 20px; margin-bottom: 10px; text-align: center; color: var(--stark); }
+      .geraet iframe { display: block; border: 10px solid #000; border-radius: 40px; background: var(--grund); box-shadow: 0 0 0 1.5px #6d7178, 0 24px 50px rgba(0,0,0,.5); max-width: calc(100vw - 44px); }
+    </style>
+  </head>
+  <body>
+    <div class="wb">
+      <h1>Werkbank</h1>
+      <div><span class="wb__name">Größe</span><div class="leiste" id="groesse"></div></div>
+      <div><span class="wb__name">Darstellung</span><div class="leiste" id="licht"></div></div>
+      <div><span class="wb__name">Inhalt</span><div class="leiste"><button type="button" id="beispiel">Beispiele neu laden</button><button type="button" id="leer">Alles leer</button></div></div>
+    </div>
+    <div class="geraete" id="geraete"></div>
+    <p class="hinweis hinweis--mitte">Beide Geräte haben eigene Daten, getrennt von der richtigen App. Zeigt ein Gerät einen Code, tippst du am anderen auf „Scannen“ und dann auf „Werkbank: Code vom anderen Handy nehmen“.</p>
+    <script type="module" src="/src/werkbank.ts"></script>
+  </body>
+</html>

@@ -51,11 +51,11 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 
 | Nr. | Funktion | Fertig, wenn | Status |
 | --- | --- | --- | --- |
-| F-10 | Kassenmodus | Ausgeber scannt den wechselnden Karten-Code, bucht und zeigt eine Quittung als QR-Code | teilweise: Kern und Tests fertig, Oberfläche offen |
-| F-11 | Selbstscan | Einmal-Code mit Seriennummer und Unterschrift. Jede Seriennummer zählt genau einmal | teilweise: Kern und Tests fertig, Oberfläche offen |
-| F-12 | Einlösen | Erst Eintrag ins Stempelbuch mit Kartennummer, Prämie und Uhrzeit, dann Prämie | teilweise: fertig für Eltern allein |
-| F-13 | Abschluss-Stempel | Sammler scannt den Einlöse-Code. Die Karte bekommt den Zusatzstempel (bei 10 den 11.) und wird ungültig | teilweise: Abschluss-Stempel fertig, Scannen durch den Sammler offen |
-| F-14 | Einlösestelle | Der Ausgeber legt ein Gerät fest. Die Karte zeigt dem Sammler, wo er einlösen kann | teilweise: Kern fertig, Oberfläche offen |
+| F-10 | Kassenmodus | Ausgeber scannt den wechselnden Karten-Code, bucht und zeigt eine Quittung als QR-Code | fertig (OG02) |
+| F-11 | Selbstscan | Einmal-Code mit Seriennummer und Unterschrift. Jede Seriennummer zählt genau einmal | fertig (OG02). Beim Sammler zuerst vorgemerkt, die Kasse bucht endgültig |
+| F-12 | Einlösen | Erst Eintrag ins Stempelbuch mit Kartennummer, Prämie und Uhrzeit, dann Prämie | fertig (OG02), ein Gerät. Mehrere Geräte mit F-20 bis F-23 |
+| F-13 | Abschluss-Stempel | Sammler scannt den Einlöse-Code. Die Karte bekommt den Zusatzstempel (bei 10 den 11.) und wird ungültig | fertig (OG02) |
+| F-14 | Einlösestelle | Der Ausgeber legt ein Gerät fest. Die Karte zeigt dem Sammler, wo er einlösen kann | teilweise: Die Karte zeigt die Stelle (OG02). Festlegen eines Geräts kommt mit F-20 |
 
 ### Mehrere Geräte ohne Internet
 
@@ -70,7 +70,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 
 | Nr. | Funktion | Fertig, wenn | Status |
 | --- | --- | --- | --- |
-| F-30 | Übersicht aller Karten | Stand, Prämie, Gültigkeit und Einlösestelle auf einen Blick | offen |
+| F-30 | Übersicht aller Karten | Stand, Prämie, Gültigkeit und Einlösestelle auf einen Blick | fertig (OG02) |
 | F-31 | Gedruckte Karte | Druckseite mit QR-Code, auch als Papierarmband. Hinweis „kopierbar, nur für kleine Prämien“ | offen |
 | F-32 | Festes Code-Bild für die Uhr | Bild speichern, gleicher Hinweis wie F-31 | offen |
 
@@ -79,9 +79,11 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | Nr. | Funktion | Fertig, wenn | Status |
 | --- | --- | --- | --- |
 | F-40 | Sicherungsdatei mit Passwort | Sichern und Zurückspielen für beide Rollen, verschlüsselt | fertig (OG01) |
-| F-41 | Hinweis auf den Home-Bildschirm | iPhone-Nutzer sehen, wie es geht und warum es nötig ist | teilweise: steht in den Einstellungen |
+| F-41 | Hinweis auf den Home-Bildschirm | iPhone-Nutzer sehen, wie es geht und warum es nötig ist | fertig (OG02): Einstellungen und Hinweis unter „Sammeln“ |
 | F-42 | Tour und Hilfe mit Klick-Erklärung | Alle Bereiche abgedeckt | offen |
 | F-43 | Benutzerhandbuch | Von Claude bei jeder Funktion mitgepflegt | teilweise: für den gebauten Umfang fertig |
+| F-44 | App über das Online-Portfolio aufs Handy (Enrico, 26.12.2026) | Mindestens zwei Smartphones holen One Good über schulzenrico.github.io und legen es auf den Home-Bildschirm | teilweise: App ist vorbereitet, inklusive QR-Code für weitere Handys. Offen: Repo veröffentlichen, Knopf im Portfolio (Text in docs/Austausch/One-Good_an_Portfolio.md) |
+| F-45 | Werkbank auf dem Mac (Enrico, 26.12.2026) | Per Doppelklick auf localhost: Ausgeber und Sammler nebeneinander, mit Beispielen, Größen, dunkel und hell, um am Design zu arbeiten | fertig (OG02) |
 
 ## 4. Funktionen später
 
@@ -138,6 +140,8 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 - Absoluter Schutz ist nicht möglich.
 - Gedruckte Karten sind kopierbar.
 - Wer stempeln darf, kann es auch ohne Kauf.
+- „Karte aufs Handy“ gehört dem Handy, das zuerst an der Kasse damit gescannt wird. Wer den Code vorher abfotografiert, könnte schneller sein. Dann „Altes Handy trennen“.
+- Vorgemerkte Stempel aus dem Selbstscan sind bis zur Kasse vorläufig.
 - Der Browser schützt Schlüssel schwächer als eine Store-App.
 - Eine alte Sicherung der Einlösestelle kennt spätere Einlösungen nicht. Nach dem Zurückspielen warnt die App und verlangt erst einen Abgleich, falls weitere Geräte gekoppelt sind.
 
@@ -155,7 +159,10 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 - **Ausgeber:** Art, Geräte, Einlösestelle, Personal mit Rechten.
 - **Kartenvorlage:** Regeln als Bausteine (Ziel, Punkte, Gültigkeit, Aktion, Prämien, Altersgrenze, Rückgabefrist).
 - **Karte:** zufällige Nummer, Stand der Regeln, ein oder mehrere Sammler.
-- **Buchung:** Art, Menge, Zeit, Gerät, Seriennummer, Unterschrift. Arten: Stempeln, Zurücknehmen, Einlösen, Weitergeben, Sperren.
+- **Buchung:** Art, Menge, Zeit, Gerät, Seriennummer, Unterschrift. Arten: Stempeln, Zurücknehmen, Einlösen, Weitergeben, Sperren, Regel verbessern, Weglegen, Handy verbinden.
+- **Sammlung** (Handy des Sammlers): je Karte ein eigener Schlüssel, die letzte Quittung und vorgemerkte Einmal-Codes.
+- **Nachrichten** (QR-Codes, `nachricht.ts`): Einladung, Einmal-Code, Karten-Code, Quittung. Alle unterschrieben, Kopf „og1“ für die Fassung. Der Inhalt steht hinter „#“ und geht an keinen Server.
+- **Kartennummer:** Bei selbst geholten Karten ist sie der Fingerabdruck des Sammler-Schlüssels. So legen auch zwei nicht verbundene Kassen dieselbe Karte an.
 
 Alle Funktionen F-50 bis F-62 müssen sich mit neuen Buchungsarten oder Regelbausteinen abbilden lassen, ohne bestehende Daten umzubauen. Das wird vor dem Bau der Oberfläche mit Beispieldaten je Zielgruppe getestet.
 

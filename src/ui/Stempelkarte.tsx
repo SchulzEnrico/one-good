@@ -6,8 +6,8 @@ import { datum } from './teile';
 export interface Punkt { id: string; i: number }
 export const spalten = (n: number) => (n <= 5 ? n : n === 6 ? 3 : n <= 8 ? 4 : n <= 25 ? 5 : n <= 36 ? 6 : 8);
 
-export function Stempelkarte({ v, n, punkte, praemie, wer, neuAb = Infinity, fertig, bis, abgelaufen }: {
-  v: Pick<Vorlage, 'name' | 'symbol' | 'farbe'>; n: number; punkte: Punkt[]; praemie: string; wer?: string; neuAb?: number; fertig?: { am: number }; bis?: number; abgelaufen?: boolean;
+export function Stempelkarte({ v, n, punkte, praemie, wer, neuAb = Infinity, blassAb = Infinity, fertig, bis, abgelaufen }: {
+  v: Pick<Vorlage, 'name' | 'symbol' | 'farbe'>; n: number; punkte: Punkt[]; praemie: string; wer?: string; neuAb?: number; /** Ab hier nur vorgemerkt (Selbstscan, noch nicht an der Kasse) */ blassAb?: number; fertig?: { am: number }; bis?: number; abgelaufen?: boolean;
 }) {
   const fehlt = Math.max(0, n - punkte.length);
   return (
@@ -21,7 +21,7 @@ export function Stempelkarte({ v, n, punkte, praemie, wer, neuAb = Infinity, fer
         {Array.from({ length: n }, (_, i) => (
           <span key={i} className={`feld${i === n - 1 ? ' feld--ziel' : ''}`} data-feld={i}>
             <span className="feld__nr">{i === n - 1 ? <Geschenk /> : i + 1}</span>
-            {punkte[i] && <Abdruck s={v.symbol} id={punkte[i].id} i={punkte[i].i} neu={i >= neuAb} />}
+            {punkte[i] && <Abdruck s={v.symbol} id={punkte[i].id} i={punkte[i].i} neu={i >= neuAb} blass={i >= blassAb} />}
           </span>
         ))}
       </div>

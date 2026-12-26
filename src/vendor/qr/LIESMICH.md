@@ -1,0 +1,1 @@
+QR-Leser auf dem Gerät, fest mitgeliefert, läuft ohne Internet: jsQR 1.4.0 (Apache-2.0, siehe LICENSE.txt), kopiert aus ES-zen. Wird erst geladen, wenn gescannt wird und der Browser QR-Codes nicht selbst lesen kann (zum Beispiel Safari auf dem iPhone).

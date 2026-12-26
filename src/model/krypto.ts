@@ -34,6 +34,8 @@ export async function neuerSchluessel(): Promise<Schluessel> {
 export async function unterschreibe<T extends object>(x: T, s: Schluessel): Promise<T & { sig: string }> {
   return { ...x, sig: b64(await crypto.subtle.sign(SIG, s.privat, bytes(x))) };
 }
+export const alsJwk = async (s: Schluessel): Promise<{ pub: string; privat: JsonWebKey }> => ({ pub: s.pub, privat: await crypto.subtle.exportKey('jwk', s.privat) });
+export const ausJwk = async (x: { pub: string; privat: JsonWebKey }): Promise<Schluessel> => ({ id: await geraeteNummer(x.pub), pub: x.pub, privat: await crypto.subtle.importKey('jwk', x.privat, EC, true, ['sign']) });
 const offen = new Map<string, Promise<CryptoKey>>();
 const pubKey = (p: string) => {
   let k = offen.get(p);
@@ -57,7 +59,7 @@ async function ausPasswort(pw: string, salz: Uint8Array<ArrayBuffer>, runden: nu
 export async function sichern(inhalt: unknown, s: Schluessel, pw: string): Promise<string> {
   const salz = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const klar = JSON.stringify({ inhalt, pub: s.pub, privat: await crypto.subtle.exportKey('jwk', s.privat) });
+  const klar = JSON.stringify({ inhalt, ...(await alsJwk(s)) });
   const d = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await ausPasswort(pw, salz, RUNDEN), new TextEncoder().encode(klar));
   return JSON.stringify({ app: 'one-good', v: 1, runden: RUNDEN, salz: b64(salz), iv: b64(iv), daten: b64(d) });
 }
@@ -70,6 +72,5 @@ export async function entsichern(datei: string, pw: string): Promise<{ inhalt: u
     klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(d.iv) }, await ausPasswort(pw, unb64(d.salz), d.runden), unb64(d.daten));
   } catch { throw new Error('Das Passwort passt nicht, oder die Datei ist beschädigt.'); }
   const o = JSON.parse(new TextDecoder().decode(klar)) as { inhalt: unknown; pub: string; privat: JsonWebKey };
-  const privat = await crypto.subtle.importKey('jwk', o.privat, EC, true, ['sign']);
-  return { inhalt: o.inhalt, schluessel: { id: await geraeteNummer(o.pub), pub: o.pub, privat } };
+  return { inhalt: o.inhalt, schluessel: await ausJwk(o) };
 }

@@ -9,22 +9,27 @@ import { nummer } from './model/krypto';
 import { hauptpraemie } from './model/regeln';
 import { codeGewinner, geprueft, stand, type Stand } from './model/stand';
 import type { Karte, Vorlage } from './model/types';
-import { aendern, beiAenderung, einstellungen, laden, merke, type Einstellungen, type Inhalt } from './speicher';
+import { aendern, beiAenderung, einstellungen, laden, merke, sammeln, type Einstellungen, type Inhalt } from './speicher';
 import { Blick, punkteVon, type Tue } from './ui/Blick';
 import { Icon, Marke, kornMalen } from './ui/deko';
 import { Editor } from './ui/Editor';
 import { tonAn } from './ui/freude';
+import { Kasse, Selbstscan } from './ui/Kasse';
 import { Mehr } from './ui/Mehr';
+import { Sammeln, type Sammle } from './ui/Sammeln';
 import { Stempelkarte } from './ui/Stempelkarte';
 import { Fenster, Rad, fehlerText } from './ui/teile';
 
 interface Zeig { k: Karte; v: Vorlage; s: Stand }
-type Auf = { was: 'neu' | 'mehr' } | { was: 'karte' | 'aendern' | 'loeschen'; id: string } | null;
+type Auf = { was: 'neu' | 'mehr' | 'kasse' | 'selbst' } | { was: 'karte'; id: string; bon?: B.Kassenbon; einladen?: boolean } | { was: 'aendern' | 'loeschen'; id: string } | null;
+/** Ein Link aus einem QR-Code: Inhalt lesen und sofort aus der Adresse nehmen. */
+const ausAdresse = () => { const h = location.hash; if (!/^#og\d/.test(h)) return ''; history.replaceState(null, '', location.pathname + location.search); return h; };
 
 function App() {
   const [inhalt, setInhalt] = useState<Inhalt>();
   const [ok, setOk] = useState<{ fuer: Inhalt; sigs: Set<string> }>();
   const [auf, setAuf] = useState<Auf>(null);
+  const [link, setLink] = useState('');
   const [e, setE] = useState(einstellungen);
   const [wer, setWer] = useState('alle');
   const [fehler, setFehler] = useState('');
@@ -40,6 +45,10 @@ function App() {
   }, [nimm]);
   useEffect(() => { merke(e); tonAn(e.ton); const m = matchMedia('(prefers-color-scheme: light)'); const f = () => { document.documentElement.dataset.licht = e.licht === 'hell' || (e.licht === 'system' && m.matches) ? 'hell' : 'dunkel'; }; f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, [e]);
 
+  useEffect(() => { const f = () => { const l = ausAdresse(); if (l) { setAuf(null); setLink(l); setE((x) => ({ ...x, rolle: 'sammeln' })); } }; f(); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  const linkWeg = useCallback(() => setLink(''), []);
+
+  const sammle: Sammle = useCallback(async (f) => nimm(await sammeln(f)), [nimm]);
   const tue: Tue = useCallback(async (f) => nimm(await aendern(f)), [nimm]);
   const zeig = useMemo<Zeig[]>(() => {
     if (!inhalt || !ok) return [];
@@ -52,24 +61,28 @@ function App() {
   const da = zeig.filter((z) => !z.s.abgelegt && passt(z)).sort((a, b) => Number(b.s.bereit.length > 0) - Number(a.s.bereit.length > 0) || b.k.angelegt - a.k.angelegt);
   const weg = zeig.filter((z) => z.s.abgelegt && passt(z)).reverse();
   const jetzt = auf && 'id' in auf ? zeig.find((z) => z.k.id === auf.id) : undefined;
-  const Karten = ({ l }: { l: Zeig[] }) => <ul className="stapel">{l.map(({ k, v, s }) => <li key={k.id} className={s.bereit.length ? 'ist-voll' : ''}><button type="button" className="griff" onClick={() => setAuf({ was: 'karte', id: k.id })} aria-label={`${v.name}${k.sammler[0]?.name ? ` von ${k.sammler[0].name}` : ''}: ${Math.min(s.punkte, s.ziel)} von ${s.ziel} Stempeln. Öffnen`}><Stempelkarte v={v} n={s.ziel} punkte={punkteVon(s)} praemie={hauptpraemie(s.regeln)} wer={k.sammler.map((x) => x.name).filter(Boolean).join(' · ')} fertig={s.abgeschlossen} abgelaufen={s.abgelaufen} /></button></li>)}</ul>;
+  const Karten = ({ l }: { l: Zeig[] }) => <ul className="stapel">{l.map(({ k, v, s }) => <li key={k.id} className={s.bereit.length ? 'ist-voll' : ''}><button type="button" className="griff" onClick={() => setAuf({ was: 'karte', id: k.id })} aria-label={`${v.name}${k.sammler[0]?.name ? ` von ${k.sammler[0].name}` : ''}: ${Math.min(s.punkte, s.ziel)} von ${s.ziel} Stempeln. Öffnen`}><Stempelkarte v={v} n={s.ziel} punkte={punkteVon(s)} praemie={hauptpraemie(s.regeln)} wer={k.sammler.map((x) => x.name).filter(Boolean).join(' · ') || (k.sammler[0]?.pub ? `Karte ${k.id.slice(0, 4)}` : '')} fertig={s.abgeschlossen} abgelaufen={s.abgelaufen} /></button></li>)}</ul>;
 
+  if (!globalThis.crypto?.subtle) return <main className="start"><h1>One Good</h1><p className="fehler" role="alert">Diese Adresse ist nicht gesichert. One Good braucht https:// oder localhost.</p></main>;
   if (fehler) return <main className="start"><h1>One Good</h1><p className="fehler" role="alert">{fehler}</p></main>;
   if (!inhalt || !ok) return <main className="start" aria-busy="true"><span className="marke marke--gross"><Marke /></span></main>;
   return (
     <>
       <header className="kopf"><span className="marke"><Marke /></span><h1>One Good</h1>
+        <div className="kopf__rolle"><Rad name="Stempel" wert={e.rolle} wahl={[['geben', 'Ausgeben'], ['sammeln', 'Sammeln']]} setze={(rolle) => setE({ ...e, rolle })} /></div>
         <div className="kopf__tun"><button type="button" className="rund" aria-label="Einstellungen" onClick={() => setAuf({ was: 'mehr' })}><Icon n="rad" /></button></div></header>
-      {zeig.length === 0 ? (
+      {e.rolle === 'sammeln' ? <Sammeln sammlung={inhalt.sammlung} sammle={sammle} uhr={uhr} link={link} linkWeg={linkWeg} /> : zeig.length === 0 ? (
         <main className="start">
           <button type="button" className="start__karte griff" onClick={() => setAuf({ was: 'neu' })} aria-label="Erste Karte anlegen"><Stempelkarte v={{ name: 'Du hast einen gut', symbol: 'stern', farbe: 'zitrone' }} n={5} punkte={[0, 1, 2, 3].map((i) => ({ id: 'start', i }))} praemie="Such dir was aus" /></button>
           <p className="start__satz">Stempeln, freuen, einlösen.</p>
           <button type="button" className="los" onClick={() => setAuf({ was: 'neu' })}>Erste Karte anlegen</button>
+          <button type="button" className="knopf" onClick={() => setE({ ...e, rolle: 'sammeln' })}>Ich möchte Stempel sammeln</button>
           <p className="hinweis">Ohne Konto und ohne Internet. Alles bleibt auf diesem Gerät.</p>
         </main>
       ) : (
         <main className="heim">
           <div className="heim__leiste">{namen.length > 1 && <Rad name="Karten von" wert={namen.includes(wer) ? wer : 'alle'} setze={setWer} wahl={[['alle', 'allen'], ...namen.map((x): [string, string] => [x, x])]} />}
+            <div className="leiste leiste--kasse" role="group" aria-label="Mit dem Handy des Sammlers"><button type="button" onClick={() => setAuf({ was: 'kasse' })}><Icon n="scan" g={20} />Kasse</button><button type="button" onClick={() => setAuf({ was: 'selbst' })}><Icon n="qr" g={20} />Selbstscan</button></div>
             <button type="button" className="los los--neu" onClick={() => setAuf({ was: 'neu' })}><Icon n="plus" />Neue Karte</button></div>
           {da.length ? <Karten l={da} /> : <p className="hinweis hinweis--mitte">Hier liegt gerade keine Karte.</p>}
           {weg.length > 0 && <details className="weg"><summary>Weggelegt ({weg.length})</summary><Karten l={weg} /><div className="weg__liste">{weg.map((z) => <button type="button" key={z.k.id} className="knopf knopf--rot" onClick={() => setAuf({ was: 'loeschen', id: z.k.id })}><Icon n="eimer" g={20} />{z.v.name}{z.k.sammler[0]?.name ? `, ${z.k.sammler[0].name}` : ''}, {new Date(z.k.angelegt).toLocaleDateString('de-DE')} löschen</button>)}</div></details>}
@@ -80,8 +93,10 @@ function App() {
         await tue(async (b, s) => { const vv = { ...v, ausgeber: b.ausgeber.id }; for (const x of w.length ? w : ['']) { const [n, k] = await B.karteAnlegen(b, s, vv, x ? [{ id: nummer(6), name: x }] : [], Date.now()); b = n; erste ||= k.id; } return b; });
         setAuf(w.length > 1 ? null : { was: 'karte', id: erste });
       }} />}
-      {auf?.was === 'mehr' && <Mehr inhalt={inhalt} e={e} setze={(x: Einstellungen) => setE(x)} zu={() => setAuf(null)} neu={(i) => void nimm(i)} />}
-      {auf?.was === 'karte' && jetzt && <Blick key={jetzt.k.id} karte={jetzt.k} v={jetzt.v} s={jetzt.s} tue={tue} zu={() => setAuf(null)} aendern={() => setAuf({ was: 'aendern', id: jetzt.k.id })} oeffne={(id) => setAuf({ was: 'karte', id })} />}
+      {auf?.was === 'mehr' && <Mehr inhalt={inhalt} e={e} setze={(x: Einstellungen) => setE(x)} zu={() => setAuf(null)} neu={(i) => void nimm(i)} umbenennen={(name) => tue(async (b) => ({ ...b, ausgeber: { ...b.ausgeber, name } }))} />}
+      {auf?.was === 'kasse' && <Kasse tue={tue} zu={() => setAuf(null)} fertig={(bon) => setAuf({ was: 'karte', id: bon.karte, bon })} />}
+      {auf?.was === 'selbst' && <Selbstscan vorlagen={inhalt.buch.vorlagen} zu={() => setAuf(null)} />}
+      {auf?.was === 'karte' && jetzt && <Blick key={jetzt.k.id} karte={jetzt.k} v={jetzt.v} s={jetzt.s} tue={tue} zu={() => setAuf(null)} aendern={() => setAuf({ was: 'aendern', id: jetzt.k.id })} oeffne={(id, einladen) => setAuf({ was: 'karte', id, einladen })} start={auf.einladen ? 'einladung' : ''} bon={auf.bon} naechste={auf.bon && (() => setAuf({ was: 'kasse' }))} />}
       {auf?.was === 'aendern' && jetzt && <Editor alt={jetzt.v} namen={namen} wer={jetzt.k.sammler[0]?.name} zu={() => setAuf({ was: 'karte', id: jetzt.k.id })} fertig={async (v) => { await tue((b, s) => B.vorlageAendern(b, s, v, Date.now())); setAuf({ was: 'karte', id: jetzt.k.id }); }} />}
       {auf?.was === 'loeschen' && jetzt && <Fenster titel="Karte löschen" zu={() => setAuf(null)} kinder={<><p>„{jetzt.v.name}“ mit allen Stempeln endgültig löschen? Das lässt sich nicht rückgängig machen.</p><div className="leiste"><button type="button" onClick={() => setAuf(null)}>Behalten</button><button type="button" className="ist-rot" onClick={() => void tue(async (b) => B.loeschen(b, jetzt.k.id)).then(() => setAuf(null))}>Löschen</button></div></>} />}
     </>

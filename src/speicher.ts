@@ -4,10 +4,15 @@
  */
 import { neuerSchluessel, type Schluessel } from './model/krypto';
 import { neuesBuch, zusammenfuehren } from './model/buch';
+import { leer, vereine, type Sammlung } from './model/sammlung';
 import type { Stempelbuch } from './model/types';
+import { ausSicherung } from './sicherung';
 
-export interface Inhalt { buch: Stempelbuch; schluessel: Schluessel }
-const DB = 'one-good';
+export interface Inhalt { buch: Stempelbuch; schluessel: Schluessel; sammlung: Sammlung }
+/** Nur an der Werkbank (npm run dev): mehrere „Handys“ nebeneinander, jedes mit eigenem Speicher. In der fertigen App immer leer. */
+export const PLATZ = import.meta.env.DEV ? (new URLSearchParams(location.search).get('geraet') ?? '') : '';
+const EIGEN = PLATZ && `-${PLATZ}`;
+const DB = `one-good${EIGEN}`;
 let db: Promise<IDBDatabase> | null = null;
 const auf = () => (db ??= new Promise<IDBDatabase>((ja, nein) => {
   const r = indexedDB.open(DB, 1);
@@ -41,7 +46,7 @@ let kette: Promise<unknown> = Promise.resolve();
 function sperre<T>(f: () => Promise<T>): Promise<T> {
   if (navigator.locks && !ohneDb) {
     let lief = false;
-    const p = navigator.locks.request('one-good-buch', () => { lief = true; return f(); }) as Promise<T>;
+    const p = navigator.locks.request(`one-good-buch${EIGEN}`, () => { lief = true; return f(); }) as Promise<T>;
     // Vorschau im gesperrten Rahmen: keine Sperre möglich, aber auch kein zweites Fenster
     return __VORSCHAU__ ? p.catch((e) => { if (lief) throw e; ohneDb = true; return sperre(f); }) : p;
   }
@@ -49,14 +54,14 @@ function sperre<T>(f: () => Promise<T>): Promise<T> {
   kette = p.catch(() => undefined);
   return p;
 }
-const funk = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('one-good-neu');
+const funk = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(`one-good-neu${EIGEN}`);
 export const beiAenderung = (f: () => void) => { funk?.addEventListener('message', f); return () => funk?.removeEventListener('message', f); };
 
 async function holen(): Promise<Inhalt> {
-  const [buch, schluessel] = await Promise.all([lies<Stempelbuch>('buch'), lies<Schluessel>('schluessel')]);
-  if (buch && schluessel) return { buch, schluessel };
+  const [buch, schluessel, sammlung = leer()] = await Promise.all([lies<Stempelbuch>('buch'), lies<Schluessel>('schluessel'), lies<Sammlung>('sammlung')]);
+  if (buch && schluessel) return { buch, schluessel, sammlung };
   const s = await neuerSchluessel();
-  const neu = { buch: neuesBuch(s, 'Zuhause'), schluessel: s };
+  const neu = { buch: neuesBuch(s, 'Zuhause'), schluessel: s, sammlung };
   await schreib(neu);
   return neu;
 }
@@ -69,23 +74,34 @@ export const aendern = (f: (b: Stempelbuch, s: Schluessel) => Promise<Stempelbuc
   void navigator.storage?.persist?.().catch(() => undefined);
   return { ...i, buch };
 });
+export const sammeln = (f: (s: Sammlung) => Promise<Sammlung> | Sammlung): Promise<Inhalt> => sperre(async () => {
+  const i = await holen();
+  const sammlung = await f(i.sammlung);
+  await schreib({ sammlung });
+  funk?.postMessage(1);
+  void navigator.storage?.persist?.().catch(() => undefined);
+  return { ...i, sammlung };
+});
 /** Sicherung zurückspielen: gleiches Stempelbuch → zusammenführen; sonst nur, wenn hier noch nichts liegt. */
 export const zurueckspielen = (n: { inhalt: unknown; schluessel: Schluessel }): Promise<Inhalt> => sperre(async () => {
   const da = await holen();
-  const neu = n.inhalt as Stempelbuch;
-  if (!neu?.ausgeber?.id || !Array.isArray(neu.buchungen)) throw new Error('In dieser Datei ist kein Stempelbuch.');
+  const { buch: neu, sammlung: dazu } = await ausSicherung(n.inhalt) as { buch: Stempelbuch; sammlung: Sammlung };
+  const sammlung = vereine(da.sammlung, dazu);
   let i: Inhalt;
-  if (da.buch.ausgeber.id === neu.ausgeber.id) i = { schluessel: da.schluessel, buch: zusammenfuehren(da.buch, neu) };
+  if (da.buch.ausgeber.id === neu.ausgeber.id) i = { schluessel: da.schluessel, buch: zusammenfuehren(da.buch, neu), sammlung };
+  else if (!neu.karten.length) i = { ...da, sammlung }; // reine Sammler-Sicherung
   else if (da.buch.karten.length) throw new Error('Hier gibt es schon andere Karten. Die Sicherung passt nur in ein leeres One Good.');
-  else i = { schluessel: n.schluessel, buch: neu };
+  else i = { schluessel: n.schluessel, buch: neu, sammlung };
   await schreib({ ...i });
   funk?.postMessage(1);
   return i;
 });
 
 /* ---- Einstellungen ---- */
-export interface Einstellungen { ton: boolean; licht: 'dunkel' | 'hell' | 'system' }
+export interface Einstellungen { ton: boolean; licht: 'dunkel' | 'hell' | 'system'; rolle: 'geben' | 'sammeln' }
+const MERKER = `onegood.einstellungen${EIGEN}`;
+const VORGABE: Einstellungen = { ton: true, licht: 'dunkel', rolle: 'geben' };
 export function einstellungen(): Einstellungen {
-  try { return { ton: true, licht: 'dunkel', ...JSON.parse(localStorage.getItem('onegood.einstellungen') ?? '{}') }; } catch { return { ton: true, licht: 'dunkel' }; }
+  try { return { ...VORGABE, ...JSON.parse(localStorage.getItem(MERKER) ?? '{}') }; } catch { return VORGABE; }
 }
-export function merke(e: Einstellungen) { try { localStorage.setItem('onegood.einstellungen', JSON.stringify(e)); } catch { /* gilt dann nur bis zum Neuladen */ } }
+export function merke(e: Einstellungen) { try { localStorage.setItem(MERKER, JSON.stringify(e)); } catch { /* gilt dann nur bis zum Neuladen */ } }

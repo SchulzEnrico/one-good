@@ -1,33 +1,38 @@
 import { useRef, useState } from 'react';
 import { entsichern, sichern } from '../model/krypto';
+import { fuerSicherung } from '../sicherung';
+import { AlsApp } from './Installieren';
 import { zurueckspielen, type Einstellungen, type Inhalt } from '../speicher';
 import { Fenster, Rad, fehlerText } from './teile';
 
-export function Mehr({ inhalt, e, setze, zu, neu }: { inhalt: Inhalt; e: Einstellungen; setze: (e: Einstellungen) => void; zu: () => void; neu: (i: Inhalt) => void }) {
+export function Mehr({ inhalt, e, setze, zu, neu, umbenennen }: { umbenennen: (name: string) => Promise<void>; inhalt: Inhalt; e: Einstellungen; setze: (e: Einstellungen) => void; zu: () => void; neu: (i: Inhalt) => void }) {
   const [pw, setPw] = useState('');
+  const [name, setName] = useState(inhalt.buch.ausgeber.name);
   const [text, setText] = useState('');
   const [laeuft, setLaeuft] = useState(false);
   const datei = useRef<HTMLInputElement>(null);
   const mach = async (f: () => Promise<string>) => { setLaeuft(true); setText(''); try { setText(await f()); } catch (x) { setText(fehlerText(x)); } setLaeuft(false); };
   const speichern = () => mach(async () => {
     if (pw.length < 8) throw new Error('Bitte ein Passwort mit mindestens 8 Zeichen eingeben.');
-    const u = URL.createObjectURL(new Blob([await sichern(inhalt.buch, inhalt.schluessel, pw)], { type: 'application/json' }));
+    const u = URL.createObjectURL(new Blob([await sichern(await fuerSicherung(inhalt.buch, inhalt.sammlung), inhalt.schluessel, pw)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = u; a.download = `One-Good_Sicherung_${new Date().toLocaleDateString('sv-SE')}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(u), 20_000);
     return 'Sicherung erstellt. Ohne das Passwort lässt sie sich nicht öffnen.';
   });
-  const laden = (f?: File) => f && mach(async () => { const i = await zurueckspielen(await entsichern(await f.text(), pw)); neu(i); return `Fertig: ${i.buch.karten.length} Karten sind da.`; });
+  const laden = (f?: File) => f && mach(async () => { const i = await zurueckspielen(await entsichern(await f.text(), pw)); neu(i); return `Fertig: ${i.buch.karten.length + i.sammlung.karten.length} Karten sind da.`; });
   return (
     <Fenster titel="Einstellungen" zu={zu} kinder={<div className="mehr">
       <Rad name="Darstellung" wert={e.licht} wahl={[['dunkel', 'dunkel'], ['hell', 'hell'], ['system', 'wie das Gerät']]} setze={(licht) => setze({ ...e, licht })} />
       <Rad name="Ton" wert={e.ton ? 'an' : 'aus'} wahl={[['an', 'an'], ['aus', 'aus']]} setze={(t) => setze({ ...e, ton: t === 'an' })} />
+      <label className="eingabe">Dein Name als Ausgeber<input value={name} maxLength={40} onChange={(x) => setName(x.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== inhalt.buch.ausgeber.name) void umbenennen(n); else setName(inhalt.buch.ausgeber.name); }} /></label>
+      <p className="hinweis hinweis--eng">So sehen Sammler, von wem die Karte ist. Zum Beispiel „Mama und Papa“ oder der Name deines Ladens.</p>
+      {!__VORSCHAU__ && <AlsApp />}
       {__VORSCHAU__ ? <p className="hinweis">Das ist die Vorschau zum Ausprobieren. Sicherung und Start ohne Internet gibt es in der richtigen App. Lege hier nichts Wichtiges an.</p> : <><section><h3>Sicherung</h3><p className="hinweis">Die Karten liegen nur auf diesem Gerät. Eine Sicherung schützt vor Verlust und bringt sie auf ein neues Gerät. Danach bitte nur dort weiterstempeln: Zwei Geräte mit derselben Sicherung wissen nichts voneinander.</p>
         <label className="eingabe">Passwort für die Sicherung<input type="password" autoComplete="new-password" value={pw} onChange={(x) => setPw(x.target.value)} /></label>
         <div className="leiste"><button type="button" disabled={laeuft} onClick={() => void speichern()}>Sichern</button><button type="button" disabled={laeuft || !pw} onClick={() => datei.current?.click()}>Zurückspielen</button></div>
         <input ref={datei} hidden type="file" accept=".json,application/json" onChange={(x) => { void laden(x.target.files?.[0]); x.target.value = ''; }} />
-        <p className="hinweis hinweis--stark" role="status">{laeuft ? 'Einen Moment …' : text}</p></section>
-      <section><h3>Auf dem iPhone</h3><p className="hinweis">In Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“. So startet One Good wie eine App, und deine Karten sind besser davor geschützt, dass Safari sie nach längerer Pause aufräumt.</p></section></>}
+        <p className="hinweis hinweis--stark" role="status">{laeuft ? 'Einen Moment …' : text}</p></section></>}
       <p className="hinweis">One Good · Fassung {__FASSUNG__} · © 2026 Enrico Schulz, alle Rechte vorbehalten. Kein Konto, kein Server, keine Messung.</p>
     </div>} />
   );

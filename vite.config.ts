@@ -43,7 +43,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
     define: { __FASSUNG__: JSON.stringify(FASSUNG), __VORSCHAU__: JSON.stringify(v) },
     plugins: [react(), ...(v ? [eineDatei()] : [offline()])],
     publicDir: v ? false : 'public',
-    build: v ? { outDir: 'vorschau', assetsInlineLimit: 1e8, cssCodeSplit: false, modulePreload: false } : {},
+    build: v ? { rollupOptions: { output: { inlineDynamicImports: true } }, outDir: 'vorschau', assetsInlineLimit: 1e8, cssCodeSplit: false, modulePreload: false } : {},
     server: { port: 2914, strictPort: true },
   };
 });
