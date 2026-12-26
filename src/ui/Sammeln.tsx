@@ -3,11 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { lies } from '../model/nachricht';
 import { alle } from '../model/regeln';
 import { annehmen, ansicht, neueRunde, wegwerfen, zeigeCode, type Fund, type SammelKarte, type Sammlung } from '../model/sammlung';
-import { FARBEN, Icon, Marke, farbStil, farbe } from './deko';
+import { FARBEN, Icon, farbStil, farbe } from './deko';
 import { fanfare, konfetti, ruhig, schlag, tonWecken, wumms } from './freude';
 import { erstInstallieren } from './Installieren';
 import { Scanner } from './Scanner';
 import { Stempelkarte } from './Stempelkarte';
+import { Marke } from './marke';
 import { Fenster, datum, fehlerText } from './teile';
 import { QrFolge, alsText, useCode } from './Zeigen';
 

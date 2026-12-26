@@ -1,0 +1,327 @@
+# Bereich, darunter je Zeile: Name der Vorlage (Material Design Icons) | Name | Suchwörter
+# Neu erzeugen: node scripts/icons.mjs (holt nichts aus dem Internet, braucht @mdi/js im Ordner node_modules oder MDI=Pfad)
+= Haushalt
+broom|Besen|fegen kehren putzen
+vacuum|Staubsauger|saugen putzen
+dishwasher|Spülmaschine|abwasch geschirr ausräumen
+washing-machine|Waschmaschine|wäsche waschen
+iron|Bügeleisen|bügeln wäsche
+tshirt-crew|T-Shirt|wäsche kleidung anziehen
+hanger|Kleiderbügel|aufhängen garderobe kleidung
+trash-can|Mülleimer|müll abfall rausbringen
+recycle|Recycling|müll trennen pfand altglas
+spray-bottle|Sprühflasche|putzen reinigen fenster
+hand-wash|Hände waschen|seife hygiene
+silverware-fork-knife|Besteck|tisch decken essen restaurant
+pot-steam|Kochtopf|kochen küche
+chef-hat|Kochmütze|kochen backen küche
+fridge|Kühlschrank|einkauf küche
+blender|Mixer|smoothie küche
+bed|Bett|schlafen betten machen hotel
+shower-head|Dusche|duschen waschen
+bathtub|Badewanne|baden waschen
+toothbrush|Zahnbürste|zähne putzen
+toilet|Toilette|bad wc putzen
+sofa|Sofa|wohnzimmer möbel
+lamp|Lampe|licht möbel
+lightbulb|Glühbirne|licht idee strom
+door|Tür|zimmer
+key-variant|Schlüssel|wohnung auto
+mailbox|Briefkasten|post
+= Garten und Natur
+watering-can|Gießkanne|blumen gießen
+shovel|Schaufel|garten graben schnee
+mower|Rasenmäher|rasen mähen garten
+flower|Blume|garten florist
+flower-tulip|Tulpe|blume florist
+sprout|Keimling|pflanze wachsen
+grass|Gras|rasen wiese
+clover|Kleeblatt|glück
+cactus|Kaktus|pflanze
+tree|Baum|laub wald
+pine-tree|Tanne|wald weihnachten
+palm-tree|Palme|urlaub strand
+forest|Wald|natur bäume
+mushroom|Pilz|wald
+weather-sunny|Sonne|sommer wetter solarium
+weather-partly-cloudy|Sonne und Wolke|wetter
+cloud|Wolke|wetter
+snowflake|Schneeflocke|winter schnee eis
+umbrella|Regenschirm|regen wetter
+waves|Wellen|meer wasser
+water|Wassertropfen|trinken wasser
+fire|Flamme|feuer serie
+campfire|Lagerfeuer|camping
+earth|Erde|welt umwelt reise
+= Tiere
+dog-side|Hund|gassi hundesalon
+dog|Hundekopf|gassi tier
+cat|Katze|tier füttern
+rabbit|Hase|kaninchen tier
+rodent|Maus|hamster nager tier
+fish|Fisch|aquarium angeln fischladen
+bird|Vogel|tier
+duck|Ente|tier badeente
+owl|Eule|nacht tier
+penguin|Pinguin|tier zoo
+horse|Pferd|reiten tier
+cow|Kuh|milch tier bauernhof
+pig|Schwein|sparen tier bauernhof
+sheep|Schaf|tier bauernhof
+turtle|Schildkröte|tier
+snail|Schnecke|tier
+snake|Schlange|tier
+elephant|Elefant|tier zoo
+panda|Panda|bär tier zoo
+koala|Koala|tier zoo
+kangaroo|Känguru|tier zoo
+dolphin|Delfin|schwimmen tier
+shark|Hai|tier meer
+jellyfish|Qualle|tier meer
+butterfly|Schmetterling|tier
+ladybug|Marienkäfer|glück käfer
+bat|Fledermaus|halloween tier
+spider|Spinne|tier halloween
+unicorn|Einhorn|fantasie
+bone|Knochen|hund leckerli
+= Kinder und Schule
+school|Schulhut|schule abschluss lernen
+pencil|Stift|schreiben hausaufgaben
+bookshelf|Bücherregal|lesen bücher bücherei
+calculator|Taschenrechner|mathe rechnen
+ruler|Lineal|mathe schule
+palette|Farbpalette|malen kunst
+brush|Pinsel|malen kunst streichen
+puzzle|Puzzle|spielen
+toy-brick|Baustein|spielzeug bauen
+teddy-bear|Teddybär|kuscheln spielzeug
+baby-face|Baby|kind
+baby-carriage|Kinderwagen|baby
+baby-bottle|Babyflasche|baby
+human-child|Kind|junge mädchen
+slide|Rutsche|spielplatz
+seesaw|Wippe|spielplatz
+kite|Drachen|herbst spielen
+balloon|Luftballon|geburtstag feier
+bag-personal|Rucksack|schule ranzen ausflug
+alarm|Wecker|aufstehen pünktlich
+clock|Uhr|zeit pünktlich
+sleep|Schlafen|ins bett nacht
+atom|Atom|wissenschaft physik
+flask|Reagenzglas|chemie labor
+telescope|Fernrohr|sterne wissenschaft
+= Essen
+pizza|Pizza|pizzeria italienisch
+hamburger|Burger|hamburger imbiss
+french-fries|Pommes|imbiss
+taco|Taco|mexikanisch
+food-hot-dog|Hotdog|imbiss
+sausage|Wurst|bratwurst metzger imbiss
+food-steak|Steak|fleisch metzger grill
+food-drumstick|Hähnchenkeule|hähnchen grill imbiss
+grill|Grill|grillen
+noodles|Nudeln|asia pasta suppe
+rice|Reis|asia sushi bowl
+bowl-mix|Schüssel|müsli salat bowl
+egg-fried|Spiegelei|frühstück
+egg|Ei|frühstück ostern
+cheese|Käse|käseladen
+baguette|Baguette|bäcker brot
+bread-slice|Brot|bäcker toast frühstück
+food-croissant|Croissant|bäcker frühstück
+pretzel|Brezel|bäcker
+cookie|Keks|backen süß
+cupcake|Cupcake|muffin backen süß
+cake|Torte|kuchen geburtstag konditor
+cake-variant|Geburtstagskuchen|torte kerze konditor
+ice-cream|Eis|eisdiele eistüte süß
+ice-pop|Eis am Stiel|süß sommer
+candy|Bonbon|süßigkeit
+popcorn|Popcorn|kino
+peanut|Erdnuss|nuss snack
+food-apple|Apfel|obst gesund
+fruit-cherries|Kirschen|obst
+fruit-grapes|Trauben|obst wein
+fruit-citrus|Zitrone|obst orange limette
+fruit-watermelon|Melone|obst sommer
+fruit-pineapple|Ananas|obst
+carrot|Möhre|karotte gemüse gesund
+corn|Mais|gemüse
+chili-mild|Chili|scharf
+= Trinken
+coffee|Kaffeetasse|kaffee café becher to go
+tea|Tee|tasse
+kettle|Teekanne|tee wasserkocher
+cup|Becher|trinken wasser
+bottle-soda|Flasche|limo getränk cola
+beer|Bierglas|bier kneipe
+glass-mug-variant|Bierkrug|bier kneipe biergarten
+glass-wine|Weinglas|wein bar
+bottle-wine|Weinflasche|wein
+glass-flute|Sektglas|sekt anstoßen feier
+= Laden
+shopping|Einkaufstasche|einkaufen laden shop
+basket|Einkaufskorb|einkaufen markt
+cart|Einkaufswagen|einkaufen supermarkt
+store|Geschäft|laden markt
+gift|Geschenk|prämie geburtstag
+gift-open|Offenes Geschenk|prämie überraschung
+ticket-percent|Rabattmarke|gutschein prozent
+tag|Preisschild|angebot
+piggy-bank|Sparschwein|sparen geld
+cash|Geldschein|geld bezahlen taschengeld
+package-variant-closed|Paket|versand bestellung onlineshop
+truck-delivery|Lieferwagen|lieferung versand
+newspaper|Zeitung|kiosk zeitschrift
+cellphone|Handy|telefon smartphone
+laptop|Laptop|computer
+television|Fernseher|serie filmabend
+headphones|Kopfhörer|musik hören
+camera|Kamera|foto fotograf
+image|Bild|foto galerie
+printer|Drucker|copyshop
+shoe-sneaker|Turnschuh|schuhe laufen
+shoe-heel|Damenschuh|schuhe mode
+hat-fedora|Hut|mode
+bow-tie|Fliege|mode anzug
+glasses|Brille|optiker
+sunglasses|Sonnenbrille|optiker sommer
+ring|Ring|schmuck juwelier
+necklace|Halskette|schmuck juwelier
+diamond-stone|Diamant|schmuck edelstein
+watch|Armbanduhr|uhrmacher schmuck
+tools|Werkzeug|reparatur handwerker
+hammer|Hammer|handwerker bauen
+wrench|Schraubenschlüssel|werkstatt reparatur
+screwdriver|Schraubendreher|handwerker reparatur
+format-paint|Farbrolle|maler streichen
+= Schönheit und Gesundheit
+hair-dryer|Föhn|friseur haare
+razor-double-edge|Rasierklinge|barbier rasur bart
+mustache|Schnurrbart|barbier bart
+lipstick|Lippenstift|kosmetik schminken
+lotion|Creme|kosmetik pflege
+bottle-tonic|Fläschchen|parfüm kosmetik pflege
+spa|Wellness|massage lotus entspannung
+hot-tub|Whirlpool|sauna wellness
+meditation|Meditation|ruhe yoga entspannung
+tooth|Zahn|zahnarzt zähne putzen
+medical-bag|Arzttasche|arzt gesundheit
+bandage|Pflaster|tapfer arzt
+hand-heart|Hand mit Herz|helfen pflege ehrenamt
+= Unterwegs
+car|Auto|fahren werkstatt
+car-wash|Autowäsche|waschanlage auto
+gas-station|Tankstelle|tanken auto
+ev-station|Ladesäule|laden elektroauto strom
+tire|Reifen|werkstatt auto
+taxi|Taxi|fahren
+bus|Bus|fahren öpnv
+train|Zug|bahn reise
+tram|Straßenbahn|bahn öpnv
+bike|Fahrradfahrer|rad fahren
+bicycle|Fahrrad|rad fahren werkstatt
+scooter|Roller|fahren kinder
+motorbike|Motorrad|fahren
+tractor|Traktor|bauernhof hofladen
+airplane|Flugzeug|urlaub reise fliegen
+ferry|Schiff|fähre hafen reise
+sail-boat|Segelboot|segeln meer
+anchor|Anker|hafen schiff hamburg
+lighthouse|Leuchtturm|meer norden
+beach|Strand|urlaub sommer
+bag-suitcase|Koffer|urlaub reise
+tent|Zelt|camping festival
+compass|Kompass|wandern abenteuer
+map-marker|Ort|karte ziel stelle
+rocket|Rakete|weltall
+= Musik und Feiern
+music-note|Musiknote|musik lied
+music|Noten|musik lied
+microphone-variant|Mikrofon|singen karaoke konzert
+speaker|Lautsprecher|musik club
+album|Schallplatte|musik dj club
+piano|Klavier|musik üben
+guitar-acoustic|Gitarre|musik üben
+guitar-electric|E-Gitarre|musik rock konzert
+trumpet|Trompete|musik üben
+violin|Geige|musik üben
+saxophone|Saxofon|musik jazz
+dance-ballroom|Tanzpaar|tanzen tanzschule
+human-female-dance|Tänzerin|tanzen ballett
+party-popper|Konfetti|feier party
+firework|Feuerwerk|silvester feier rakete
+ticket|Ticket|eintritt festival
+ticket-confirmation|Eintrittskarte|ticket kino konzert
+movie-open|Filmklappe|kino film
+filmstrip|Filmstreifen|kino film
+drama-masks|Theatermasken|theater bühne
+ferris-wheel|Riesenrad|jahrmarkt dom kirmes
+gamepad-variant|Gamepad|zocken spielen konsole
+dice-5|Würfel|spielen brettspiel
+cards-playing|Spielkarten|spielen
+chess-knight|Schachspringer|schach spielen
+bowling|Bowling|kegeln
+billiards|Billardkugel|billard spielen
+= Sport
+soccer|Fußball|sport verein
+basketball|Basketball|sport verein
+volleyball|Volleyball|sport verein
+handball|Handball|sport verein
+football|American Football|sport verein
+baseball|Baseball|sport verein
+tennis|Tennis|sport verein
+table-tennis|Tischtennis|sport verein
+badminton|Badminton|federball sport
+golf|Golf|sport minigolf
+hockey-sticks|Hockey|eishockey sport
+run|Laufen|joggen rennen sport
+walk|Gehen|spazieren schritte
+hiking|Wandern|berge ausflug
+swim|Schwimmen|freibad schwimmbad
+rowing|Rudern|sport boot
+surfing|Surfen|sport meer
+ski|Skifahren|winter sport
+skateboard|Skateboard|skaten sport
+roller-skate|Rollschuh|skaten sport
+weight-lifter|Gewichtheben|fitness training
+dumbbell|Hantel|fitness training studio
+yoga|Yoga|fitness entspannung
+karate|Karate|kampfsport judo
+boxing-glove|Boxhandschuh|boxen kampfsport
+jump-rope|Springseil|fitness seilspringen
+horse-human|Reiten|pferd reiterhof
+bow-arrow|Pfeil und Bogen|bogenschießen
+whistle|Trillerpfeife|trainer schiedsrichter
+bullseye-arrow|Zielscheibe|ziel dart treffer
+trophy|Pokal|gewinn sieger
+medal|Medaille|gewinn sieger
+podium-gold|Siegerpodest|gewinn erster
+= Spaß und Zeichen
+emoticon-excited|Strahlen|freude smiley
+emoticon-cool|Cool|smiley sonnenbrille
+emoticon-kiss|Kuss|smiley liebe
+emoticon-tongue|Zunge raus|smiley frech
+hand-wave|Winken|hallo
+handshake|Handschlag|abgemacht danke
+hand-okay|Okay|gut super
+hand-peace|Frieden|peace finger
+star-circle|Stern im Kreis|punkt
+check-decagram|Siegel|geprüft bestätigt
+infinity|Unendlich|immer
+flag|Flagge|ziel fahne
+bell|Glocke|klingel
+shield|Schild|schutz ritter
+sword-cross|Schwerter|ritter kampf
+castle|Burg|ritter schloss
+treasure-chest|Schatzkiste|pirat schatz
+pirate|Pirat|schatz
+wizard-hat|Zauberhut|magie zauberer
+magic-staff|Zauberstab|magie
+robot|Roboter|technik
+alien|Alien|weltall
+ghost|Gespenst|halloween geist
+halloween|Kürbis|halloween
+snowman|Schneemann|winter
+egg-easter|Osterei|ostern
+candycane|Zuckerstange|weihnachten

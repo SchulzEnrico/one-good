@@ -8,17 +8,19 @@ import { codeGewinner, geprueft, stand, type Stand } from './model/stand';
 import type { Karte, Vorlage } from './model/types';
 import { aendern, beiAenderung, einstellungen, laden, merke, sammeln, type Einstellungen, type Inhalt } from './speicher';
 import { Blick, punkteVon, type Tue } from './ui/Blick';
-import { Icon, Marke, kornMalen } from './ui/deko';
+import { Icon, kornMalen } from './ui/deko';
 import { Editor } from './ui/Editor';
-import { tonAn } from './ui/freude';
+import { tonAn, tonWecken } from './ui/freude';
+import { Hilfe } from './ui/Hilfe';
 import { Kasse, Selbstscan } from './ui/Kasse';
+import { Marke } from './ui/marke';
 import { Mehr } from './ui/Mehr';
 import { Sammeln, type Sammle } from './ui/Sammeln';
 import { Stempelkarte } from './ui/Stempelkarte';
 import { Fenster, Rad, fehlerText } from './ui/teile';
 
 interface Zeig { k: Karte; v: Vorlage; s: Stand }
-type Auf = { was: 'neu' | 'mehr' | 'kasse' | 'selbst' } | { was: 'karte'; id: string; bon?: B.Kassenbon; einladen?: boolean } | { was: 'aendern' | 'loeschen'; id: string } | null;
+type Auf = { was: 'neu' | 'mehr' | 'hilfe' | 'kasse' | 'selbst' } | { was: 'karte'; id: string; bon?: B.Kassenbon; einladen?: boolean } | { was: 'aendern' | 'loeschen'; id: string } | null;
 /** Ein Link aus einem QR-Code: Inhalt lesen und sofort aus der Adresse nehmen. */
 const ausAdresse = () => { const h = location.hash; if (!/^#og\d/.test(h)) return ''; history.replaceState(null, '', location.pathname + location.search); return h; };
 
@@ -42,7 +44,7 @@ function App() {
   }, [nimm]);
   useEffect(() => { merke(e); tonAn(e.ton); const m = matchMedia('(prefers-color-scheme: light)'); const f = () => { document.documentElement.dataset.licht = e.licht === 'hell' || (e.licht === 'system' && m.matches) ? 'hell' : 'dunkel'; }; f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, [e]);
 
-  useEffect(() => { const f = () => { const l = ausAdresse(); if (l) { setAuf(null); setLink(l); setE((x) => ({ ...x, rolle: 'sammeln' })); } }; f(); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const f = () => { if (location.hash === '#hilfe') { history.replaceState(null, '', location.pathname + location.search); setAuf({ was: 'hilfe' }); return; } const l = ausAdresse(); if (l) { setAuf(null); setLink(l); setE((x) => ({ ...x, rolle: 'sammeln' })); } }; f(); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   const linkWeg = useCallback(() => setLink(''), []);
 
   const sammle: Sammle = useCallback(async (f) => nimm(await sammeln(f)), [nimm]);
@@ -67,12 +69,13 @@ function App() {
     <>
       <header className="kopf"><span className="marke"><Marke /></span><h1>One Good</h1>
         <div className="kopf__rolle"><Rad name="Stempel" wert={e.rolle} wahl={[['geben', 'Ausgeben'], ['sammeln', 'Sammeln']]} setze={(rolle) => setE({ ...e, rolle })} /></div>
-        <div className="kopf__tun"><button type="button" className="rund" aria-label="Einstellungen" onClick={() => setAuf({ was: 'mehr' })}><Icon n="rad" /></button></div></header>
+        <div className="kopf__tun"><button type="button" className="rund" aria-label="So geht’s: Hilfe" onClick={() => { tonWecken(); setAuf({ was: 'hilfe' }); }}><Icon n="frage" /></button><button type="button" className="rund" aria-label="Einstellungen" onClick={() => setAuf({ was: 'mehr' })}><Icon n="rad" /></button></div></header>
       {e.rolle === 'sammeln' ? <Sammeln sammlung={inhalt.sammlung} sammle={sammle} uhr={uhr} link={link} linkWeg={linkWeg} /> : zeig.length === 0 ? (
         <main className="start">
           <button type="button" className="start__karte griff" onClick={() => setAuf({ was: 'neu' })} aria-label="Erste Karte anlegen"><Stempelkarte v={{ name: 'Du hast einen gut', symbol: 'stern', farbe: 'koralle' }} n={5} punkte={[0, 1, 2, 3].map((i) => ({ id: 'start', i }))} praemie="Such dir was aus" /></button>
           <p className="start__satz">Stempeln, freuen, einlösen.</p>
           <button type="button" className="los" onClick={() => setAuf({ was: 'neu' })}>Erste Karte anlegen</button>
+          <button type="button" className="knopf" onClick={() => { tonWecken(); setAuf({ was: 'hilfe' }); }}><Icon n="spiel" g={20} />So geht’s</button>
           <button type="button" className="knopf" onClick={() => setE({ ...e, rolle: 'sammeln' })}>Ich möchte Stempel sammeln</button>
           <p className="hinweis">Ohne Konto und ohne Internet. Alles bleibt auf diesem Gerät.</p>
         </main>
@@ -90,6 +93,7 @@ function App() {
         await tue(async (b, s) => { const vv = { ...v, ausgeber: b.ausgeber.id }; for (const x of w.length ? w : ['']) { const [n, k] = await B.karteAnlegen(b, s, vv, x ? [{ id: nummer(6), name: x }] : [], Date.now()); b = n; erste ||= k.id; } return b; });
         setAuf(w.length > 1 ? null : { was: 'karte', id: erste });
       }} />}
+      {auf?.was === 'hilfe' && <Hilfe zu={() => setAuf(null)} los={() => { setE({ ...e, rolle: 'geben' }); setAuf({ was: 'neu' }); }} />}
       {auf?.was === 'mehr' && <Mehr inhalt={inhalt} e={e} setze={(x: Einstellungen) => setE(x)} zu={() => setAuf(null)} neu={(i) => void nimm(i)} umbenennen={(name) => tue(async (b) => ({ ...b, ausgeber: { ...b.ausgeber, name } }))} />}
       {auf?.was === 'kasse' && <Kasse tue={tue} zu={() => setAuf(null)} fertig={(bon) => setAuf({ was: 'karte', id: bon.karte, bon })} />}
       {auf?.was === 'selbst' && <Selbstscan vorlagen={inhalt.buch.vorlagen} zu={() => setAuf(null)} />}

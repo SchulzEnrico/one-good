@@ -57,7 +57,7 @@ function zeichne() {
     const n = `onegood.einstellungen-${g}`;
     localStorage.setItem(n, JSON.stringify({ rolle, ...JSON.parse(localStorage.getItem(n) ?? '{}'), licht }));
     const d = document.createElement('div'), t = document.createElement('h2'), i = document.createElement('iframe');
-    d.className = 'geraet'; t.textContent = name; i.title = name; i.src = `/?geraet=${g}`; i.allow = 'camera; clipboard-write; web-share'; i.width = String(w + 20); i.height = String(h + 20);
+    d.className = 'geraet'; t.textContent = name; i.title = name; i.src = `/?geraet=${g}`; i.onload = () => { if (w < 800) i.contentDocument?.head.append(Object.assign(document.createElement('style'), { textContent: '* { scrollbar-width: none; }' })); }; i.allow = 'camera; clipboard-write; web-share'; i.width = String(w + 20); i.height = String(h + 20);
     d.append(t, i);
     return d;
   }));

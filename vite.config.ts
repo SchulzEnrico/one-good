@@ -13,7 +13,7 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('one-good-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 const c=()=>caches.open(C);
-if(r.mode==='navigate'){e.respondWith(fetch(r).then(a=>{if(!a.ok)throw 0;return a}).catch(()=>c().then(x=>x.match('./'))));return}
+if(r.mode==='navigate'){e.respondWith(fetch(r.url,{cache:'no-cache'}).then(a=>{if(!a.ok)throw 0;return a}).catch(()=>c().then(x=>x.match('./'))));return}
 e.respondWith(c().then(x=>x.match(r,{ignoreVary:true})).then(a=>a||fetch(r)))});
 ` });
     },

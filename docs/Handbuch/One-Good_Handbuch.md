@@ -1,6 +1,9 @@
 # One Good: Handbuch
 
-Stand: OG02, 26.12.2026. Beschrieben ist nur, was es schon gibt.
+Stand: OG03, 26.12.2026. Beschrieben ist nur, was es schon gibt.
+
+## So geht’s: Hilfe mit Trickfilmen
+Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen Anlegen, Stempeln, die Karte aufs andere Handy holen, Stempel im Laden und Einlösen. „Zurück“, „Anhalten“ und „Weiter“ steuern den Film. Der Lautsprecher liest jeden Satz vor. Er erscheint nur, wenn das Gerät eine eigene deutsche Stimme hat. Darunter stehen Antworten für Erwachsene. Direkt aufrufen: https://schulzenrico.github.io/one-good/#hilfe
 
 ## Aufs Handy holen
 1. https://schulzenrico.github.io/one-good/ auf dem Handy öffnen, sobald One Good online ist.
@@ -38,7 +41,7 @@ Unter dem Kamerabild „Geht nicht mit der Kamera?“ antippen. Dort lässt sich
 2. Name, Anzahl der Stempel und Prämie eintragen.
 3. Unter „Für wen?“ Namen hinzufügen. Mehrere Namen ergeben je eine eigene Karte.
 4. Aufgaben festlegen und angeben, wie viele Stempel es dafür gibt.
-5. Stempelbild und Farbe aussuchen, dann „Karte anlegen“.
+5. Stempelbild und Farbe aussuchen, dann „Karte anlegen“. Über 300 Bilder stehen bereit: Tippe unter „Suchen“ ein Wort ein, zum Beispiel „Eis“, „Hund“ oder „Friseur“, oder wähle einen Bereich.
 
 **Gültig:** unbegrenzt, Tage ab dem ersten Stempel, bis zu einem Tag, nur heute Nacht (bis 6 Uhr) oder von … bis.
 **Aktion:** doppelte oder dreifache Stempel, auf Wunsch nur an bestimmten Tagen und Uhrzeiten.

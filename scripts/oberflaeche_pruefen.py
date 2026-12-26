@@ -8,7 +8,7 @@ fehler = []
 def ist(was, gut, mehr=''):
     print(('ok   ' if gut else 'FEHLT'), was, mehr)
     if not gut: fehler.append(was)
-def ueber(s): return s.evaluate("""()=>{const w=innerWidth;return [...document.querySelectorAll('dialog[open] *, body > #root > * *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>w+1||r.left<-1)&&!e.closest('.karte__gross,.schluss,details:not([open]),.stempel,.konfetti,.sr')&&getComputedStyle(e).visibility!=='hidden'}).slice(0,4).map(e=>e.className||e.tagName)}""")
+def ueber(s): return s.evaluate("""()=>{const w=innerWidth;return [...document.querySelectorAll('dialog[open] *, body > #root > * *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>w+1||r.left<-1)&&!e.closest('.schluss,details:not([open]),.stempel,.konfetti,.sr')&&getComputedStyle(e).visibility!=='hidden'}).slice(0,4).map(e=>e.className||e.tagName)}""")
 try:
     time.sleep(2.5)
     with sync_playwright() as p:
@@ -17,6 +17,17 @@ try:
         s = c.new_page(); log = []
         s.on('pageerror', lambda e: log.append(str(e))); s.on('console', lambda m: log.append(m.text) if m.type == 'error' else None)
         s.goto(U); s.get_by_role('button', name='Erste Karte anlegen').last.wait_for(); s.wait_for_timeout(400); s.screenshot(path='/tmp/og/1_start.png')
+        # So geht's (F-47): läuft von selbst, lässt sich anhalten, passt in jede Breite, endet beim Anlegen
+        s.get_by_role('button', name='So geht’s', exact=True).click(); s.locator('.hilfe').wait_for(); erster = s.locator('.hilfe__satz p').inner_text(); s.wait_for_timeout(4300)
+        ist('Hilfe spielt von selbst weiter', s.locator('.hilfe__satz p').inner_text() != erster)
+        s.get_by_role('button', name='Anhalten').click(); steht = s.locator('.hilfe__satz p').inner_text(); s.wait_for_timeout(4300); ist('Hilfe hält an', s.locator('.hilfe__satz p').inner_text() == steht)
+        for w in (320, 390, 768, 1360):
+            s.set_viewport_size({'width': w, 'height': 844}); u = []
+            for k in range(5): s.locator('.hilfe__wahl button').nth(k).click(); s.wait_for_timeout(200); u += [x for x in ueber(s) if x != 'zeiger']
+            ist(f'Hilfe ragt nicht heraus bei {w}', not u, str(u))
+        s.set_viewport_size({'width': 390, 'height': 844})
+        for _ in range(3): s.get_by_role('button', name='Weiter', exact=True).click()
+        s.get_by_role('button', name='Selbst machen').click(); ist('Hilfe führt zum Anlegen', s.get_by_label('Name eintragen').count() == 1); s.keyboard.press('Escape'); s.wait_for_timeout(200)
         s.get_by_role('button', name='Erste Karte anlegen').last.click(); s.wait_for_timeout(400); s.screenshot(path='/tmp/og/2_editor.png')
         s.get_by_label('Name eintragen').fill('Mia'); s.keyboard.press('Enter'); s.get_by_label('Name eintragen').fill('Ben'); s.keyboard.press('Enter')
         s.get_by_role('button', name='2 Karten anlegen').click(); s.locator('.stapel').wait_for()

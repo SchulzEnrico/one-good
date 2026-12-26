@@ -12,7 +12,7 @@ def qr(s, datei):
     s.locator('.qr__bild').wait_for(); s.wait_for_timeout(250); s.locator('.qr__bild').screenshot(path=datei); return datei
 def scanne(s, datei):
     s.get_by_role('button', name='Geht nicht mit der Kamera?').click(); s.locator('.scan input[type=file]').set_input_files(datei)
-def ueber(s): return s.evaluate("""()=>{const w=innerWidth;return [...document.querySelectorAll('dialog[open] *, body > #root > * *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>w+1||r.left<-1)&&!e.closest('.karte__gross,.schluss,details:not([open]),.stempel,.konfetti,.sr,.scan__bild')}).slice(0,4).map(e=>e.className||e.tagName)}""")
+def ueber(s): return s.evaluate("""()=>{const w=innerWidth;return [...document.querySelectorAll('dialog[open] *, body > #root > * *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>w+1||r.left<-1)&&!e.closest('.schluss,details:not([open]),.stempel,.konfetti,.sr,.scan__bild')}).slice(0,4).map(e=>e.className||e.tagName)}""")
 try:
     time.sleep(2.5)
     with sync_playwright() as p:

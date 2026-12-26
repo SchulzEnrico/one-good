@@ -4,7 +4,7 @@ import type { Schluessel } from '../model/krypto';
 import { alle, besteAktion, hauptpraemie } from '../model/regeln';
 import type { Stand } from '../model/stand';
 import type { Karte, Stempelbuch, Vorlage } from '../model/types';
-import { Bild, FARBEN, Icon, farbStil, farbe } from './deko';
+import { Bild, FARBEN, Handstempel, Icon, farbStil, farbe } from './deko';
 import { Einladen, QuittungZeigen } from './Zeigen';
 import { fanfare, konfetti, ruhig, schlag, tonWecken, wumms } from './freude';
 import { Stempelkarte, type Punkt } from './Stempelkarte';
@@ -99,7 +99,7 @@ export function Blick({ karte, v, s, tue, zu, aendern, oeffne, start = '', bon, 
         </div> : <div className="blick__tun">{zeileBon}
           <p className="sr" role="status">{arbeitet ? '' : `${Math.min(s.punkte, s.ziel)} von ${s.ziel} Stempeln`}</p>
           <div className="buehne">
-            {gehtNoch || arbeitet ? <><div className="stempel" ref={griff} aria-hidden="true"><i className="stempel__knauf" /><i className="stempel__hals" /><i className="stempel__fuss"><Bild s={v.symbol} /></i><i className="stempel__gummi" /></div><p className="buehne__text">{aktion ? <b className="aktion">{aktion.name}!</b> : auf.length > 1 ? 'Was ist geschafft?' : 'Geschafft? Dann drauf damit!'}</p></>
+            {gehtNoch || arbeitet ? <><div className="stempelplatz" aria-hidden="true"><div className="stempel" ref={griff}><Handstempel s={v.symbol} /></div><i className="kissen" /></div><p className="buehne__text">{aktion ? <b className="aktion">{aktion.name}!</b> : auf.length > 1 ? 'Was ist geschafft?' : 'Geschafft? Dann drauf damit!'}</p></>
               : s.abgeschlossen ? <p className="jubel"><b>Erledigt.</b>{hauptpraemie(s.regeln)} ist eingelöst.</p>
               : s.abgelaufen ? <p className="jubel"><b>Zu spät.</b>Diese Karte war bis {datum(s.bis, true)} gültig.</p>
               : s.neuereApp ? <p className="jubel"><b>Bitte aktualisieren.</b>Diese Karte braucht eine neuere Fassung von One Good.</p>

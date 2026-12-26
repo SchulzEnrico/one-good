@@ -2,7 +2,7 @@
 
 Untertitel: „Du hast einen gut“ · Stand: 26.12.2026 · Auftraggeber: Enrico Schulz
 Arbeitsregeln: docs/REGELN.md
-Grundlage: Entscheidungs-Doc „One Good – Konzept und Grundsatzfragen“ (https://claude.ai/artifact/CYQEKkspD8gYq5aYH9dTQV)
+Grundlage: Entscheidungs-Docs „One Good – Konzept und Grundsatzfragen“ (https://claude.ai/artifact/CYQEKkspD8gYq5aYH9dTQV) und „One Good – Bezahlmodell“ (https://claude.ai/artifact/FZgMaVgSXZ93J3Pg8uoKBy)
 
 Regel: Neue Wünsche kommen erst mit Nummer in diese Datei, dann wird gebaut.
 Status: offen · teilweise · fertig. „Annahme“ heißt: von Claude festgelegt, von Enrico noch nicht bestätigt.
@@ -27,11 +27,16 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | E5 | Eine App mit zwei Rollen |
 | E6 | Gedruckte Karte in Version 1, nur für kleine Prämien |
 | E7 | Verlorenes Sammler-Handy: Sicherungsdatei |
-| E8 | Zunächst kostenlos. Später zahlen Läden einmalig |
+| E8 | Ersetzt durch E13 bis E17. Bis nach dem Test mit einigen Familien und zwei bis drei Läden bleibt alles kostenlos |
 | E9 | Arbeitstitel „One Good“, Untertitel „Du hast einen gut“ |
 | E10 | Eigener Chat, eigener Ordner ~/Projects/one-good, eigenes Repo |
 | E11 | Tabak und verschreibungspflichtige Arzneimittel sind generell ausgeschlossen |
 | E12 | Kein Name und kein Geburtsdatum des Sammlers. Bei Alkohol höchstens „Alter geprüft“ |
+| E13 | Privat: 1 € einmalig je Erwachsenem, der Karten ausgibt, als Einführungspreis. Später 2,99 € für neue Käufer, niemand zahlt nach. Die erste eigene Karte ist gratis, Sammeln immer |
+| E14 | Kinder und Schüler zahlen nichts und dürfen selbst Karten ausgeben (geben und bekommen lernen). Eltern oder Großeltern fügen sie hinzu, bis zu 10 je bezahlter Freischaltung |
+| E15 | „Goody“ privat: Zehnerkarte für 10 €, die elfte Freischaltung gratis. Nur als Zusatzangebot für Gruppen. Vereine und Schulen zahlen wie Privatanwender |
+| E16 | Läden: 49 € im Jahr je Standort, bis zu 3 Geräte, 60 Tage gratis testen. Danach lassen sich volle Karten weiter einlösen, nur neue gehen nicht mehr |
+| E17 | „Goody“ für Läden: Wer drei zahlende Läden bringt, bekommt sein nächstes Jahr gratis, der geworbene Laden 10 € Nachlass im ersten Jahr |
 
 ## 3. Funktionen Version 1
 
@@ -80,10 +85,13 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | --- | --- | --- | --- |
 | F-40 | Sicherungsdatei mit Passwort | Sichern und Zurückspielen für beide Rollen, verschlüsselt | fertig (OG01) |
 | F-41 | Hinweis auf den Home-Bildschirm | iPhone-Nutzer sehen, wie es geht und warum es nötig ist | fertig (OG02): Einstellungen und Hinweis unter „Sammeln“ |
-| F-42 | Tour und Hilfe mit Klick-Erklärung | Alle Bereiche abgedeckt | offen |
+| F-42 | Tour und Hilfe mit Klick-Erklärung | Alle Bereiche abgedeckt | teilweise: Hilfe mit Trickfilmen fertig (F-47), Klick-Erklärung offen |
 | F-43 | Benutzerhandbuch | Von Claude bei jeder Funktion mitgepflegt | teilweise: für den gebauten Umfang fertig |
 | F-44 | App über das Online-Portfolio aufs Handy (Enrico, 26.12.2026) | Mindestens zwei Smartphones holen One Good über schulzenrico.github.io und legen es auf den Home-Bildschirm | teilweise: App ist vorbereitet, inklusive QR-Code für weitere Handys. Online seit 26.12.2026, auf dem iPhone installiert. Offen: zweites Handy, Knopf im Portfolio (Text in docs/Austausch/One-Good_an_Portfolio.md) |
 | F-45 | Werkbank auf dem Mac (Enrico, 26.12.2026) | Per Doppelklick auf localhost: Ausgeber und Sammler nebeneinander, mit Beispielen, Größen, dunkel und hell, um am Design zu arbeiten | fertig (OG02) |
+| F-47 | „So geht’s“: Hilfe mit Trickfilmen (Enrico, 26.12.2026) | Aufbau wie die Werkbank mit zwei Handys. Bewegte Bilder zeigen Anlegen, Stempeln, Karte aufs Handy, Laden und Einlösen. Auch kleine Kinder verstehen es: kurze Sätze, zeigende Hand, Vorlesen auf dem Gerät. Erreichbar über das Fragezeichen, die Startseite und die Adresse mit #hilfe | fertig (OG03), Urteil von Enrico offen |
+| F-48 | Zeichen mit gestempeltem „GOOD“ (Enrico, 26.12.2026: gestempelt, schwarz, rund, darf die 1 nicht berühren, nicht perfekt gedruckt) | Rote Münze mit Chromrand und weißer 1. Um die 1 ein runder schwarzer Stempelabdruck mit „GOOD“ oben und unten im Ring, leicht gedreht und durchscheinend, stellenweise ohne Farbe. Berührt weder die 1 noch den Chromrand. In App, Browser-Reiter und Handy-Symbol | fertig (OG03), Urteil von Enrico offen |
+| F-46 | Große Auswahl an Stempelbildern (Enrico, 26.12.2026: „Das müssen viel mehr sein“) | Über 300 Bilder für alle Zielgruppen, nach Bereichen und mit Suche, per Tastatur bedienbar, ohne Internet. Keine Bilder für Tabak und Arzneimittel (E11) | fertig (OG03): 329 Bilder in 13 Bereichen (Liste: scripts/icons.txt) |
 
 ## 4. Funktionen später
 
@@ -103,6 +111,10 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-61 | Englische Fassung mit Erklärung des Wortspiels | später |
 | F-62 | Mehrere Läden mit einer Karte | später |
 | F-63 | Store-App: Smartwatch mit wechselndem Code, NFC, sicherer Schlüsselspeicher | später |
+| F-64 | Freischaltung ohne Server: unterschriebener Code mit sichtbarem Namen, Prüfung auf dem Gerät, wandert mit der Sicherung | vor dem Verkauf |
+| F-65 | „Kind hinzufügen“: Code von Eltern oder Großeltern, bis zu 10 Kinder. Karten tragen „Kinderkarte“ und den Namen aus der Freischaltung, ohne Kasse und ohne Code zum Aushängen. Keine Kaufaufforderung im Kinderbereich | vor dem Verkauf |
+| F-66 | Grenzen für Erwachsene ohne Freischaltung (erste eigene Karte gratis), Laden-Freischaltung mit Laufzeit und Testzeit | vor dem Verkauf |
+| F-67 | Hinweis für Sammler: „Selbst Stempel ausgeben“ | vor dem Verkauf |
 
 ## 5. Qualität und Sicherheit
 
@@ -114,7 +126,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | NF-04 | Geheime Schlüssel entstehen auf dem Gerät, stehen nie im Repo und verlassen das Gerät nur in der verschlüsselten Sicherung |
 | NF-05 | Alle Speichernamen beginnen mit „onegood.“ oder „one-good-“. Andere Speichernamen werden nie angefasst |
 | NF-06 | Vollständig per Tastatur bedienbar, Beschriftungen für Vorleseprogramme, ausreichender Kontrast |
-| NF-07 | Neumorph-Stil wie ES-zen, dunkel als Standard, hell wählbar. Knöpfe stehen hervor, Werte sind eingesenkt. Seit 26.12.2026 (Enrico: „schön neumorph“): alles aus einer Fläche, Open Sans, Chromkanten und Rostrot wie Portfolio und E-Sources, Farbe nur in den Stempeln, wichtigste Knöpfe am Handy unten |
+| NF-07 | Neumorph-Stil wie ES-zen, dunkel als Standard, hell wählbar. Knöpfe stehen hervor, Werte sind eingesenkt. Seit 26.12.2026 (Enrico: „schön neumorph“): alles aus einer Fläche, Open Sans, Chromkanten und Rostrot wie Portfolio und E-Sources, Farbe nur in den Stempeln und im Bild der Karte, wichtigste Knöpfe am Handy unten. Zweiter Entwurf (OG03, Urteil von Enrico offen): mehr Tiefe, Bild der Karte als Medaillon, volle Karten mit rotem „voll!“, Umschalt-Räder neben ihrem Namen, Handstempel mit graviertem Bild auf Stempelkissen, Leiste unten als feste Platte |
 | NF-08 | X zum Schließen oben links. Löschen immer rot. Umschalter als Umschalt-Rad wie in E-Sources |
 | NF-09 | Meldungen am Ort des Geschehens, höchstens 2 Sekunden |
 | NF-10 | Keine Silbentrennung, gut lesbar auf iPhone, iPad, Laptop und großen Monitoren |
@@ -168,6 +180,8 @@ Alle Funktionen F-50 bis F-62 müssen sich mit neuen Buchungsarten oder Regelbau
 
 ## 8. Rechtlich offen
 
+- [ ] Vor dem Verkauf: Gewerbe, Impressum, Widerruf, AGB, Umsatzsteuer
+- [ ] „Goodys“ (E15, E17) prüfen lassen, vor allem § 16 Abs. 2 UWG
 - [ ] Marke „One Good“ bei DPMA und EUIPO
 - [ ] Freigetränke mit Alkohol
 - [ ] Bücher und Preisbindung (Idee: freier Versand statt Rabatt)

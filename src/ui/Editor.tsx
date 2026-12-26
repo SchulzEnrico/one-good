@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { nummer } from '../model/krypto';
 import { alle, eine, hauptpraemie, ziel } from '../model/regeln';
 import { FASSUNG, type Aktion, type Aufgabe, type Gueltig, type Regel, type Vorlage } from '../model/types';
-import { Bild, FARBEN, Icon, SYMBOLE } from './deko';
+import { Bildwahl } from './Bildwahl';
+import { Bild, FARBEN, Icon } from './deko';
 import { Stempelkarte } from './Stempelkarte';
 import { Fenster, Rad, Zaehler, fehlerText } from './teile';
 
@@ -79,7 +80,7 @@ export function Editor({ alt, namen, wer: werAlt, zu, fertig }: { alt?: Vorlage;
           <section><h3>Wofür gibt es Stempel?</h3>
             <ul className="aufgaben">{auf.map((a, i) => <li key={a.id}><input aria-label={`Aufgabe ${i + 1}`} value={a.name} maxLength={40} onChange={(e) => setzA(i, { name: e.target.value })} /><Zaehler name={`Stempel für ${a.name || 'diese Aufgabe'}`} wert={a.punkte} von={1} bis={20} setze={(punkte) => setzA(i, { punkte })} /><button type="button" className="rund rund--rot" aria-label={`${a.name || 'Aufgabe'} löschen`} disabled={auf.length < 2} onClick={() => setAuf(auf.filter((_, j) => j !== i))}><Icon n="eimer" g={20} /></button></li>)}</ul>
             <button type="button" className="knopf" onClick={() => setAuf([...auf, A('')])}><Icon n="plus" g={20} />Aufgabe hinzufügen</button></section>
-          <section><h3>Stempelbild</h3><div className="bilder">{Object.entries(SYMBOLE).map(([k, s]) => <button type="button" key={k} aria-label={s.name} title={s.name} aria-pressed={symbol === k} onClick={() => setSymbol(k)}><Bild s={k} /></button>)}</div></section>
+          <Bildwahl wert={symbol} setze={setSymbol} />
           <section><h3>Farbe</h3><div className="farben">{Object.entries(FARBEN).map(([k, f]) => <button type="button" key={k} aria-label={f.name} title={f.name} aria-pressed={farbe === k} style={{ background: f.papier, color: f.tinte }} onClick={() => setFarbe(k)}><i style={{ background: f.tinte }} /></button>)}</div></section>
           <section><Rad name="Gültig" wert={art} setze={setArt} wahl={[['immer', 'unbegrenzt'], ['tage', 'Tage ab 1. Stempel'], ['bis', 'bis zu einem Tag'], ['nacht', 'nur heute Nacht'], ['zeitraum', 'von … bis']]} />
             {art === 'tage' && <Zaehler name="Tage gültig" wert={tage} von={1} bis={730} setze={setTage} />}

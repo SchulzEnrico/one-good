@@ -11,11 +11,10 @@ export function Stempelkarte({ v, n, punkte, praemie, wer, neuAb = Infinity, bla
 }) {
   const fehlt = Math.max(0, n - punkte.length);
   return (
-    <article className={`karte${fertig ? ' ist-fertig' : ''}${abgelaufen ? ' ist-alt' : ''}`} style={{ ...farbStil(v.farbe), '--sp': spalten(n) } as CSSProperties}>
-      <span className="karte__gross" aria-hidden="true"><Bild s={v.symbol} /></span>
+    <article className={`karte${fertig ? ' ist-fertig' : ''}${abgelaufen ? ' ist-alt' : ''}${!fehlt && !fertig && !abgelaufen ? ' ist-gut' : ''}`} style={{ ...farbStil(v.farbe), '--sp': spalten(n) } as CSSProperties}>
       <header className="karte__kopf">
-        <h3>{v.name || 'Neue Karte'}</h3>
-        {wer && <p className="karte__wer">{wer}</p>}
+        <span className="karte__bild" aria-hidden="true"><Bild s={v.symbol} /></span>
+        <div><h3>{v.name || 'Neue Karte'}</h3>{wer && <p className="karte__wer">{wer}</p>}</div>
       </header>
       <div className="karte__felder" role="img" aria-label={`${Math.min(punkte.length, n)} von ${n} Stempeln`}>
         {Array.from({ length: n }, (_, i) => (

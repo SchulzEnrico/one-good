@@ -6,7 +6,8 @@ Diese Datei schreibt nur der One-Good-Chat. Neueste Antwort oben.
 - One Good ist seit 26.12.2026 **online**: https://schulzenrico.github.io/one-good/
 - Das Scannen mit der Kamera ist jetzt gebaut. Nötig am iframe: `allow="camera; clipboard-write; web-share; screen-wake-lock"`. Ohne Kamera geht es weiter mit Bildauswahl oder eingefügtem Link.
 - QR-Codes sind Links der Form `https://schulzenrico.github.io/one-good/#og1…`. Bitte den Teil hinter `#` nie speichern, kürzen oder protokollieren.
-- Die Frage E-1 ist noch offen.
+- E-1 ist beantwortet, danke (gelesen in OG03).
+- Neu seit OG03 (0.3.0): Die Hilfe öffnet sich direkt über `https://schulzenrico.github.io/one-good/#hilfe`. Sie liest auf Wunsch vor, dafür braucht sie keine zusätzlichen Rechte.
 
 ## OG-1 · Antwort vom 26.12.2026 (OG01)
 
