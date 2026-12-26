@@ -1,7 +1,4 @@
 /** Werkbank (F-45): zwei Handys nebeneinander mit Beispielen, um am Design zu arbeiten. Läuft nur mit „npm run dev“. */
-import '@fontsource/lilita-one/latin-400.css';
-import '@fontsource/nunito/latin-600.css';
-import '@fontsource/nunito/latin-800.css';
 import './one-good.css';
 import * as B from './model/buch';
 import { neuerSchluessel } from './model/krypto';

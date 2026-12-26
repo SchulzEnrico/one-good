@@ -36,7 +36,7 @@ export function Sammeln({ sammlung, sammle, uhr, link, linkWeg }: { sammlung: Sa
     <>
       <main className={zeig.length ? 'heim' : 'start'}>
         {!zeig.length && <><span className="marke marke--gross"><Marke /></span><p className="start__satz">Hol dir deine erste Karte.</p></>}
-        <div className={zeig.length ? 'heim__leiste' : 'start__scan'}><button type="button" className="los los--scan" onClick={() => { tonWecken(); setAuf({ was: 'scan' }); }}><Icon n="scan" g={26} />Scannen</button></div>
+        <div className={zeig.length ? 'dock dock--scan' : 'start__scan'}><button type="button" className="los los--scan" onClick={() => { tonWecken(); setAuf({ was: 'scan' }); }}><Icon n="scan" g={26} />Scannen</button></div>
         <p className="fehler" role="alert">{fehler}</p>
         {erstInstallieren() && <div className="tipp"><button type="button" className="tipp__kopf" aria-expanded={mehr} onClick={() => setMehr(!mehr)}><Icon n="handy" g={20} />Zuerst auf den Home-Bildschirm</button>{mehr && <p>Unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm“. Danach One Good über das neue Symbol öffnen und dort scannen. Karten, die du hier in Safari holst, wandern nicht mit.</p>}</div>}
         {!zeig.length && <p className="hinweis">Lass dir den Code zeigen: von deinen Eltern, im Laden oder im Club. Ein Name wird nicht verlangt.</p>}
@@ -83,7 +83,7 @@ function Karte({ k, fund, uhr, sammle, zu, scannen, oeffne }: { k: SammelKarte; 
     <Fenster titel={k.titel} zu={zu} klasse="fenster--blick" kinder={<div className="blick" style={farbStil(k.farbe)}>
       <div className="blick__karte" ref={feld}><Stempelkarte v={{ name: k.titel, symbol: k.symbol, farbe: k.farbe }} n={a.ziel} punkte={punkte(k, sicht)} neuAb={neuAb} blassAb={a.punkte - a.vorgemerkt} praemie={a.praemie} wer={k.name} fertig={schluss ? a.fertig : undefined} abgelaufen={a.abgelaufen} bis={a.bis} />
         {gilt && <p className="hinweis hinweis--mitte hinweis--eng">Einlösen bei: <b>{wo(k)}</b></p>}
-        {a.vorgemerkt > 0 && gilt && <p className="hinweis hinweis--mitte hinweis--eng">{a.vorgemerkt} blasse Stempel sind vorgemerkt. Sie zählen, sobald die Kasse deinen Code gescannt hat.</p>}
+        {a.vorgemerkt > 0 && gilt && <p className="hinweis hinweis--mitte hinweis--eng">{a.vorgemerkt === 1 ? 'Ein Stempel ist vorgemerkt (gestrichelt). Er zählt' : `${a.vorgemerkt} Stempel sind vorgemerkt (gestrichelt). Sie zählen`}, sobald die Kasse deinen Code gescannt hat.</p>}
         {k.abgelehnt && <p className="hinweis hinweis--mitte hinweis--eng">{k.abgelehnt === 1 ? 'Ein Code war' : `${k.abgelehnt} Codes waren`} schon benutzt oder gehört zu einer anderen Karte.</p>}
       </div>
       <div className="blick__tun">

@@ -38,9 +38,9 @@ Am 26.12.2026 geprüft: https://schulzenrico.github.io/one-good/ meldet 404, das
 5. Warnung nach dem Zurückspielen einer alten Sicherung (Lastenheft Abschnitt 6).
 
 ## Von Claude festgelegt, noch nicht bestätigt
-- Selbst gescannte Stempel sind blass, bis die Kasse sie bucht.
+- Selbst gescannte Stempel sind gestrichelt, bis die Kasse sie bucht.
 - Sammler dürfen bei selbst geholten Karten allein die nächste Runde starten.
-- Aus OG01 offen: Akzentfarbe Zitrone (hell: Blau), Schriften, Logo, Version-2-Zuordnung.
+- Aus OG01 offen: Version-2-Zuordnung.
 
 ## Prüfliste echte Handys
 - iPhone und Android: installieren, Kamera erlauben, Karte holen, Kasse, Quittung, Selbstscan, Einlösen, ohne Internet starten, Ton.

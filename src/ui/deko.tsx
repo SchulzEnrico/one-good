@@ -1,17 +1,11 @@
 import type { CSSProperties } from 'react';
 
-/* ---- Karten: Papier, Schrift und Stempelfarbe gehören fest zusammen ---- */
-export const FARBEN: Record<string, { name: string; papier: string; schrift: string; tinte: string }> = {
-  zitrone: { name: 'Zitrone', papier: '#ffd23f', schrift: '#1b1a3a', tinte: '#cf1b50' },
-  himbeere: { name: 'Himbeere', papier: '#ff5c8a', schrift: '#2a0616', tinte: '#5b0a3c' },
-  himmel: { name: 'Himmel', papier: '#62caff', schrift: '#08243d', tinte: '#0b35b8' },
-  limette: { name: 'Limette', papier: '#b9ea44', schrift: '#14300a', tinte: '#0a6b41' },
-  flieder: { name: 'Flieder', papier: '#bda4ff', schrift: '#1d1147', tinte: '#5a17c9' },
-  koralle: { name: 'Koralle', papier: '#ff8a5c', schrift: '#3a0f05', tinte: '#7d0d2c' },
-  papier: { name: 'Weiß', papier: '#f3f2f0', schrift: '#1c1c22', tinte: '#d62b2b' },
-  nacht: { name: 'Nacht', papier: '#2b2d52', schrift: '#f1f0ff', tinte: '#ffd23f' },
-};
-export const farbe = (f: string) => FARBEN[f] ?? FARBEN.zitrone;
+/* ---- Emaille: Die Farbe einer Karte steckt nur in ihren Stempeln. `schrift` ist das Bild darauf. ---- */
+export const FARBEN: Record<string, { name: string; papier: string; schrift: string; tinte: string }> = Object.fromEntries(([
+  ['koralle', 'Rostrot', '#d04a26', '#fff'], ['zitrone', 'Bernstein', '#e0a22c', '#241800'], ['limette', 'Grün', '#4f8f38', '#fff'], ['himmel', 'Blau', '#2f7cc9', '#fff'],
+  ['flieder', 'Violett', '#7f5fd0', '#fff'], ['himbeere', 'Himbeere', '#c93a68', '#fff'], ['papier', 'Silber', '#b9c0ca', '#17191d'], ['nacht', 'Nachtblau', '#4558b5', '#fff'],
+] as const).map(([k, name, f, schrift]) => [k, { name, papier: f, schrift, tinte: f }]));
+export const farbe = (f: string) => FARBEN[f] ?? FARBEN.koralle;
 export const farbStil = (f: string): CSSProperties => { const x = farbe(f); return { '--papier': x.papier, '--schrift': x.schrift, '--tinte': x.tinte } as CSSProperties; };
 
 /* ---- Stempelbilder: gefüllte Formen auf 24 × 24, Aussparungen über evenodd ---- */
@@ -63,4 +57,4 @@ export function kornMalen() {
   for (let i = 0; i < 1500; i++) { x.globalAlpha = 0.25 + r() * 0.75; const g = r() ** 6 * 5 + 0.4; x.beginPath(); x.ellipse(r() * 256, r() * 256, g, g * (0.5 + r()), r() * 3, 0, 7); x.fill(); }
   document.documentElement.style.setProperty('--koernung', `url(${c.toDataURL()})`);
 }
-export const Marke = () => <svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-9 32 32)"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="5" /><path fill="currentColor" d="M23.500 21.500L34.500 13H41v38h-9.500V25.500l-5 3.700z" /></g></svg>;
+export const Marke = () => <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ogChrom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f3f5f8" /><stop offset=".45" stopColor="#8b9098" /><stop offset=".55" stopColor="#5d6168" /><stop offset="1" stopColor="#d5d9df" /></linearGradient><linearGradient id="ogRot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c8472a" /><stop offset="1" stopColor="#7d1f0b" /></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#ogRot)" stroke="url(#ogChrom)" strokeWidth="3.500" /><path fill="#fff" d="M22.500 22.500L33.500 14H40v36h-9V25.800l-4.800 3.700z" /></svg>;

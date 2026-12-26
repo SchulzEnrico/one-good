@@ -1,8 +1,5 @@
 import { StrictMode, useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/lilita-one/latin-400.css';
-import '@fontsource/nunito/latin-600.css';
-import '@fontsource/nunito/latin-800.css';
 import './one-good.css';
 import * as B from './model/buch';
 import { nummer } from './model/krypto';
@@ -73,7 +70,7 @@ function App() {
         <div className="kopf__tun"><button type="button" className="rund" aria-label="Einstellungen" onClick={() => setAuf({ was: 'mehr' })}><Icon n="rad" /></button></div></header>
       {e.rolle === 'sammeln' ? <Sammeln sammlung={inhalt.sammlung} sammle={sammle} uhr={uhr} link={link} linkWeg={linkWeg} /> : zeig.length === 0 ? (
         <main className="start">
-          <button type="button" className="start__karte griff" onClick={() => setAuf({ was: 'neu' })} aria-label="Erste Karte anlegen"><Stempelkarte v={{ name: 'Du hast einen gut', symbol: 'stern', farbe: 'zitrone' }} n={5} punkte={[0, 1, 2, 3].map((i) => ({ id: 'start', i }))} praemie="Such dir was aus" /></button>
+          <button type="button" className="start__karte griff" onClick={() => setAuf({ was: 'neu' })} aria-label="Erste Karte anlegen"><Stempelkarte v={{ name: 'Du hast einen gut', symbol: 'stern', farbe: 'koralle' }} n={5} punkte={[0, 1, 2, 3].map((i) => ({ id: 'start', i }))} praemie="Such dir was aus" /></button>
           <p className="start__satz">Stempeln, freuen, einlösen.</p>
           <button type="button" className="los" onClick={() => setAuf({ was: 'neu' })}>Erste Karte anlegen</button>
           <button type="button" className="knopf" onClick={() => setE({ ...e, rolle: 'sammeln' })}>Ich möchte Stempel sammeln</button>
@@ -82,8 +79,8 @@ function App() {
       ) : (
         <main className="heim">
           <div className="heim__leiste">{namen.length > 1 && <Rad name="Karten von" wert={namen.includes(wer) ? wer : 'alle'} setze={setWer} wahl={[['alle', 'allen'], ...namen.map((x): [string, string] => [x, x])]} />}
-            <div className="leiste leiste--kasse" role="group" aria-label="Mit dem Handy des Sammlers"><button type="button" onClick={() => setAuf({ was: 'kasse' })}><Icon n="scan" g={20} />Kasse</button><button type="button" onClick={() => setAuf({ was: 'selbst' })}><Icon n="qr" g={20} />Selbstscan</button></div>
-            <button type="button" className="los los--neu" onClick={() => setAuf({ was: 'neu' })}><Icon n="plus" />Neue Karte</button></div>
+            <div className="dock"><div className="leiste leiste--kasse" role="group" aria-label="Mit dem Handy des Sammlers"><button type="button" onClick={() => setAuf({ was: 'kasse' })}><Icon n="scan" g={20} />Kasse</button><button type="button" onClick={() => setAuf({ was: 'selbst' })}><Icon n="qr" g={20} />Selbstscan</button></div>
+            <button type="button" className="los los--neu" onClick={() => setAuf({ was: 'neu' })}><Icon n="plus" />Neue Karte</button></div></div>
           {da.length ? <Karten l={da} /> : <p className="hinweis hinweis--mitte">Hier liegt gerade keine Karte.</p>}
           {weg.length > 0 && <details className="weg"><summary>Weggelegt ({weg.length})</summary><Karten l={weg} /><div className="weg__liste">{weg.map((z) => <button type="button" key={z.k.id} className="knopf knopf--rot" onClick={() => setAuf({ was: 'loeschen', id: z.k.id })}><Icon n="eimer" g={20} />{z.v.name}{z.k.sammler[0]?.name ? `, ${z.k.sammler[0].name}` : ''}, {new Date(z.k.angelegt).toLocaleDateString('de-DE')} löschen</button>)}</div></details>}
         </main>

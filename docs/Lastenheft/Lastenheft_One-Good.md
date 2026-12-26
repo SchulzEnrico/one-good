@@ -114,7 +114,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | NF-04 | Geheime Schlüssel entstehen auf dem Gerät, stehen nie im Repo und verlassen das Gerät nur in der verschlüsselten Sicherung |
 | NF-05 | Alle Speichernamen beginnen mit „onegood.“ oder „one-good-“. Andere Speichernamen werden nie angefasst |
 | NF-06 | Vollständig per Tastatur bedienbar, Beschriftungen für Vorleseprogramme, ausreichender Kontrast |
-| NF-07 | Neumorph-Stil wie ES-zen, dunkel als Standard, hell wählbar. Knöpfe stehen hervor, Werte sind eingesenkt |
+| NF-07 | Neumorph-Stil wie ES-zen, dunkel als Standard, hell wählbar. Knöpfe stehen hervor, Werte sind eingesenkt. Seit 26.12.2026 (Enrico: „schön neumorph“): alles aus einer Fläche, Open Sans, Chromkanten und Rostrot wie Portfolio und E-Sources, Farbe nur in den Stempeln, wichtigste Knöpfe am Handy unten |
 | NF-08 | X zum Schließen oben links. Löschen immer rot. Umschalter als Umschalt-Rad wie in E-Sources |
 | NF-09 | Meldungen am Ort des Geschehens, höchstens 2 Sekunden |
 | NF-10 | Keine Silbentrennung, gut lesbar auf iPhone, iPad, Laptop und großen Monitoren |

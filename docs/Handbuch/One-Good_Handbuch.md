@@ -28,7 +28,7 @@ Quittung verpasst? Kein Stempel ist verloren. Die nächste Quittung bringt alles
 ## Selbstscan
 - **Eine neue Karte:** Dieser Code darf offen aushängen. Jeder holt sich damit eine eigene, leere Karte.
 - **Stempel:** Jeder Code gilt genau einmal. „Nächster Code“ macht einen neuen.
-- Beim Sammler sind diese Stempel zuerst blass, also vorgemerkt. Sie zählen, sobald die Kasse seinen Karten-Code gescannt hat.
+- Beim Sammler sind diese Stempel zuerst gestrichelt, also vorgemerkt. Sie zählen, sobald die Kasse seinen Karten-Code gescannt hat.
 
 ## Wenn die Kamera nicht geht
 Unter dem Kamerabild „Geht nicht mit der Kamera?“ antippen. Dort lässt sich ein Bild mit QR-Code wählen oder ein Link einfügen.
