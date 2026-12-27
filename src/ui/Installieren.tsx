@@ -15,7 +15,7 @@ export function AlsApp() {
   const [weiter, setWeiter] = useState(false);
   useEffect(() => { const f = () => neu((x) => x + 1); hoerer.add(f); return () => void hoerer.delete(f); }, []);
   return (
-    <section><h3>OneGood als App</h3>
+    <section data-e="alsapp"><h3>OneGood als App</h3>
       {alsApp() ? <p className="hinweis">Läuft hier schon als App.</p>
         : frage ? <button type="button" className="knopf" onClick={() => { void frage?.prompt(); }}>Auf diesem Gerät installieren</button>
         : apfel() ? <ol className="schritte"><li>Diese Seite in Safari öffnen.</li><li>Unten auf „Teilen“ tippen (Quadrat mit Pfeil nach oben).</li><li>„Zum Home-Bildschirm“ wählen, dann „Hinzufügen“.</li><li>OneGood zum Ausgeben ab jetzt über das neue Symbol öffnen. Willst du dort auch sammeln, tippe in der App auf „Scannen“. Links und die Kamera des Geräts öffnen immer Safari.</li></ol>

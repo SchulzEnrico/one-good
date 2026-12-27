@@ -24,16 +24,21 @@ const auf = () => (db ??= new Promise<IDBDatabase>((ja, nein) => {
 /** Nur in der Vorschau: Sperrt der Rahmen den Speicher, gilt alles bis zum Neuladen. Die echte App meldet den Fehler. */
 const notfall = new Map<string, unknown>();
 let ohneDb = false;
+/** Rundgang (F-42): Solange er läuft, liest und schreibt die App nur diese Übungskarten. Der Wechsel geschieht in der Sperre, damit nichts vermischt wird. */
+let uebung: Map<string, unknown> | null = null;
+export const uebt = () => !!uebung;
 async function offen(): Promise<IDBDatabase | null> {
   if (ohneDb) return null;
   try { return await auf(); } catch (e) { if (!__VORSCHAU__) throw e; ohneDb = true; return null; }
 }
 async function lies<T>(k: string): Promise<T | undefined> {
+  if (uebung) return uebung.get(k) as T | undefined;
   const d = await offen();
   if (!d) return notfall.get(k) as T | undefined;
   return new Promise((ja, nein) => { const r = d.transaction('stand').objectStore('stand').get(k); r.onsuccess = () => ja(r.result as T); r.onerror = () => nein(r.error); });
 }
 async function schreib(x: Record<string, unknown>): Promise<void> {
+  if (uebung) { for (const [k, v] of Object.entries(x)) uebung.set(k, v); return; }
   const d = await offen();
   if (!d) { for (const [k, v] of Object.entries(x)) notfall.set(k, v); return; }
   return new Promise((ja, nein) => {
@@ -66,6 +71,8 @@ async function holen(): Promise<Inhalt> {
   await schreib(neu);
   return neu;
 }
+export const uebungAn = (i: Inhalt): Promise<Inhalt> => sperre(() => { uebung = new Map(Object.entries(i)); return holen(); });
+export const uebungAus = (): Promise<Inhalt> => sperre(() => { uebung = null; return holen(); });
 export const laden = (): Promise<Inhalt> => sperre(holen);
 export const aendern = (f: (b: Stempelbuch, s: Schluessel) => Promise<Stempelbuch>): Promise<Inhalt> => sperre(async () => {
   const i = await holen();
@@ -106,4 +113,4 @@ const VORGABE: Einstellungen = { ton: true, licht: 'dunkel', rolle: 'geben', sta
 export function einstellungen(): Einstellungen {
   try { return { ...VORGABE, ...JSON.parse(localStorage.getItem(MERKER) ?? '{}') }; } catch { return VORGABE; }
 }
-export function merke(e: Einstellungen) { try { localStorage.setItem(MERKER, JSON.stringify(e)); } catch { /* gilt dann nur bis zum Neuladen */ } }
+export function merke(e: Einstellungen) { if (uebung) return; try { localStorage.setItem(MERKER, JSON.stringify(e)); } catch { /* gilt dann nur bis zum Neuladen */ } }

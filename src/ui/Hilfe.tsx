@@ -87,7 +87,7 @@ const KAPITEL: Kapitel[] = [
       : <><Karte n={6} fertig={i === 2 && da} /><p className="mini__jubel">{i === 2 && da ? 'Eingelöst!' : 'Du hast einen gut!'}</p>{i < 2 && <Knopf z="einloesen" kinder="Einlösen" />}</>] },
 ];
 
-export function Hilfe({ zu, los }: { zu: () => void; /** Gleich selbst eine Karte anlegen */ los: () => void }) {
+export function Hilfe({ zu, los, rundgang }: { zu: () => void; /** F-42 */ rundgang: () => void; /** Gleich selbst eine Karte anlegen */ los: () => void }) {
   const [ort, setOrt] = useState({ k: 0, i: 0, mal: 0 });
   const [da, setDa] = useState(false);
   const [laeuft, setLaeuft] = useState(!ruhig());
@@ -162,6 +162,7 @@ export function Hilfe({ zu, los }: { zu: () => void; /** Gleich selbst eine Kart
         <div className="hilfe__satz"><p aria-live="polite">{s.text}</p>
           <button type="button" className="rund" aria-pressed={lesen} aria-label="Vorlesen" title="Vorlesen" onClick={() => { merkeHoeren(!lesen); setLesen(!lesen); }}><Icon n="laut" /></button></div>
         <p className="hilfe__punkte" aria-hidden="true">{kap.schritte.map((x, j) => <i key={x.text} className={j === ort.i ? 'ist-an' : j < ort.i ? 'war' : ''} />)}</p>
+        <button type="button" className="knopf knopf--mitte" onClick={() => { tonWecken(); rundgang(); }}><Icon n="frage" g={20} />Rundgang durch die App</button>
         <section className="hilfe__gross"><h3>Für Große: gut zu wissen</h3>
           {FRAGEN.map(([f, a]) => <details key={f}><summary>{f}</summary><p>{a}</p></details>)}</section>
       </div>} />

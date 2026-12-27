@@ -44,12 +44,12 @@ export function Sammeln({ sammlung, sammle, uhr, link, linkWeg, scan, scanWeg, k
   const da = zeig.filter((z) => rang(z.a) < 2).sort((x, y) => rang(x.a) - rang(y.a) || y.k.angelegt - x.k.angelegt), alt = zeig.filter((z) => rang(z.a) === 2);
   const offen = auf?.was === 'karte' ? sammlung.karten.find((k) => k.id === auf.fund.id) : undefined;
   // Kein eigener Baustein: siehe main.tsx
-  const liste = (l: typeof zeig) => <ul className="stapel">{l.map(({ k, a }) => <li key={k.id} className={a.voll && rang(a) === 0 ? 'ist-voll' : ''}><button type="button" className="griff" aria-label={`${k.titel} von ${k.name}: ${Math.min(a.punkte, a.ziel)} von ${a.ziel} Stempeln. Öffnen`} onClick={() => setAuf({ was: 'karte', fund: { id: k.id, was: 'da', vorher: a.punkte } })}><Stempelkarte v={{ name: k.titel, symbol: k.symbol, farbe: k.farbe }} n={a.ziel} punkte={punkte(k, a.punkte)} praemie={a.praemie} wer={k.name} fertig={a.fertig} abgelaufen={a.abgelaufen} bis={a.bis} /><span className="griff__wo">{a.fertig ? `Eingelöst am ${datum(a.fertig.am)}` : `Einlösen bei: ${wo(k)}`}</span></button></li>)}</ul>;
+  const liste = (l: typeof zeig) => <ul className="stapel">{l.map(({ k, a }) => <li key={k.id} className={a.voll && rang(a) === 0 ? 'ist-voll' : ''}><button type="button" className="griff" data-e="skarte" aria-label={`${k.titel} von ${k.name}: ${Math.min(a.punkte, a.ziel)} von ${a.ziel} Stempeln. Öffnen`} onClick={() => setAuf({ was: 'karte', fund: { id: k.id, was: 'da', vorher: a.punkte } })}><Stempelkarte v={{ name: k.titel, symbol: k.symbol, farbe: k.farbe }} n={a.ziel} punkte={punkte(k, a.punkte)} praemie={a.praemie} wer={k.name} fertig={a.fertig} abgelaufen={a.abgelaufen} bis={a.bis} /><span className="griff__wo">{a.fertig ? `Eingelöst am ${datum(a.fertig.am)}` : `Einlösen bei: ${wo(k)}`}</span></button></li>)}</ul>;
   return (
     <>
       <main className={zeig.length ? 'heim' : 'start'}>
         {!zeig.length && <><span className="marke marke--gross"><Marke /></span><p className="start__satz">Hol dir deine erste Karte.</p></>}
-        <div className={zeig.length ? 'dock dock--scan' : 'start__scan'}><button type="button" className="los los--scan" onClick={() => { tonWecken(); setAuf({ was: 'scan' }); }}><Icon n="scan" g={26} />Scannen</button><button type="button" className="knopf" onClick={() => void einfuegen()}><Icon n="einfuegen" g={20} />Link einfügen</button></div>
+        <div className={zeig.length ? 'dock dock--scan' : 'start__scan'}><button type="button" className="los los--scan" data-e="sscannen" onClick={() => { tonWecken(); setAuf({ was: 'scan' }); }}><Icon n="scan" g={26} />Scannen</button><button type="button" className="knopf" data-e="einfuegen" onClick={() => void einfuegen()}><Icon n="einfuegen" g={20} />Link einfügen</button></div>
         <p className="fehler" role="alert">{fehler}</p>
         {!zeig.length && <p className="hinweis">Scanne den Code, den man dir zeigt, oder tippe auf den Link in deiner Nachricht. Ein Name wird nicht verlangt.</p>}
         {apfel() && alsApp() && <p className="hinweis hinweis--mitte hinweis--eng hinweis--luft">Mit „Scannen“ kommen Karten und Stempel in diese App. Links aus Nachrichten öffnen sich in Safari.</p>}
@@ -97,8 +97,8 @@ function Karte({ k, fund, uhr, sammle, zu, scannen, oeffne }: { k: SammelKarte; 
   const [code, codeFehler] = useCode(async () => (gilt ? alsText({ t: 'k', x: await zeigeCode(k, Date.now()) }) : ''), gilt, 15_000);
   const auf = alle(k.regeln, 'aufgabe');
   return (
-    <Fenster titel={k.titel} zu={zu} klasse="fenster--blick" fuss={gilt && a.voll ? <div className="fuss--schluss"><button type="button" className="los" onClick={() => void abschliessen()}><Bild s="haken" />Hab ich bekommen</button><p className="fuss__text">Erst antippen, wenn du deine Prämie hast.</p></div> : undefined} kinder={<div className={`blick${gilt && a.voll ? ' blick--voll' : ''}${!gilt ? '' : code.length > 500 ? ' blick--code' : ' blick--zeigen'}`} style={farbStil(k.farbe)}>
-      <div className="blick__karte" ref={feld}><Stempelkarte v={{ name: k.titel, symbol: k.symbol, farbe: k.farbe }} n={a.ziel} punkte={punkte(k, sicht)} neuAb={neuAb} praemie={a.praemie} wer={k.name} fertig={schluss ? a.fertig : undefined} abgelaufen={a.abgelaufen} bis={a.bis} />
+    <Fenster titel={k.titel} zu={zu} klasse="fenster--blick" fuss={gilt && a.voll ? <div className="fuss--schluss"><button type="button" className="los" data-e="bekommen" onClick={() => void abschliessen()}><Bild s="haken" />Hab ich bekommen</button><p className="fuss__text">Erst antippen, wenn du deine Prämie hast.</p></div> : undefined} kinder={<div className={`blick${gilt && a.voll ? ' blick--voll' : ''}${!gilt ? '' : code.length > 500 ? ' blick--code' : ' blick--zeigen'}`} style={farbStil(k.farbe)}>
+      <div className="blick__karte" data-e="skartegross" ref={feld}><Stempelkarte v={{ name: k.titel, symbol: k.symbol, farbe: k.farbe }} n={a.ziel} punkte={punkte(k, sicht)} neuAb={neuAb} praemie={a.praemie} wer={k.name} fertig={schluss ? a.fertig : undefined} abgelaufen={a.abgelaufen} bis={a.bis} />
         {gilt && <p className="hinweis hinweis--mitte hinweis--eng">Einlösen bei: <b>{wo(k)}</b></p>}
         {a.vorgemerkt > 0 && gilt && <p className="hinweis hinweis--mitte hinweis--eng">{a.vorgemerkt === 1 ? 'Ein Stempel wird' : `${a.vorgemerkt} Stempel werden`} beim Einlösen geprüft.</p>}
         {k.abgelehnt && <p className="hinweis hinweis--mitte hinweis--eng">{k.abgelehnt === 1 ? 'Ein Code war' : `${k.abgelehnt} Codes waren`} schon benutzt oder gehört zu einer anderen Karte.</p>}
@@ -108,16 +108,16 @@ function Karte({ k, fund, uhr, sammle, zu, scannen, oeffne }: { k: SammelKarte; 
         {a.fertig ? <p className="jubel" style={{ visibility: schluss ? undefined : 'hidden' }}><b>Eingelöst!</b>{a.praemie}</p> : a.abgelaufen ? <p className="jubel"><b>Zu spät.</b>Diese Karte war bis {datum(a.bis, true)} gültig.</p> : <>
           {a.voll && <p className="jubel"><b>Du hast einen gut!</b></p>}
           {!a.voll && <h3 className="qr__titel">Dein Karten-Code</h3>}
-          {codeFehler ? <p className="fehler">{codeFehler}</p> : code && <QrFolge text={code} name="Dein Karten-Code" hinweis="Zeig ihn zum Einlösen. Er wechselt von selbst, ein Bildschirmfoto nützt niemandem." />}
-          {a.voll ? <button type="button" className="knopf knopf--still knopf--mitte" onClick={scannen}><Icon n="scan" g={20} />Stempel scannen</button>
-            : <button type="button" className="los" onClick={scannen}><Icon n="scan" g={24} />Stempel scannen</button>}</>}
+          {codeFehler ? <p className="fehler">{codeFehler}</p> : code && <div data-e="kartencode"><QrFolge text={code} name="Dein Karten-Code" hinweis="Zeig ihn zum Einlösen. Er wechselt von selbst, ein Bildschirmfoto nützt niemandem." /></div>}
+          {a.voll ? <button type="button" className="knopf knopf--still knopf--mitte" data-e="stempelholen" onClick={scannen}><Icon n="scan" g={20} />Stempel scannen</button>
+            : <button type="button" className="los" data-e="stempelholen" onClick={scannen}><Icon n="scan" g={24} />Stempel scannen</button>}</>}
         {!gilt && k.geholt && <button type="button" className="los" onClick={() => { let id = ''; void sammle(async (s) => { const [n, x] = await neueRunde(s, k.id, Date.now()); id = x; return n; }).then(() => oeffne(id), (e) => setFehler(fehlerText(e))); }}>Neue Runde</button>}
         {!gilt && !k.geholt && <button type="button" className="los" onClick={scannen}><Icon n="scan" g={24} />Nächste Karte scannen</button>}
         {!!k.selbst && a.fertig && <button type="button" className="knopf knopf--still knopf--mitte" onClick={() => { setFehler(''); void sammle((s) => bekommen(s, k.id, false, Date.now())).catch((e) => setFehler(fehlerText(e))); }}><Icon n="zurueck" g={20} />Doch nicht bekommen</button>}
         <p className="fehler" role="alert">{fehler}</p>
-        {gilt && auf.length > 0 && <section className="dafuer"><h3>Dafür gibt es Stempel</h3><ul>{auf.map((x) => <li key={x.id}><span>{x.name}</span><b>{x.punkte}</b></li>)}</ul></section>}
+        {gilt && auf.length > 0 && <section className="dafuer" data-e="dafuer"><h3>Dafür gibt es Stempel</h3><ul>{auf.map((x) => <li key={x.id}><span>{x.name}</span><b>{x.punkte}</b></li>)}</ul></section>}
         {frage ? <div className="frage"><p>{gilt ? 'Karte mit allen Stempeln von diesem Handy löschen?' : 'Karte von diesem Handy löschen?'} Das lässt sich nicht rückgängig machen.</p><div className="leiste"><button type="button" autoFocus onClick={() => setFrage(false)}>Behalten</button><button type="button" className="ist-rot" onClick={() => void sammle((s) => wegwerfen(s, k.id)).then(zu, (e) => setFehler(fehlerText(e)))}>Löschen</button></div></div>
-          : <button type="button" className="knopf knopf--rot knopf--luft knopf--mitte" onClick={() => setFrage(true)}><Icon n="eimer" g={20} />Karte löschen</button>}
+          : <button type="button" className="knopf knopf--rot knopf--luft knopf--mitte" data-e="sloeschen" onClick={() => setFrage(true)}><Icon n="eimer" g={20} />Karte löschen</button>}
       </div>
     </div>} />
   );

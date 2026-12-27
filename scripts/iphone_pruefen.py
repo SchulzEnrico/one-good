@@ -64,6 +64,18 @@ try:
     tippe('Stempel geben'); fenster('Stempel geben'); tippe('Schließen')
     js("document.querySelector('.stapel .griff').click()"); warte(700); tippe('Weglegen')
     js("document.querySelector('.weg').open=true"); tippe('löschen'); fenster('Karte löschen', True); tippe('Behalten')
+    # Rundgang (F-42): Tafel und Rahmen liegen auch in WebKit über dem offenen Fenster
+    js("location.hash='#rundgang'"); warte(1500); s = 0; schlecht = []; bereiche = set()
+    for _ in range(500):
+        m = js("const t=document.querySelector('.tour__tafel');if(!t)return null;const r=t.getBoundingClientRect(),b=t.querySelector('.leiste button:last-child'),q=b.getBoundingClientRect(),o=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return {t:t.querySelector('header p').innerText,oben:b.contains(o),da:r.top>=0&&r.bottom<=innerHeight,zu:b.getAttribute('aria-disabled')==='true'}")
+        if m and 'Geschafft' in m['t']: break
+        if not m or m['zu']: warte(200); continue
+        s += 1; bereiche.add(m['t'])
+        if not (m['oben'] and m['da']): schlecht.append(m['t'])
+        if s in (20, 36, 60): bild(f'Rundgang_{s}')
+        js("document.querySelector('.tour__tafel .leiste button:last-child').click()"); warte(120)
+    ist('Rundgang: alle Bereiche', len(bereiche) == 12, f'{len(bereiche)} Bereiche, {s} Schritte'); ist('Rundgang: Tafel liegt oben und ist antippbar', not schlecht, str(schlecht[:3]))
+    js("document.querySelector('.tour__tafel .leiste button:last-child')?.click()"); warte(700); ist('Rundgang endet mit den echten Karten', js("return !document.querySelector('.tour')&&document.querySelectorAll('.stapel li').length") == 6)
 finally:
     srv.terminate()
 print('\nAlles in Ordnung.' if not fehler else f'\n{len(fehler)} Fehler'); sys.stdout.flush(); os._exit(bool(fehler))

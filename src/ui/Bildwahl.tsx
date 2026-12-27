@@ -41,7 +41,7 @@ export function Bildwahl({ wert, setze }: { wert: string; setze: (k: string) => 
     e.preventDefault(); z?.focus();
   };
   return (
-    <section><h3>Stempelbild: {SYMBOLE[wert]?.name ?? 'Stern'}</h3>
+    <section data-e="bildwahl"><h3>Stempelbild: {SYMBOLE[wert]?.name ?? 'Stern'}</h3>
       <div className="paar bilder__kopf">
         <label className="eingabe">Suchen<input type="search" placeholder="zum Beispiel Eis oder Hund" value={suche} onChange={(e) => setSuche(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && suche) { e.preventDefault(); e.stopPropagation(); setSuche(''); } }} /></label>
         <label className="eingabe">Bereich<select value={bereich} onChange={(e) => setBereich(e.target.value)}><option value="">Alle ({ANZAHL})</option>{AUSWAHL.map(([g, l]) => <option key={g} value={g}>{g} ({Object.keys(l).length})</option>)}</select></label>

@@ -87,7 +87,7 @@ Entschieden am 27.12.2026 im Doc „OneGood – Links in der App und Doppelscann
 | --- | --- | --- | --- |
 | F-30 | Übersicht aller Karten | Stand, Prämie, Gültigkeit und Einlösestelle auf einen Blick | fertig (OG02) |
 | F-31 | Gedruckte Karte | Druckseite mit QR-Code, auch als Papierarmband. Hinweis „kopierbar, nur für kleine Prämien“ Groß in A5 (F-82), als Scheckkarte (85 × 55 mm) oder Armband (25 × 250 mm, A4 quer). Fester Code, gültig ist nur der letzte: Bei Verlust macht „Neuen Code machen“ den alten ungültig | fertig (OG08), echter Druck offen |
-| F-32 | Festes Code-Bild für die Uhr | Bild speichern, gleicher Hinweis wie F-31 | fertig (OG08), Uhr offen |
+| F-32 | Festes Code-Bild für die Uhr | Bild speichern, gleicher Hinweis wie F-31 | fertig (OG08). Kein Test auf der Uhr: Enrico will dort kein Bild, sondern eine App (F-83) |
 | F-68 | Karte und Stempel per Nachricht schicken (Enrico, 26.12.2026) | An der Karte: „Aufs Handy“ › „Per Nachricht schicken“ über die Teilen-Funktion des Geräts. Der Empfänger tippt nur auf den Link, kein Kopieren und Einfügen | fertig (OG05), auf zwei Handys bestätigt, seit 0.6.0 vereinfacht |
 | F-69 | Ein Code für alles, einmal scannen (Enrico, 26.12.2026: „umständlich und überhaupt nicht intuitiv“) | Karte, Stempel und Abschluss-Stempel stecken in einem Code. Keine getrennte Quittung mehr. „Stempel geben“ bringt neuen Kunden die Karte gleich mit | fertig (OG05), echte Handys offen |
 | F-70 | Handstempel antippen (Enrico, 26.12.2026: „wie geht das Stempeln?“) | Eine Aufgabe: stempelt direkt. Mehrere: Die Aufgaben heben sich hervor. Text: „Tippe an, was geschafft ist.“ | fertig (OG05) |
@@ -102,7 +102,7 @@ Entschieden am 27.12.2026 im Doc „OneGood – Links in der App und Doppelscann
 | --- | --- | --- | --- |
 | F-40 | Sicherungsdatei mit Passwort | Sichern und Zurückspielen für beide Rollen, verschlüsselt | fertig (OG01) |
 | F-41 | Hinweis auf den Home-Bildschirm | iPhone-Nutzer sehen, wie es geht und warum es nötig ist | fertig (OG02): Einstellungen und Hinweis unter „Sammeln“ |
-| F-42 | Tour und Hilfe mit Klick-Erklärung | Alle Bereiche abgedeckt | teilweise: Hilfe mit Trickfilmen fertig (F-47), Klick-Erklärung offen |
+| F-42 | Tour und Hilfe mit Klick-Erklärung | Alle Bereiche abgedeckt. Gebaut: „Rundgang durch die App“ unter „So geht’s“ und über die Adresse mit #rundgang. 12 Bereiche in der echten Oberfläche, jedes Teil mit Rahmen und kurzem Text. „Weiter“ geht alles durch, Antippen erklärt statt auszulösen, „Ausprobieren“ und „Öffnen“ tun es wirklich. Läuft nur mit Übungskarten im Arbeitsspeicher, echte Karten bleiben unberührt. Neue Knöpfe brauchen einen Text in `src/ui/erklaer.ts`, sonst meldet es der Test | fertig (OG10), echte Geräte offen. Trickfilme: F-47 |
 | F-43 | Benutzerhandbuch | Von Claude bei jeder Funktion mitgepflegt | teilweise: für den gebauten Umfang fertig |
 | F-44 | App über das Online-Portfolio aufs Handy (Enrico, 26.12.2026) | Mindestens zwei Smartphones holen OneGood über schulzenrico.github.io und legen es auf den Home-Bildschirm | teilweise: App ist vorbereitet, inklusive QR-Code für weitere Handys. Online seit 26.12.2026, auf dem iPhone installiert. Offen: zweites Handy, Knopf im Portfolio (Text in docs/Austausch/One-Good_an_Portfolio.md) |
 | F-45 | Werkbank auf dem Mac (Enrico, 26.12.2026) | Per Doppelklick auf localhost: Ausgeber und Sammler nebeneinander, mit Beispielen, Größen, dunkel und hell, um am Design zu arbeiten | fertig (OG02) |
@@ -137,6 +137,7 @@ Entschieden am 27.12.2026 im Doc „OneGood – Links in der App und Doppelscann
 | F-61 | Englische Fassung mit Erklärung des Wortspiels. Kurzbeschreibung und Zeichen gibt es schon (OG04) | später |
 | F-62 | Mehrere Läden mit einer Karte | später |
 | F-63 | Store-App: Smartwatch mit wechselndem Code, NFC, sicherer Schlüsselspeicher | später |
+| F-83 | App für die Apple Watch, die die QR-Codes aller Karten zeigt (Enrico, 27.12.2026: „Ich will dort kein Bild“) | wartet auf Enricos Entscheidung für den Store. Die Uhr öffnet keine Web-Apps, nötig ist eine echte App mit iPhone-Teil, also der erste Teil von F-63. Kostenlos nur zum Testen auf eigenen Geräten, je 7 Tage. Zum Verteilen 99 US-Dollar im Jahr. Doc dazu erst, wenn es so weit ist |
 | F-64 | Freischaltung ohne Server: unterschriebener Code mit sichtbarem Namen, Prüfung auf dem Gerät, wandert mit der Sicherung | vor dem Verkauf |
 | F-65 | „Kind hinzufügen“: Code von Eltern oder Großeltern, bis zu 10 Kinder. Karten tragen „Kinderkarte“ und den Namen aus der Freischaltung, ohne Kasse und ohne Code zum Aushängen. Keine Kaufaufforderung im Kinderbereich | vor dem Verkauf |
 | F-66 | Grenzen für Erwachsene ohne Freischaltung (erste eigene Karte gratis), Laden-Freischaltung mit Laufzeit und Testzeit | vor dem Verkauf |

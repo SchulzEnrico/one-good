@@ -1,9 +1,20 @@
 # OneGood: Handbuch
 
-Stand: OG08, 27.12.2026, Fassung 0.9.0. Beschrieben ist nur, was es schon gibt.
+Stand: OG10, 27.12.2026, Fassung 0.11.0. Beschrieben ist nur, was es schon gibt.
 
 ## So geht’s: Hilfe mit Trickfilmen
 Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen Anlegen, Stempeln, die Karte aufs andere Handy holen, Stempel im Laden und Einlösen. „Zurück“, „Anhalten“ und „Weiter“ steuern den Film. Eine Stimme liest jeden Satz vor, auch ohne Internet. Der Lautsprecher neben dem Satz schaltet sie aus und wieder ein, OneGood merkt sich die Wahl. Steht der Ton in den Einstellungen auf „aus“, bleibt die Stimme beim Öffnen still. Darunter stehen Antworten für Erwachsene. Direkt aufrufen: https://schulzenrico.github.io/one-good/#hilfe
+
+## Rundgang durch die App
+Fragezeichen oben, dann „Rundgang durch die App“. Er führt durch 12 Bereiche der echten Oberfläche.
+
+- **„Weiter“** geht jedes Teil der Reihe nach durch, **„Nächster Bereich“** springt weiter.
+- **Antippen** erklärt einen Knopf oder ein Feld, ohne es auszulösen.
+- **„Öffnen“** und **„Ausprobieren“** oben rechts in der Tafel führen es wirklich aus.
+- Du siehst nur Übungskarten. Deine echten Karten bleiben unberührt und sind nach dem Rundgang wieder da.
+- Ende: das X in der Tafel oder Escape. Mit den Pfeiltasten geht es vor und zurück.
+
+Direkt aufrufen: https://schulzenrico.github.io/one-good/#rundgang
 
 ## Aufs Handy holen
 1. https://schulzenrico.github.io/one-good/ auf dem Handy öffnen, sobald OneGood online ist.

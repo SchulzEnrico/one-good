@@ -159,3 +159,13 @@ button:disabled, [aria-disabled='true'] { opacity: .4; cursor: default; }
 .druck { display: none; }
 @media print { html, body { background: #fff !important; height: auto !important; overflow: visible !important; } body > :not(.druck) { display: none !important; } .druck { display: block; } .druck img { display: block; max-width: none; } }
 .mehr .leiste + .hinweis--eng { margin-top: 14px; } .druckfeld .los { margin: 0; }
+
+/* ---- Rundgang (F-42) ---- */
+.tour__rahmen { position: fixed; z-index: 60; left: 0; top: 0; pointer-events: none; opacity: 0; outline: 3px solid var(--akz); box-shadow: 0 0 0 200vmax rgba(5,5,10,.5); }
+.tour__tafel { position: fixed; z-index: 61; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom), var(--fuss, 0px) + 8px); width: min(560px, calc(100% - 20px)); max-height: 56dvh; margin: auto; padding: 14px 16px 16px; overflow: hidden auto; overscroll-behavior: contain; border: 1px solid var(--linie); border-radius: 24px; background: linear-gradient(160deg, var(--oben), var(--unten)); color: var(--text); box-shadow: 0 10px 34px rgba(0,0,0,.6); text-align: left; }
+.tour__tafel.ist-oben { bottom: auto; top: max(12px, env(safe-area-inset-top) + var(--weich, 0px), var(--kopf, 0px) + 8px); }
+.tour__tafel header { display: flex; align-items: center; gap: 12px; } .tour__tafel header p { flex: 1; margin: 0; font-weight: 700; line-height: 1.2; color: var(--stark); } .tour__tafel header small { display: block; margin-top: 2px; font-weight: 500; font-size: 14px; color: var(--leise); }
+.tour__tu { flex: none; min-height: 46px; } .tour__text { min-height: 5.6em; padding: 12px 2px 0; } .tour__text h3 { margin: 0 0 4px; font-size: 20px; line-height: 1.2; color: var(--stark); } .tour__text p { margin: 0; font-size: 17px; line-height: 1.4; text-wrap: pretty; } .tour__text .tour__nichts { margin-top: 8px; font-size: 15px; color: var(--leise); }
+.tour__tafel .leiste button { flex: 1 1 0; } @media (max-width: 480px) { .tour__tafel .leiste button { flex-direction: column; gap: 3px; font-size: 14px; min-height: 58px; padding: 6px 2px; } }
+.im-rundgang .rad__band { overflow: hidden; } .im-rundgang .rad { touch-action: pan-y; } .im-rundgang [data-e] { cursor: help; } .im-rundgang :is(main, .fenster__leib)::after { content: ''; display: block; height: 260px; }
+@media (max-height: 640px) { .tour__tafel { padding: 10px 12px; } .tour__text { min-height: 0; padding-top: 8px; } .tour__text h3 { font-size: 17px; } .tour__text p { font-size: 15px; line-height: 1.3; } .tour__tafel .leiste { margin-top: 10px; } .tour__tafel .leiste button { min-height: 50px; } }

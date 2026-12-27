@@ -138,16 +138,16 @@ export function Druck({ karte, v, s, wer, tue, zu }: { karte: string; v: Vorlage
   };
   const app = apfel() && alsApp();
   return <Fenster titel="Drucken" zu={zu} klasse="fenster--schmal" kinder={<div className="druckfeld">
-    <Rad name="Was soll es sein?" wert={art} wahl={[['gross', 'Groß (A5)'], ['karte', 'Klein'], ['band', 'Armband'], ['uhr', 'Bild für die Uhr']]} setze={setArt} />
-    {bildUrl && <img className={`druckbild druckbild--${art}`} src={bildUrl} alt={`Vorschau: ${v.name}`} />}
+    <Rad e="druckart" name="Was soll es sein?" wert={art} wahl={[['gross', 'Groß (A5)'], ['karte', 'Klein'], ['band', 'Armband'], ['uhr', 'Bild für die Uhr']]} setze={setArt} />
+    {bildUrl && <img data-e="druckbild" className={`druckbild druckbild--${art}`} src={bildUrl} alt={`Vorschau: ${v.name}`} />}
     <p className="hinweis hinweis--mitte hinweis--eng">{{ gross: 'Ein halbes A4-Blatt, zum Beispiel für den Kühlschrank. An der Linie durchschneiden. Die Felder kannst du von Hand abhaken.', karte: 'So groß wie eine Scheckkarte, für die Geldbörse. An der Linie ausschneiden. Die Felder kannst du von Hand abhaken.', band: '25 cm lang, auf A4 quer. Ausschneiden und am Ende zusammenkleben.', uhr: 'Als Bild speichern und auf der Uhr als Foto zeigen.' }[art]}</p>
-    {app || art === 'uhr' ? <button type="button" className="los" disabled={!datei} onClick={() => void teilen()}><Icon n={art === 'uhr' ? 'bild' : 'drucker'} g={20} />{art === 'uhr' ? 'Bild sichern' : 'Drucken oder sichern'}</button>
-      : <div className="leiste"><button type="button" className="ist-haupt" disabled={!bildUrl} onClick={() => drucke(bildUrl, art)}><Icon n="drucker" g={20} />Drucken</button><button type="button" disabled={!datei} onClick={() => void teilen()}><Icon n="bild" g={20} />PDF sichern</button></div>}
+    {app || art === 'uhr' ? <button type="button" className="los" data-e="druckstart" disabled={!datei} onClick={() => void teilen()}><Icon n={art === 'uhr' ? 'bild' : 'drucker'} g={20} />{art === 'uhr' ? 'Bild sichern' : 'Drucken oder sichern'}</button>
+      : <div className="leiste" data-e="druckstart"><button type="button" className="ist-haupt" disabled={!bildUrl} onClick={() => drucke(bildUrl, art)}><Icon n="drucker" g={20} />Drucken</button><button type="button" disabled={!datei} onClick={() => void teilen()}><Icon n="bild" g={20} />PDF sichern</button></div>}
     <p className="meldung" role="status">{m}</p>
     <p className="hinweis"><b>Kopierbar, nur für kleine Prämien.</b> Wer ein Foto davon hat, kann die Karte zeigen. Eingelöst wird sie trotzdem nur einmal.</p>
     <p className="hinweis">Zum Stempeln und Einlösen tippst du auf „Scannen“ und hältst dein Handy vor den Code.</p>
     {frage ? <div className="frage"><p>Neuen Code machen? Alles, was mit dem alten Code gedruckt ist, gilt dann nicht mehr. Die Stempel bleiben.</p><div className="leiste"><button type="button" autoFocus onClick={() => setFrage(false)}>Abbrechen</button><button type="button" className="ist-haupt" onClick={() => void neu().then(() => { setFrage(false); melde('Neuer Code ist da'); })}>Neuer Code</button></div></div>
-      : <button type="button" className="knopf knopf--still knopf--mitte" onClick={() => setFrage(true)}>Karte verloren? Neuen Code machen</button>}
+      : <button type="button" className="knopf knopf--still knopf--mitte" data-e="druckneu" onClick={() => setFrage(true)}>Karte verloren? Neuen Code machen</button>}
     <p className="fehler" role="alert">{fehler}</p>
   </div>} />;
 }

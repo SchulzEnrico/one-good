@@ -23,7 +23,7 @@ export function Fenster({ titel, zu, kinder, fuss, klasse = '' }: { titel: strin
   useEffect(() => { const d = el.current!; if (!d.open) d.showModal(); d.querySelector<HTMLElement>('.fenster__zu')?.focus({ preventScroll: true }); }, []);
   return (
     <dialog ref={el} className={`fenster ${klasse}`} aria-label={titel} onCancel={(e) => { e.preventDefault(); zu(); }}>
-      <header className="fenster__kopf"><button type="button" className="rund fenster__zu" onClick={zu} aria-label="Schließen"><Icon n="x" /></button><h2>{titel}</h2></header>
+      <header className="fenster__kopf"><button type="button" className="rund fenster__zu" data-e="zu" onClick={zu} aria-label="Schließen"><Icon n="x" /></button><h2>{titel}</h2></header>
       <div className="fenster__leib">{kinder}</div>
       {fuss && <footer className="fenster__fuss">{fuss}</footer>}
     </dialog>

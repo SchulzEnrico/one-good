@@ -4,7 +4,7 @@ import * as B from '../model/buch';
 import { bilder, fuerNachricht, schreibe, type Nachricht } from '../model/nachricht';
 import { qrPath } from '../model/qr';
 import type { Stand } from '../model/stand';
-import { laden, PLATZ } from '../speicher';
+import { laden, PLATZ, uebt } from '../speicher';
 import type { Tue } from './Blick';
 import { Icon } from './deko';
 import { fehlerText, useMeldung } from './teile';
@@ -55,7 +55,7 @@ const GETEILT = 'onegood.geteilt';
 const geteilte = (): string[] => { try { return JSON.parse(localStorage.getItem(GETEILT) ?? '[]') as string[]; } catch { return []; } };
 /** Liegt die Karte auch auf einem anderen Handy? Dann erscheint nach jedem Stempel gleich der Code. Nur auf diesem Gerät gemerkt. */
 export const istGeteilt = (karte: string) => geteilte().includes(karte);
-export const merkeGeteilt = (karte: string) => { try { if (!istGeteilt(karte)) localStorage.setItem(GETEILT, JSON.stringify([...geteilte(), karte].slice(-500))); } catch { /* ohne Speicher geht es auch */ } };
+export const merkeGeteilt = (karte: string) => { try { if (!uebt() && !istGeteilt(karte)) localStorage.setItem(GETEILT, JSON.stringify([...geteilte(), karte].slice(-500))); } catch { /* ohne Speicher geht es auch */ } };
 /** F-69: ein Code für alles. Einmal scannen oder den Link antippen, und die Karte ist mit allen Stempeln da. */
 export function Geben({ karte, titel, s, nein, tue }: { karte: string; titel: string; s: Stand; nein?: string[]; tue: Tue }) {
   const [text, fehler] = useCode(async () => { const i = await laden(); return alsText({ t: 'e', x: await B.einladung(i.buch, i.schluessel, { karte }, Date.now(), nein) }); }, `${karte} ${s.punkte} ${!!s.abgeschlossen} ${s.pubs.length}`);

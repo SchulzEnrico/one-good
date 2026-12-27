@@ -24,7 +24,7 @@ let seite = 0;
 addEventListener('wheel', (e) => { if (!(e.target instanceof Element && e.target.closest('.rad__band')) || e.timeStamp - seite < 350) seite = e.timeStamp; }, { capture: true, passive: true });
 
 /** Wischen, Antippen, Mausrad oder Pfeiltasten. Antippen geht nach dem letzten Wert wieder zum ersten. */
-export function Rad<T extends string>({ name, wert, wahl, setze }: { name: string; wert: T; wahl: [T, string][]; setze: (x: T) => void }) {
+export function Rad<T extends string>({ name, wert, wahl, setze, e }: { /** Schlüssel für den Rundgang (erklaer.ts) */ e?: string; name: string; wert: T; wahl: [T, string][]; setze: (x: T) => void }) {
   const band = useRef<HTMLSpanElement>(null);
   const i = Math.max(0, wahl.findIndex((w) => w[0] === wert)), n = wahl.length;
   const bei = useRef(i);
@@ -72,7 +72,7 @@ export function Rad<T extends string>({ name, wert, wahl, setze }: { name: strin
     if (r) { e.preventDefault(); geh(bei.current + r, false); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); weiter(); }
   };
   return (
-    <div className="rad-feld">
+    <div className="rad-feld" data-e={e}>
       <span className="rad-name" aria-hidden="true">{name}</span>
       <div role="button" tabIndex={0} className="rad" aria-label={`${name}: ${wahl[i][1]}. Weiterschalten, ${i + 1} von ${n}`} onClick={weiter} onKeyDown={taste}>
         <span ref={band} className="rad__band" aria-hidden="true">{wahl.map((w) => <span key={w[0]} className="rad__wert">{w[1]}</span>)}</span>

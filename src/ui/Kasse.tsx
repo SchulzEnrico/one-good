@@ -34,13 +34,13 @@ export function Selbstscan({ vorlagen, zu }: { vorlagen: Vorlage[]; zu: () => vo
   }, `${was} ${v?.id} ${was === 'stempel' ? `${punkte} ${nr}` : ''}`);
   return (
     <Fenster titel="Stempel geben" zu={zu} klasse="fenster--schmal" kinder={!v ? <p className="hinweis hinweis--mitte">Lege zuerst eine Karte an.</p> : <div className="selbst" style={farbStil(v.farbe)}>
-      <div><h3 className="qr__titel">{v.name}: {was === 'holen' ? 'die Karte' : punkte * faktor === 1 ? '1 Stempel' : `${punkte * faktor} Stempel`}</h3>
+      <div data-e="selbstcode"><h3 className="qr__titel">{v.name}: {was === 'holen' ? 'die Karte' : punkte * faktor === 1 ? '1 Stempel' : `${punkte * faktor} Stempel`}</h3>
       {fehler ? <p className="fehler">{fehler}</p> : text && <QrFolge key={text} text={text} name={was === 'holen' ? 'Karte holen' : 'Stempel'} teilen={was === 'holen' ? `Eine Stempelkarte für dich: „${v.name}“. Antippen und holen:` : `${punkte * faktor === 1 ? 'Ein Stempel' : `${punkte * faktor} Stempel`} für deine Karte „${v.name}“. Antippen und sammeln:`} hinweis={was === 'holen' ? 'Dieser Code darf offen aushängen. Jeder holt sich damit eine eigene, leere Karte.' : 'Einmal mit der Kamera scannen, und der Stempel ist da. Wer die Karte noch nicht hat, bekommt sie gleich dazu. Der Code gilt genau einmal.'} />}
       </div>
-      {was === 'stempel' && <button type="button" className="los" onClick={() => setNr(nr + 1)}>Nächster Code</button>}
-      {vorlagen.length > 1 && <div className="muster" role="group" aria-label="Karte">{vorlagen.map((x) => <button type="button" key={x.id} aria-pressed={x.id === v.id} style={farbStil(x.farbe)} onClick={() => { setId(x.id); setPunkte(alle(x.regeln, 'aufgabe')[0]?.punkte ?? 1); }}><Bild s={x.symbol} />{x.name}</button>)}</div>}
-      <Rad name="Der Code gibt" wert={was} wahl={[['stempel', 'Stempel'], ['holen', 'nur die Karte']]} setze={setWas} />
-      {was === 'stempel' && <section><h3>Wie viele Stempel?</h3><Zaehler name="Stempel je Code" wert={punkte} von={1} bis={50} setze={setPunkte} />{faktor > 1 && <p className="hinweis">Gerade läuft eine Aktion: Der Code gibt {punkte * faktor} Stempel.</p>}</section>}
+      {was === 'stempel' && <button type="button" className="los" data-e="naechster" onClick={() => setNr(nr + 1)}>Nächster Code</button>}
+      {vorlagen.length > 1 && <div className="muster" data-e="selbstkarte" role="group" aria-label="Karte">{vorlagen.map((x) => <button type="button" key={x.id} aria-pressed={x.id === v.id} style={farbStil(x.farbe)} onClick={() => { setId(x.id); setPunkte(alle(x.regeln, 'aufgabe')[0]?.punkte ?? 1); }}><Bild s={x.symbol} />{x.name}</button>)}</div>}
+      <Rad e="selbstart" name="Der Code gibt" wert={was} wahl={[['stempel', 'Stempel'], ['holen', 'nur die Karte']]} setze={setWas} />
+      {was === 'stempel' && <section data-e="selbstzahl"><h3>Wie viele Stempel?</h3><Zaehler name="Stempel je Code" wert={punkte} von={1} bis={50} setze={setPunkte} />{faktor > 1 && <p className="hinweis">Gerade läuft eine Aktion: Der Code gibt {punkte * faktor} Stempel.</p>}</section>}
       <p className="hinweis hinweis--mitte hinweis--eng">Karten mit Namen stempelst du direkt in der Karte.</p>
     </div>} />
   );

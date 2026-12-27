@@ -53,7 +53,7 @@ export function Geraete({ buch, ich, tue, zu, start }: { buch: Stempelbuch; ich:
     await tue(async (b, s) => { const [n, x] = await G.aufnehmen(b, s, m.x, Date.now(), koppelt); e = x; return n; });
     geh(dann(e));
   };
-  const nameFeld = <label className="eingabe">Name des Geräts in deiner Hand<input value={name} maxLength={30} placeholder="Zum Beispiel Mamas Handy" onChange={(x) => setName(x.target.value)} onBlur={() => { if (a.z === 'liste' && andere.length) void mach(benenne); }} /></label>;
+  const nameFeld = <label className="eingabe" data-e="geraetename">Name des Geräts in deiner Hand<input value={name} maxLength={30} placeholder="Zum Beispiel Mamas Handy" onChange={(x) => setName(x.target.value)} onBlur={() => { if (a.z === 'liste' && andere.length) void mach(benenne); }} /></label>;
   const zurueck = (x: Ansicht = { z: 'liste' }, was = 'Zurück') => <button type="button" onClick={() => geh(x)}>{was}</button>;
   const Schritt = ({ n, k }: { n: number; k: ReactNode }) => <p className="hinweis hinweis--mitte hinweis--eng"><b>Schritt {n} von 3.</b> {k}</p>;
 
@@ -94,14 +94,14 @@ export function Geraete({ buch, ich, tue, zu, start }: { buch: Stempelbuch; ich:
   } else if (!da.some((g) => g.id === ich)) kinder = <p className="fehler">Dieses Gerät wurde von einem anderen entfernt. Es kann hier nicht mehr stempeln.</p>;
   else kinder = <>
     {andere.length > 0 ? <>
-      <ul className="geraeteliste">{da.map((g) => <li key={g.id}><span><b>{g.name}</b><small>{g.id === ich ? 'Dieses Gerät' : buch.partner?.[g.id] ? `Zuletzt abgeglichen: ${datum(buch.partner[g.id].am, true)}` : 'Noch nicht abgeglichen'}</small></span>{g.id !== ich && <div className="leiste"><button type="button" aria-label={`Mit ${g.name} abgleichen`} onClick={() => geh({ z: 'zeigen', an: g.id })}><Icon n="abgleich" g={20} />Abgleichen</button><button type="button" className="ist-rot" aria-label={`${g.name} entfernen`} onClick={() => geh({ z: 'weg', id: g.id })}><Icon n="eimer" g={20} /></button></div>}</li>)}</ul>
-      <button type="button" className="los" onClick={() => geh({ z: 'scannen' })}><Icon n="scan" g={24} />Code scannen</button>
+      <ul className="geraeteliste" data-e="geraeteliste">{da.map((g) => <li key={g.id}><span><b>{g.name}</b><small>{g.id === ich ? 'Dieses Gerät' : buch.partner?.[g.id] ? `Zuletzt abgeglichen: ${datum(buch.partner[g.id].am, true)}` : 'Noch nicht abgeglichen'}</small></span>{g.id !== ich && <div className="leiste"><button type="button" aria-label={`Mit ${g.name} abgleichen`} onClick={() => geh({ z: 'zeigen', an: g.id })}><Icon n="abgleich" g={20} />Abgleichen</button><button type="button" className="ist-rot" aria-label={`${g.name} entfernen`} onClick={() => geh({ z: 'weg', id: g.id })}><Icon n="eimer" g={20} /></button></div>}</li>)}</ul>
+      <button type="button" className="los" data-e="geraetescan" onClick={() => geh({ z: 'scannen' })}><Icon n="scan" g={24} />Code scannen</button>
       <p className="hinweis hinweis--eng">Abgleichen: Ein Gerät tippt „Abgleichen“ an und zeigt den Code, das andere „Code scannen“. Dann umgekehrt. Am besten einmal am Tag. Dazwischen bringen die Handys der Sammler ihre Stempel mit.</p>
-      <Rad name="Neue Karten einlösen bei" wert={buch.ausgeber.einloesestelle} wahl={da.map((g): [string, string] => [g.id, g.name])} setze={(id) => void mach(() => tue((b, s) => G.einloesestelle(b, s, id, Date.now())))} />
+      <Rad e="geraetestelle" name="Neue Karten einlösen bei" wert={buch.ausgeber.einloesestelle} wahl={da.map((g): [string, string] => [g.id, g.name])} setze={(id) => void mach(() => tue((b, s) => G.einloesestelle(b, s, id, Date.now())))} />
       <p className="hinweis hinweis--eng">Nur ein Gerät löst eine Karte ein. So gibt es keine Prämie doppelt. Bei einer laufenden Karte: Karte öffnen, „Einlösestelle“.</p>
     </> : <p className="hinweis">Mehrere Geräte stempeln dieselben Karten. Zum Verbinden scannen sich beide gegenseitig, Internet braucht es nicht. Beide müssen dafür nebeneinanderliegen.</p>}
     {nameFeld}
-    <button type="button" className={andere.length ? 'knopf' : 'los'} onClick={() => void mach(async () => { pflicht(); await benenne(); await tue(async (b) => G.mitGeheim(b)); geh({ z: 'einladen' }); })}><Icon n="plus" g={20} />Gerät hinzufügen</button>
+    <button type="button" data-e="geraetneu" className={andere.length ? 'knopf' : 'los'} onClick={() => void mach(async () => { pflicht(); await benenne(); await tue(async (b) => G.mitGeheim(b)); geh({ z: 'einladen' }); })}><Icon n="plus" g={20} />Gerät hinzufügen</button>
     {alle.length < 2 && <button type="button" className="knopf" onClick={() => geh({ z: 'beitreten' })}><Icon n="scan" g={20} />Bei einem anderen Gerät mitmachen</button>}
   </>;
   return <Fenster titel={titel} zu={zu} klasse="fenster--schmal" kinder={<div className="geraete-feld" key={a.z}>{kinder}<p className="fehler" role="alert">{fehler}</p></div>} />;
