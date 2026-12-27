@@ -2,6 +2,7 @@
 let ctx: AudioContext | null = null;
 let an = true;
 export const tonAn = (x: boolean) => { an = x; };
+export const tonIstAn = () => an;
 export const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const audio = () => { if (!an) return null; try { ctx ??= new AudioContext(); void ctx.resume(); return ctx; } catch { return null; } };
 export const tonWecken = () => void audio();

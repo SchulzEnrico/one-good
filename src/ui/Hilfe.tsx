@@ -6,7 +6,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { qrPath } from '../model/qr';
 import { Bild, FARBEN, Geschenk, Handstempel, Icon, farbStil, farbe } from './deko';
-import { fanfare, konfetti, ruhig, schlag, tonWecken, wumms } from './freude';
+import { fanfare, konfetti, ruhig, schlag, tonIstAn, tonWecken, wumms } from './freude';
+import { bereite, merkeHoeren, redet, sprich, still, willHoeren } from './stimme';
 import { Stempelkarte } from './Stempelkarte';
 import { Fenster } from './teile';
 
@@ -86,27 +87,21 @@ const KAPITEL: Kapitel[] = [
       : <><Karte n={6} fertig={i === 2 && da} /><p className="mini__jubel">{i === 2 && da ? 'Eingelöst!' : 'Du hast einen gut!'}</p>{i < 2 && <Knopf z="einloesen" kinder="Einlösen" />}</>] },
 ];
 
-/** Nur Stimmen, die auf dem Gerät selbst sprechen: Kein Wort geht ins Internet (NF-02). */
-/** Aus seit 0.7.0: Die Stimmen der Geräte klingen zu schlecht (Enrico, 27.12.2026). Kommt mit eigenen Aufnahmen wieder. */
-const VORLESEN = false as boolean;
-const stimme = () => VORLESEN ? globalThis.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith('de') && v.localService) : undefined;
-const still = () => globalThis.speechSynthesis?.cancel();
-
 export function Hilfe({ zu, los }: { zu: () => void; /** Gleich selbst eine Karte anlegen */ los: () => void }) {
   const [ort, setOrt] = useState({ k: 0, i: 0, mal: 0 });
   const [da, setDa] = useState(false);
   const [laeuft, setLaeuft] = useState(!ruhig());
   const [ende, setEnde] = useState(false);
-  const [lesen, setLesen] = useState(false);
-  const [kann, setKann] = useState(() => !!stimme());
+  /** F-79: an, solange der Ton an ist. Die Wahl bleibt gemerkt */
+  const [lesen, setLesen] = useState(() => tonIstAn() && willHoeren());
   const [hand, setHand] = useState<{ x: number; y: number } | null>(null);
   const buehne = useRef<HTMLDivElement>(null);
   const kap = KAPITEL[ort.k], s = kap.schritte[ort.i], letzter = ort.i === kap.schritte.length - 1;
   const zuende = letzter && ort.k === KAPITEL.length - 1;
   const geh = useCallback((k: number, i: number, weiter = true) => { setDa(false); setEnde(false); if (weiter && !ruhig()) setLaeuft(true); setOrt((o) => ({ k, i, mal: o.mal + 1 })); }, []);
 
-  useEffect(() => { const f = () => setKann(!!stimme()); const x = globalThis.speechSynthesis; x?.addEventListener?.('voiceschanged', f); return () => { x?.removeEventListener?.('voiceschanged', f); still(); }; }, []);
-  useEffect(() => { still(); if (!lesen) return; const u = new SpeechSynthesisUtterance(s.text.replace(/[„“]/g, '')), v = stimme(); if (!v) return; u.voice = v; u.lang = v.lang; u.rate = 0.88; speechSynthesis.speak(u); }, [ort, lesen, s]);
+  useEffect(() => { bereite(); return still; }, []);
+  useEffect(() => { if (lesen) void sprich(ort.k, ort.i); else still(); }, [ort, lesen]);
 
   // Die Hand wandert zu ihrem Ziel; ohne Ziel verschwindet sie
   const richte = useCallback(() => {
@@ -141,7 +136,7 @@ export function Hilfe({ zu, los }: { zu: () => void; /** Gleich selbst eine Kart
     if (!laeuft || ende) return;
     const t0 = Date.now(), ms = s.ms ?? 3600;
     const t = setInterval(() => {
-      if (Date.now() - t0 < ms || (lesen && globalThis.speechSynthesis?.speaking)) return;
+      if (Date.now() - t0 < ms || (lesen && redet())) return;
       if (letzter) { setEnde(true); setLaeuft(false); } else geh(ort.k, ort.i + 1);
     }, 150);
     return () => clearInterval(t);
@@ -165,7 +160,7 @@ export function Hilfe({ zu, los }: { zu: () => void; /** Gleich selbst eine Kart
           {hand && <span className={`zeiger${da ? ' tippt' : ''}`} style={{ transform: `translate(${hand.x}px,${hand.y}px)` }}><i style={{ borderColor: karteFarbe.papier }} /><svg viewBox="0 0 24 24"><path d={HAND} /></svg></span>}
         </div>
         <div className="hilfe__satz"><p aria-live="polite">{s.text}</p>
-          {kann && <button type="button" className="rund" aria-pressed={lesen} aria-label="Vorlesen" title="Vorlesen" onClick={() => setLesen(!lesen)}><Icon n="laut" /></button>}</div>
+          <button type="button" className="rund" aria-pressed={lesen} aria-label="Vorlesen" title="Vorlesen" onClick={() => { merkeHoeren(!lesen); setLesen(!lesen); }}><Icon n="laut" /></button></div>
         <p className="hilfe__punkte" aria-hidden="true">{kap.schritte.map((x, j) => <i key={x.text} className={j === ort.i ? 'ist-an' : j < ort.i ? 'war' : ''} />)}</p>
         <section className="hilfe__gross"><h3>Für Große: gut zu wissen</h3>
           {FRAGEN.map(([f, a]) => <details key={f}><summary>{f}</summary><p>{a}</p></details>)}</section>
@@ -182,7 +177,7 @@ const FRAGEN: [string, string][] = [
   ['Wie geht das im Laden?', '„Stempel geben“ zeigt einen Code, der Kunde scannt ihn einmal. Wer noch keine Karte hat, bekommt sie gleich dazu. Zum Einlösen scannt der Laden mit „Scannen“ die Karte des Kunden. Danach tippt der Kunde auf „Hab ich bekommen“, ein zweiter Scan ist nicht nötig.'],
   ['Wie komme ich am schnellsten zum Scannen?', '„Scannen“ gibt es beim Ausgeben und beim Sammeln. Es erkennt von selbst, ob es eine Karte, ein Stempel oder ein Code zum Einlösen ist. Unter „Einstellungen“ › „Beim Öffnen“ startet OneGood auf Wunsch gleich damit.'],
   ['Aus Versehen „Hab ich bekommen“ angetippt?', 'Karte öffnen und „Doch nicht bekommen“ antippen. Ob eine Karte wirklich eingelöst ist, entscheidet immer das Stempelbuch des Ausgebers.'],
-  ['Kann ich eine Karte drucken?', 'Ja. Karte öffnen und „Drucken“ antippen: als Karte, als Papierarmband oder als Bild für die Uhr. Zum Stempeln und Einlösen scannst du den Code. Er ist kopierbar, darum nur für kleine Prämien. Eingelöst wird jede Karte trotzdem nur einmal.'],
+  ['Kann ich eine Karte drucken?', 'Ja. Karte öffnen und „Drucken“ antippen: groß in A5 für den Kühlschrank, klein für die Geldbörse, als Papierarmband oder als Bild für die Uhr. Zum Stempeln und Einlösen scannst du den Code. Er ist kopierbar, darum nur für kleine Prämien. Eingelöst wird jede Karte trotzdem nur einmal.'],
   ['Warum fragt das iPhone immer wieder nach der Kamera?', 'Apps vom Home-Bildschirm merkt sich das iPhone diese Erlaubnis nicht dauerhaft. OneGood hält die Kamera nach dem Scannen darum kurz bereit, dann fragt es bei mehreren Scans hintereinander seltener. Der grüne Punkt leuchtet so lange weiter. Aufgenommen wird dabei nichts.'],
   ['Falsch gestempelt?', 'Karte öffnen und „Zurücknehmen“ antippen. Nach dem Einlösen geht das nicht mehr.'],
   ['Die Kamera geht nicht?', 'Unter dem Kamerabild auf „Geht nicht mit der Kamera?“ tippen. Dort kannst du ein Bild auswählen oder einen Link einfügen.'],

@@ -155,7 +155,7 @@ button:disabled, [aria-disabled='true'] { opacity: .4; cursor: default; }
 .jubel + .los { margin-top: 24px; } .blick__tun > .los + .knopf--mitte { margin-top: 18px; } .blick__tun > .knopf--still + .fehler + .knopf--rot { margin-top: 22px; }
 .scan__teile { width: 100%; max-width: 380px; height: 10px; accent-color: var(--akz); }
 /* F-31, F-32: Vorschau und Papier */
-.druckfeld { display: grid; gap: 16px; } .druckfeld .leiste { margin: 0; } .druckbild { display: block; margin: 0 auto; max-width: 100%; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.35); } .druckbild--karte { width: 360px; } .druckbild--band { width: 100%; } .druckbild--uhr { width: 190px; border-radius: 28px; }
+.druckfeld { display: grid; gap: 16px; } .druckfeld .leiste { margin: 0; } .druckbild { display: block; margin: 0 auto; max-width: 100%; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.35); } .druckbild--gross { width: 460px; } .druckbild--karte { width: 360px; } .druckbild--band { width: 100%; } .druckbild--uhr { width: 190px; border-radius: 28px; }
 .druck { display: none; }
 @media print { html, body { background: #fff !important; height: auto !important; overflow: visible !important; } body > :not(.druck) { display: none !important; } .druck { display: block; } .druck img { display: block; max-width: none; } }
 .mehr .leiste + .hinweis--eng { margin-top: 14px; } .druckfeld .los { margin: 0; }

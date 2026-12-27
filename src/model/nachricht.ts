@@ -64,12 +64,48 @@ const buLang = (a: unknown, karte: string): Buchung => {
   return { v, id, art, karte, n, am, geraet, ...(bezug ? { bezug } : {}), ...(daten ? { daten } : {}), sig };
 };
 const buListe = (x: unknown, karte: string) => (Array.isArray(x) ? x.slice(0, 400).map((b) => buLang(b, karte)) : undefined);
-const einKurz = (x: Einladung): unknown[] => [x.ausgeber, x.name, x.pub, x.vorlage, x.titel, x.symbol, x.farbe, x.r, x.karte ?? 0, x.punkte, x.am, x.wo, x.sig, ...(x.stand ? [[x.stand.bis, x.stand.fertig, x.stand.codes, x.stand.nein, ...(x.stand.mit ? [x.stand.mit.map(buKurz), x.stand.fest, x.stand.geraete?.map(buKurz) ?? []] : [])]] : [])];
+/* F-80: In der Einladung stehen Geräte nur einmal, Buchungen nennen ihren Platz in dieser Liste. Nichts geht verloren, die Unterschriften gelten für die lange Form. */
+const KURZART: Record<string, string> = { stempel: 's', zurueck: 'z', einloesen: 'e', weitergabe: 'w', verbinden: 'v', geraet: 'g' };
+const LANGART = Object.fromEntries(Object.entries(KURZART).map(([a, b]) => [b, a]));
+type Tafel = [string, string | 0][]; // Nummer und Schlüssel, 0 heißt: Schlüssel des Absenders
+const tafelVon = (x: Einladung): Tafel => {
+  const t = new Map<string, string | 0>(), l = [...(x.stand?.geraete ?? []), ...(x.stand?.mit ?? [])];
+  for (const b of l) if (!t.has(b.geraet)) t.set(b.geraet, '');
+  for (const b of l) if (b.art === 'geraet' && typeof b.daten?.id === 'string' && typeof b.daten.pub === 'string') t.set(b.daten.id, b.daten.pub === x.pub ? 0 : b.daten.pub);
+  for (const id of Object.keys(x.stand?.fest ?? {})) if (!t.has(id)) t.set(id, '');
+  return [...t];
+};
+const buEng = (b: Buchung, t: Tafel, x: Einladung): unknown[] => {
+  const platz = (id: unknown) => t.findIndex((g) => g[0] === id), d = b.daten, p = d ? platz(d.id) : -1;
+  const eng = b.art === 'geraet' && p >= 0 && Object.keys(d!).length === 3 && typeof d!.name === 'string' && (t[p][1] || x.pub) === d!.pub ? [p, d!.name] : d ?? 0;
+  const a: unknown[] = [b.id, KURZART[b.art] ?? b.art, b.n, b.am - x.am, platz(b.geraet), b.sig, eng, b.bezug ?? 0, b.v === 1 ? 0 : b.v];
+  while (a.at(-1) === 0) a.pop();
+  return a;
+};
+const buWeit = (l: unknown, t: Tafel, karte: string, am: number, pub: string): Buchung[] => {
+  if (!Array.isArray(l)) throw 0;
+  return l.slice(0, 400).map((a: any[]) => {
+    const g = t[a[4]], d = a[6], von = Array.isArray(d) ? t[d[0]] : undefined;
+    if (!g || (Array.isArray(d) && !von)) throw 0;
+    return buLang([a[8] || 1, a[0], LANGART[a[1]] ?? a[1], a[2], am + a[3], g[0], a[5], a[7] || 0, von ? { id: von[0], name: d[1], pub: von[1] || pub } : d || 0], karte);
+  });
+};
+const einKurz = (x: Einladung): unknown[] => {
+  const st = x.stand, t = tafelVon(x);
+  return [x.ausgeber, x.name, x.pub, x.vorlage, x.titel, x.symbol, x.farbe, x.r, x.karte ?? 0, x.punkte, x.am, x.wo, x.sig, ...(st ? [[st.bis, st.fertig, st.codes, st.nein,
+    ...(st.mit ? [st.mit.map((b) => buEng(b, t, x)), Object.entries(st.fest ?? {}).map(([id, z]) => [t.findIndex((g) => g[0] === id), z]), (st.geraete ?? []).map((b) => buEng(b, t, x)), t] : [])]] : [])];
+};
 function einLang(a: any[]): Einladung {
   if (!Array.isArray(a) || [0, 1, 2, 3, 4, 5, 6, 11, 12].some((j) => typeof a[j] !== 'string') || [9, 10].some((j) => typeof a[j] !== 'number') || !Array.isArray(a[7])) throw 0;
   const st = a[13], karte = a[8] ? String(a[8]) : undefined;
   if (st && (!Array.isArray(st) || typeof st[0] !== 'number' || typeof st[1] !== 'number' || !Array.isArray(st[2]) || !Array.isArray(st[3]))) throw 0;
-  const stand: PostStand | undefined = st ? { bis: st[0], fertig: st[1], codes: st[2].map(String), nein: st[3].map(String), ...(st[4] ? { mit: buListe(st[4], karte ?? ''), fest: st[5], geraete: buListe(st[6], '') } : {}) } : undefined;
+  /** Seit 0.10.0 mit Geräteliste, davor stand alles ausgeschrieben da */
+  const weit = (q: any[]) => {
+    const t = q[7] as Tafel;
+    if (!Array.isArray(t) || t.some((g) => !Array.isArray(g) || typeof g[0] !== 'string') || !Array.isArray(q[5])) throw 0;
+    return { mit: buWeit(q[4], t, karte ?? '', a[10], a[2]), fest: Object.fromEntries((q[5] as [number, number][]).map(([i, z]) => { if (!t[i] || typeof z !== 'number') throw 0; return [t[i][0], z]; })), geraete: buWeit(q[6], t, '', a[10], a[2]) };
+  };
+  const stand: PostStand | undefined = st ? { bis: st[0], fertig: st[1], codes: st[2].map(String), nein: st[3].map(String), ...(st[4] ? st[7] ? weit(st) : { mit: buListe(st[4], karte ?? ''), fest: st[5], geraete: buListe(st[6], '') } : {}) } : undefined;
   return { ausgeber: a[0], name: a[1], pub: a[2], vorlage: a[3], titel: a[4], symbol: a[5], farbe: a[6], r: a[7], karte, punkte: a[9], am: a[10], wo: a[11], ...(stand ? { stand } : {}), sig: a[12] };
 }
 export function schreibe(m: Nachricht): string {
@@ -111,7 +147,8 @@ export function lies(roh: string): Nachricht {
 }
 
 /* ---- Große Codes: mehrere Bilder nacheinander ---- */
-const GROSS = 640, LINK = 900, STUECK = 420;
+/** 1170 Zeichen sind mit Fehlerkorrektur L 113 Punkte breit, so viel wie früher 900 mit M. Gemessen in OG09: Bis hier liest jsQR sicher, darüber nicht immer */
+const GROSS = 640, LINK = 1170, STUECK = 420;
 export function bilder(s: string): string[] {
   // Links bleiben möglichst ein einziges Bild: Nur das liest auch die Kamera-App
   if (s.length <= (s.includes('#') ? LINK : GROSS)) return [s];

@@ -5,6 +5,10 @@
 const ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28];
 const BLOCKS_M = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49];
 const FORMAT_M = 0;
+// F-80: Fehlerkorrektur L (7 %) für lange Codes auf dem Bildschirm. Dort gibt es keine Flecken, und die Punkte bleiben größer
+const ECC_L = [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30];
+const BLOCKS_L = [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25];
+const FORMAT_L = 1;
 
 const rawModules = (ver: number): number => {
   let r = (16 * ver + 128) * ver + 64;
@@ -15,7 +19,7 @@ const rawModules = (ver: number): number => {
   }
   return r;
 };
-const dataCodewords = (ver: number): number => Math.floor(rawModules(ver) / 8) - ECC_M[ver] * BLOCKS_M[ver];
+const dataCodewords = (ver: number, L = false): number => Math.floor(rawModules(ver) / 8) - (L ? ECC_L[ver] * BLOCKS_L[ver] : ECC_M[ver] * BLOCKS_M[ver]);
 
 const gfMul = (x: number, y: number): number => {
   let z = 0;
@@ -51,15 +55,16 @@ function rsRemainder(data: readonly number[], div: readonly number[]): number[] 
 const utf8 = (s: string): number[] => Array.from(new TextEncoder().encode(s));
 
 /** Kleinste Version, in die `bytes` Bytes passen (Byte-Modus, M); 0 = zu lang. */
-export function qrVersionFor(bytes: number): number {
-  for (let v = 1; v <= 40; v++) if (4 + (v < 10 ? 8 : 16) + bytes * 8 <= dataCodewords(v) * 8) return v;
+export function qrVersionFor(bytes: number, L = false): number {
+  // 23-L liest jsQR nicht (Fehler in dessen Tabelle, gemessen in OG09), darum gleich 24
+  for (let v = 1; v <= 40; v++) if (!(L && v === 23) && 4 + (v < 10 ? 8 : 16) + bytes * 8 <= dataCodewords(v, L) * 8) return v;
   return 0;
 }
 
 /** Raster des QR-Codes (true = dunkel, [y][x]) ohne Ruhezone; leer, wenn der Text zu lang ist. */
-export function qrMatrix(text: string, mask?: number): boolean[][] {
+export function qrMatrix(text: string, mask?: number, L = false): boolean[][] {
   const bytes = utf8(text);
-  const ver = qrVersionFor(bytes.length);
+  const ver = qrVersionFor(bytes.length, L);
   if (!ver) return [];
   // Bits: Modus 0100, Länge, Daten, Abschluss, Füllbytes
   const bits: number[] = [];
@@ -69,15 +74,15 @@ export function qrMatrix(text: string, mask?: number): boolean[][] {
   put(4, 4);
   put(bytes.length, ver < 10 ? 8 : 16);
   bytes.forEach((b) => put(b, 8));
-  const cap = dataCodewords(ver) * 8;
+  const cap = dataCodewords(ver, L) * 8;
   put(0, Math.min(4, cap - bits.length));
   put(0, (8 - (bits.length % 8)) % 8);
   for (let pad = 0xec; bits.length < cap; pad ^= 0xec ^ 0x11) put(pad, 8);
   const data: number[] = [];
   for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
   // Blöcke mit Reed-Solomon, verschränkt
-  const nBlocks = BLOCKS_M[ver];
-  const eccLen = ECC_M[ver];
+  const nBlocks = (L ? BLOCKS_L : BLOCKS_M)[ver];
+  const eccLen = (L ? ECC_L : ECC_M)[ver];
   const raw = Math.floor(rawModules(ver) / 8);
   const nShort = nBlocks - (raw % nBlocks);
   const shortLen = Math.floor(raw / nBlocks);
@@ -130,7 +135,7 @@ export function qrMatrix(text: string, mask?: number): boolean[][] {
     }),
   );
   const formatBits = (m: number) => {
-    const d = (FORMAT_M << 3) | m;
+    const d = ((L ? FORMAT_L : FORMAT_M) << 3) | m;
     let r = d;
     for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
     const b = ((d << 10) | r) ^ 0x5412;
@@ -245,8 +250,8 @@ function penalty(m: boolean[][]): number {
 }
 
 /** SVG-Pfad der dunklen Module (1 Einheit je Modul, Ruhezone `quiet` Module) und Kantenlänge in Modulen. */
-export function qrPath(text: string, quiet = 2): { d: string; n: number } {
-  const m = qrMatrix(text);
+export function qrPath(text: string, quiet = 2, L = false): { d: string; n: number } {
+  const m = qrMatrix(text, undefined, L);
   if (!m.length) return { d: '', n: 0 };
   const parts: string[] = [];
   m.forEach((row, y) => {

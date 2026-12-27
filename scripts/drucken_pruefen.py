@@ -26,12 +26,16 @@ try:
         a.goto(U); kn('Erste Karte anlegen').last.click(); ort('auf Papier'); a.wait_for_timeout(300); a.screenshot(path='/tmp/og/80_editor.png')
         kn('Karte anlegen', exact=True).click(); a.locator('.druckbild').wait_for(); a.wait_for_timeout(600); ist('Papier: Druckfenster öffnet sich nach dem Anlegen', True)
         links = {}
-        for art, name in (('karte', 'Karte'), ('band', 'Armband'), ('uhr', 'Bild für die Uhr')):
+        for art, name in (('gross', 'A5'), ('karte', 'Karte'), ('band', 'Armband'), ('uhr', 'Bild für die Uhr')):
             a.locator(f'.druckbild--{art}').wait_for(); a.wait_for_timeout(400); a.screenshot(path=f'/tmp/og/81_{art}.png')
             roh = base64.b64decode(a.locator('.druckbild').get_attribute('src').split(',')[1]); open(f'/tmp/og/82_{art}.png', 'wb').write(roh)
             m = cv2.imdecode(np.frombuffer(roh, np.uint8), 1); links[art] = cv2.QRCodeDetector().detectAndDecode(m)[0]
             ist(f'{name}: Code auf dem Bild ist lesbar', '#og1p' in links[art], f'{m.shape[1]} × {m.shape[0]}, {len(links[art])} Zeichen')
             if art != 'uhr':
+                with a.expect_download() as d: kn('PDF sichern').click()
+                q = f'/tmp/og/88_{art}.pdf'; d.value.save_as(q); blatt = subprocess.run(['pdfinfo', q], capture_output=True, text=True); subprocess.run(['pdftoppm', '-r', '200', '-png', '-singlefile', q, q[:-4]]); z = cv2.imread(q[:-4] + '.png')
+                ist(f'{name}: PDF in A4, Code lesbar', 'A4' in blatt.stdout and not blatt.stderr and cv2.QRCodeDetector().detectAndDecode(z)[0] == links[art], blatt.stderr[:80])
+                if art == 'karte': g = np.argwhere(z.min(axis=2) < 200); m2 = (g.max(axis=0) - g.min(axis=0) + 1) / 200 * 25.4; ist('Karte im PDF: 85 × 55 mm', abs(m2[1] - 85) < .4 and abs(m2[0] - 55) < .4, f'{m2[1]:.1f} × {m2[0]:.1f}')
                 kn('Drucken', exact=True).click(); a.wait_for_function('window.P'); a.evaluate('window.P=0'); pdf = a.pdf(prefer_css_page_size=True); open(f'/tmp/og/83_{art}.pdf', 'wb').write(pdf); ist(f'{name}: genau eine Seite', pdf.count(b'/Type /Page\n') + pdf.count(b'/Type /Page/') == 1)
                 kn('Was soll es sein?').click()
         a.keyboard.press('Escape'); a.locator('.blick').wait_for(); a.wait_for_timeout(500); a.screenshot(path='/tmp/og/84_blick.png')

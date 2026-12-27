@@ -27,7 +27,7 @@ export function QrFolge({ text, name, hinweis, teilen }: { text: string; name: s
   // Bildschirm bleibt an, solange ein Code zu sehen ist
   useEffect(() => { let w: { release: () => Promise<void> } | undefined, zu = false; void navigator.wakeLock?.request('screen').then((x) => { if (zu) void x.release(); else w = x; }).catch(() => undefined); return () => { zu = true; void w?.release().catch(() => undefined); }; }, []);
   useEffect(() => { if (!import.meta.env.DEV || !PLATZ) return; localStorage.setItem(WERKBANK + PLATZ, JSON.stringify([Date.now(), text])); return () => localStorage.removeItem(WERKBANK + PLATZ); }, [text]);
-  const { d, n } = useMemo(() => qrPath(teile[i % teile.length], 4), [teile, i]);
+  const { d, n } = useMemo(() => { const x = teile[i % teile.length]; return qrPath(x, 4, x.length > 640); }, [teile, i]);
   return (
     <div className="qr">
       <svg className="qr__bild" viewBox={`0 0 ${n} ${n}`} role="img" aria-label={`QR-Code: ${name}`} shapeRendering="crispEdges"><rect width={n} height={n} fill="#fff" /><path d={d} fill="#000" /></svg>

@@ -3,7 +3,7 @@
 Stand: OG08, 27.12.2026, Fassung 0.9.0. Beschrieben ist nur, was es schon gibt.
 
 ## So geht’s: Hilfe mit Trickfilmen
-Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen Anlegen, Stempeln, die Karte aufs andere Handy holen, Stempel im Laden und Einlösen. „Zurück“, „Anhalten“ und „Weiter“ steuern den Film. Darunter stehen Antworten für Erwachsene. Direkt aufrufen: https://schulzenrico.github.io/one-good/#hilfe
+Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen Anlegen, Stempeln, die Karte aufs andere Handy holen, Stempel im Laden und Einlösen. „Zurück“, „Anhalten“ und „Weiter“ steuern den Film. Eine Stimme liest jeden Satz vor, auch ohne Internet. Der Lautsprecher neben dem Satz schaltet sie aus und wieder ein, OneGood merkt sich die Wahl. Steht der Ton in den Einstellungen auf „aus“, bleibt die Stimme beim Öffnen still. Darunter stehen Antworten für Erwachsene. Direkt aufrufen: https://schulzenrico.github.io/one-good/#hilfe
 
 ## Aufs Handy holen
 1. https://schulzenrico.github.io/one-good/ auf dem Handy öffnen, sobald OneGood online ist.
@@ -38,8 +38,8 @@ Wer den Link einer Karte hat, kann sie ansehen. Schick ihn nur der Person, der s
 
 ## Karte drucken, Armband, Bild für die Uhr
 1. Beim Anlegen „auf Papier“ wählen, oder später die Karte öffnen und „Drucken“ antippen.
-2. „Karte“ ist so groß wie eine Scheckkarte. „Armband“ ist 25 cm lang und wird auf A4 quer gedruckt. „Bild für die Uhr“ wird gesichert und auf der Uhr als Foto gezeigt.
-3. „Drucken“ antippen und in Originalgröße (100 %) drucken. In der App auf iPhone und iPad heißt der Knopf „Drucken oder sichern“: Im Menü dann „Drucken“ oder „Bild sichern“ wählen.
+2. „Groß (A5)“ ist ein halbes A4-Blatt, zum Beispiel für den Kühlschrank. „Klein“ ist so groß wie eine Scheckkarte und passt in die Geldbörse. „Armband“ ist 25 cm lang und wird auf A4 quer gedruckt. „Bild für die Uhr“ wird gesichert und auf der Uhr als Foto gezeigt.
+3. „Drucken“ antippen und in Originalgröße (100 %) drucken. In der App auf iPhone und iPad heißt der Knopf „Drucken oder sichern“: Im Menü dann „Drucken“ wählen oder das PDF sichern. Als Papier A4 nehmen, dann stimmt die Größe.
 4. Zum Stempeln und Einlösen auf „Scannen“ tippen und das Handy vor den gedruckten Code halten.
 
 Die Stempel stehen in deinem Stempelbuch. Die Felder auf dem Papier sind nur zum Abhaken da. **Der Code ist kopierbar, darum nur für kleine Prämien.** Eingelöst wird jede Karte trotzdem nur einmal. Karte verloren? „Karte verloren? Neuen Code machen“, dann neu drucken. Der alte Code gilt nicht mehr.
