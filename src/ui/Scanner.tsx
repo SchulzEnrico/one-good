@@ -69,7 +69,8 @@ export function Scanner({ hinweis, fund }: { hinweis: string; fund: (text: strin
       if (stopp) { s.getTracks().forEach((t) => t.stop()); return; }
       strom = s; video.current!.srcObject = s; void video.current!.play().catch(() => undefined); setText(''); setLage('an'); void los();
     }, (e: Error) => { if (!stopp) { setLage('aus'); setText(e.name === 'NotAllowedError' ? 'Die Kamera ist für OneGood nicht erlaubt. Das lässt sich in den Einstellungen des Browsers ändern.' : KEINE); } });
-    const weg = () => { if (document.hidden) { aus(); setLage('aus'); setText('Die Kamera ist aus, weil OneGood im Hintergrund war.'); } };
+    let war = false;
+    const weg = () => { if (!document.hidden) { if (war) setVersuch((x) => x + 1); return; } war = true; { aus(); setLage('aus'); setText('Die Kamera ist aus, weil OneGood im Hintergrund war.'); } };
     document.addEventListener('visibilitychange', weg);
     return () => { aus(); document.removeEventListener('visibilitychange', weg); };
   }, [versuch]);

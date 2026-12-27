@@ -26,6 +26,7 @@ export function Mehr({ inhalt, e, setze, zu, neu, umbenennen, geraete }: { gerae
     <Fenster titel="Einstellungen" zu={zu} klasse="fenster--schmal" kinder={<div className="mehr">
       <Rad name="Darstellung" wert={e.licht} wahl={[['dunkel', 'dunkel'], ['hell', 'hell'], ['system', 'wie das Gerät']]} setze={(licht) => setze({ ...e, licht })} />
       <Rad name="Ton" wert={e.ton ? 'an' : 'aus'} wahl={[['an', 'an'], ['aus', 'aus']]} setze={(t) => setze({ ...e, ton: t === 'an' })} />
+      <Rad name="Beim Öffnen" wert={e.start} wahl={[['uebersicht', 'Übersicht'], ['scannen', 'Scannen']]} setze={(start) => setze({ ...e, start })} />
       <label className="eingabe">Dein Name als Ausgeber<input value={name} maxLength={40} onChange={(x) => setName(x.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== inhalt.buch.ausgeber.name) void umbenennen(n); else setName(inhalt.buch.ausgeber.name); }} /></label>
       <p className="hinweis hinweis--eng">So sehen Sammler, von wem die Karte ist. Zum Beispiel „Mama und Papa“ oder der Name deines Ladens.</p>
       <section><h3>Mehrere Geräte</h3><p className="hinweis">Zum Beispiel Mama und Papa oder zwei Kassen: Alle stempeln dieselben Karten, ohne Internet.</p><button type="button" className="knopf knopf--luft" onClick={geraete}><Icon n="abgleich" g={20} />{inhalt.buch.ausgeber.geraete.length > 1 ? 'Geräte und Abgleich' : 'Geräte verbinden'}</button></section>

@@ -1,6 +1,6 @@
 /**
  * „So geht’s“ (F-47): zwei Handys wie an der Werkbank, darauf kleine Trickfilme aus den echten Bauteilen der App.
- * Für Kinder gemacht: ein Bild, ein kurzer Satz, eine Hand, die zeigt, wohin man tippt. Der Satz lässt sich vorlesen.
+ * Für Kinder gemacht: ein Bild, ein kurzer Satz, eine Hand, die zeigt, wohin man tippt..
  * Nichts davon berührt echte Karten.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -87,7 +87,9 @@ const KAPITEL: Kapitel[] = [
 ];
 
 /** Nur Stimmen, die auf dem Gerät selbst sprechen: Kein Wort geht ins Internet (NF-02). */
-const stimme = () => globalThis.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith('de') && v.localService);
+/** Aus seit 0.7.0: Die Stimmen der Geräte klingen zu schlecht (Enrico, 27.12.2026). Kommt mit eigenen Aufnahmen wieder. */
+const VORLESEN = false as boolean;
+const stimme = () => VORLESEN ? globalThis.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith('de') && v.localService) : undefined;
 const still = () => globalThis.speechSynthesis?.cancel();
 
 export function Hilfe({ zu, los }: { zu: () => void; /** Gleich selbst eine Karte anlegen */ los: () => void }) {
@@ -175,9 +177,10 @@ const FRAGEN: [string, string][] = [
   ['Brauchen wir Internet?', 'Nur beim ersten Laden. Danach läuft alles ohne Internet, ohne Konto und ohne Server.'],
   ['Was ist das Muster?', 'Ein QR-Code, also ein Bild, das ein anderes Handy mit der Kamera liest. Darin stehen die Karte und ihre Stempel.'],
   ['Kann ich Karten und Stempel per Nachricht schicken?', 'Ja. Karte öffnen, „Aufs Handy“ und dann „Per Nachricht schicken“. Der andere tippt nur auf den Link. Seine Karte öffnet sich mit allen Stempeln. Liegt die Karte schon auf einem anderen Handy, erscheint das nach jedem Stempel von selbst.'],
-  ['Ich habe ein iPhone und die App. Warum öffnet sich der Link in Safari?', 'Das legt das iPhone so fest. Zum Sammeln brauchst du die App nicht, in Safari ist deine Karte genauso vollständig. Safari kann Daten löschen, wenn du die Seite länger nicht öffnest. Dann einfach den letzten Link noch einmal antippen.'],
+  ['Ich habe ein iPhone und die App. Warum öffnet sich der Link in Safari?', 'Das legt das iPhone so fest. Soll die Karte in die App, öffne die App und tippe auf „Scannen“. Sonst sammelst du einfach in Safari, dort ist die Karte genauso vollständig. Karten in Safari und in der App sind getrennt. Safari kann Daten löschen, wenn du die Seite länger nicht öffnest. Dann einfach den letzten Link noch einmal antippen.'],
   ['Muss ich nach jedem Stempel scannen?', 'Nur wenn die Stempel auch auf einem anderen Handy erscheinen sollen, und dann genau einmal. Verpasst? Der nächste Code oder Link bringt alles mit.'],
-  ['Wie geht das im Laden?', '„Stempel geben“ zeigt einen Code, der Kunde scannt ihn einmal. Wer noch keine Karte hat, bekommt sie gleich dazu. Zum Einlösen scannt der Laden mit „Kasse“ die Karte des Kunden.'],
+  ['Wie geht das im Laden?', '„Stempel geben“ zeigt einen Code, der Kunde scannt ihn einmal. Wer noch keine Karte hat, bekommt sie gleich dazu. Zum Einlösen scannt der Laden mit „Scannen“ die Karte des Kunden.'],
+  ['Wie komme ich am schnellsten zum Scannen?', '„Scannen“ gibt es beim Ausgeben und beim Sammeln. Es erkennt von selbst, ob es eine Karte, ein Stempel oder ein Code zum Einlösen ist. Unter „Einstellungen“ › „Beim Öffnen“ startet OneGood auf Wunsch gleich damit.'],
   ['Falsch gestempelt?', 'Karte öffnen und „Zurücknehmen“ antippen. Nach dem Einlösen geht das nicht mehr.'],
   ['Die Kamera geht nicht?', 'Unter dem Kamerabild auf „Geht nicht mit der Kamera?“ tippen. Dort kannst du ein Bild auswählen oder einen Link einfügen.'],
   ['Mama und Papa, oder zwei Kassen?', 'Unter „Einstellungen“ › „Geräte verbinden“ scannen sich beide Geräte gegenseitig. Danach stempeln beide dieselben Karten. Einmal am Tag abgleichen genügt, das geht ohne Internet.'],

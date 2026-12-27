@@ -1,23 +1,22 @@
 /** Ausgeben mit dem Handy des Sammlers: Kasse (F-10) und „Stempel geben“, früher Selbstscan (F-11). */
 import { useState } from 'react';
 import * as B from '../model/buch';
-import { lies } from '../model/nachricht';
+import { lies, type KartenCode } from '../model/nachricht';
 import { alle, besteAktion } from '../model/regeln';
 import type { Vorlage } from '../model/types';
 import { laden } from '../speicher';
-import type { Tue } from './Blick';
 import { Bild, farbStil } from './deko';
 import { Scanner } from './Scanner';
 import { Fenster, Rad, Zaehler } from './teile';
 import { QrFolge, alsText, useCode } from './Zeigen';
 
-export function Kasse({ tue, zu, fertig }: { tue: Tue; zu: () => void; fertig: (b: B.Kassenbon) => void }) {
-  return <Fenster titel="Kasse" zu={zu} klasse="fenster--schmal" kinder={<Scanner hinweis="Zum Einlösen: Der Sammler öffnet seine Karte und zeigt dir seinen Code. Zum Stempeln genügt „Stempel geben“." fund={async (t) => {
+/** F-71: ein Scanner für alles. Karten-Code bucht an der Kasse, Karte und Stempel gehen zum Sammeln. */
+export function Kasse({ kasse, zu, sammeln }: { kasse: (c: KartenCode) => Promise<void>; zu: () => void; sammeln: (text: string) => void }) {
+  return <Fenster titel="Scannen" zu={zu} klasse="fenster--schmal" kinder={<Scanner hinweis="Zum Einlösen: den Code unter der Karte des Sammlers. Auch Karten und Stempel für dich erkennt OneGood von selbst." fund={async (t) => {
     const m = lies(t);
-    if (m.t !== 'k') throw new B.Abgelehnt('An der Kasse zählt nur der Karten-Code des Sammlers. Er steht unter seiner Karte.');
-    let bon!: B.Kassenbon;
-    await tue(async (b, s) => { const [n, x] = await B.kasse(b, s, m.x, Date.now()); bon = x; return n; });
-    fertig(bon);
+    if (m.t === 'k') return kasse(m.x);
+    if (m.t === 'g' || m.t === 'a') throw new B.Abgelehnt('Dieser Code verbindet Geräte zum Ausgeben. Er gehört in die Einstellungen unter „Mehrere Geräte“.');
+    sammeln(t);
   }} />} />;
 }
 
@@ -35,11 +34,13 @@ export function Selbstscan({ vorlagen, zu }: { vorlagen: Vorlage[]; zu: () => vo
   }, `${was} ${v?.id} ${was === 'stempel' ? `${punkte} ${nr}` : ''}`);
   return (
     <Fenster titel="Stempel geben" zu={zu} klasse="fenster--schmal" kinder={!v ? <p className="hinweis hinweis--mitte">Lege zuerst eine Karte an.</p> : <div className="selbst" style={farbStil(v.farbe)}>
+      <div><h3 className="qr__titel">{v.name}: {was === 'holen' ? 'die Karte' : punkte * faktor === 1 ? '1 Stempel' : `${punkte * faktor} Stempel`}</h3>
+      {fehler ? <p className="fehler">{fehler}</p> : text && <QrFolge key={text} text={text} name={was === 'holen' ? 'Karte holen' : 'Stempel'} teilen={was === 'holen' ? `Eine Stempelkarte für dich: „${v.name}“. Antippen und holen:` : `${punkte * faktor === 1 ? 'Ein Stempel' : `${punkte * faktor} Stempel`} für deine Karte „${v.name}“. Antippen und sammeln:`} hinweis={was === 'holen' ? 'Dieser Code darf offen aushängen. Jeder holt sich damit eine eigene, leere Karte.' : 'Einmal mit der Kamera scannen, und der Stempel ist da. Wer die Karte noch nicht hat, bekommt sie gleich dazu. Der Code gilt genau einmal.'} />}
+      </div>
+      {was === 'stempel' && <button type="button" className="los" onClick={() => setNr(nr + 1)}>Nächster Code</button>}
       {vorlagen.length > 1 && <div className="muster" role="group" aria-label="Karte">{vorlagen.map((x) => <button type="button" key={x.id} aria-pressed={x.id === v.id} style={farbStil(x.farbe)} onClick={() => { setId(x.id); setPunkte(alle(x.regeln, 'aufgabe')[0]?.punkte ?? 1); }}><Bild s={x.symbol} />{x.name}</button>)}</div>}
       <Rad name="Der Code gibt" wert={was} wahl={[['stempel', 'Stempel'], ['holen', 'nur die Karte']]} setze={setWas} />
       {was === 'stempel' && <section><h3>Wie viele Stempel?</h3><Zaehler name="Stempel je Code" wert={punkte} von={1} bis={50} setze={setPunkte} />{faktor > 1 && <p className="hinweis">Gerade läuft eine Aktion: Der Code gibt {punkte * faktor} Stempel.</p>}</section>}
-      {fehler ? <p className="fehler">{fehler}</p> : text && <QrFolge key={text} text={text} name={was === 'holen' ? 'Karte holen' : 'Stempel'} teilen={was === 'holen' ? `Eine Stempelkarte für dich: „${v.name}“. Antippen und holen:` : `${punkte * faktor === 1 ? 'Ein Stempel' : `${punkte * faktor} Stempel`} für deine Karte „${v.name}“. Antippen und sammeln:`} hinweis={was === 'holen' ? 'Dieser Code darf offen aushängen. Jeder holt sich damit eine eigene, leere Karte.' : 'Einmal mit der Kamera scannen, und der Stempel ist da. Wer die Karte noch nicht hat, bekommt sie gleich dazu. Der Code gilt genau einmal.'} />}
-      {was === 'stempel' && <button type="button" className="los" onClick={() => setNr(nr + 1)}>Nächster Code</button>}
       <p className="hinweis hinweis--mitte hinweis--eng">Karten mit Namen stempelst du direkt in der Karte.</p>
     </div>} />
   );

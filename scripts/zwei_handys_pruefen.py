@@ -29,7 +29,7 @@ try:
         k.get_by_role('button', name='Scannen').click(); k.wait_for_timeout(500); k.screenshot(path='/tmp/og/32_scanner.png'); scanne(k, e)
         k.locator('.blick').wait_for(); k.wait_for_timeout(1300); ist('Karte ist auf dem zweiten Handy, mit 1 Stempel', k.locator('.fenster .abdruck').count() == 1); k.screenshot(path='/tmp/og/33_sammler_karte.png', full_page=True)
         c = qr(k, '/tmp/og/q2.png')
-        a.get_by_role('button', name='Kasse').click(); scanne(a, c); a.locator('.tasten').wait_for(); a.wait_for_timeout(300); a.screenshot(path='/tmp/og/34_kasse.png'); ist('Kasse erkennt die Karte', 'Handy verbunden' in a.locator('.bon').inner_text())
+        a.get_by_role('button', name='Scannen').click(); scanne(a, c); a.locator('.tasten').wait_for(); a.wait_for_timeout(300); a.screenshot(path='/tmp/og/34_kasse.png'); ist('Kasse erkennt die Karte', 'Handy verbunden' in a.locator('.bon').inner_text())
         a.locator('.tasten button').last.click(); q = qr(a, '/tmp/og/q3.png'); a.screenshot(path='/tmp/og/35_quittung.png')
         k.get_by_role('button', name='Stempel scannen').click(); scanne(k, q); k.locator('.blick').wait_for(); k.wait_for_timeout(2300); ist('Quittung bringt 6 Stempel', k.locator('.fenster .abdruck').count() == 6)
         a.get_by_role('button', name='Nächster').click(); scanne(a, c); a.get_by_text('gerade schon benutzt').or_(a.get_by_text('zu alt')).wait_for(); ist('Bildschirmfoto wird abgelehnt', True)
@@ -41,13 +41,13 @@ try:
         a.get_by_role('button', name='Stempel geben').click(); a.get_by_role('button', name='Der Code gibt').click(); a.locator('.qr__bild').wait_for(); a.wait_for_timeout(300); a.screenshot(path='/tmp/og/37_selbstscan.png')
         a.evaluate("navigator.share=undefined;navigator.clipboard.writeText=async t=>{window.L=t}"); a.get_by_role('button', name='Per Nachricht schicken').click(); l = a.evaluate('window.L').split()[-1]
         ist('Link führt auf OneGood, Inhalt hinter #', l.startswith(U + '#og1e'), f'{len(l)} Zeichen')
-        k.goto('about:blank'); k.goto(l); k.locator('.blick').wait_for(); ist('Link öffnet die Karte und verschwindet aus der Adresse', k.url == U)
+        k.goto('about:blank'); k.goto(l); k.locator('.blick').wait_for(); ist('Link öffnet die Karte', '#og' in k.url)
         a.get_by_role('button', name='Der Code gibt').click(); a.wait_for_timeout(300); s1 = qr(a, '/tmp/og/q6.png'); a.get_by_role('button', name='Nächster Code').click(); a.wait_for_timeout(300); s2 = qr(a, '/tmp/og/q7.png'); a.screenshot(path='/tmp/og/38_selbst_stempel.png')
         for i, x in enumerate((s1, s2)):
             k.get_by_role('button', name='Stempel scannen').click(); scanne(k, x); k.locator('.blick').wait_for(); k.wait_for_timeout(1000)
         ist('zwei Selbstscans vorgemerkt', k.get_by_text('2 Stempel werden beim Einlösen geprüft').count() == 1 and k.locator('.fenster .abdruck').count() == 2); k.screenshot(path='/tmp/og/39_vorgemerkt.png')
         k.get_by_role('button', name='Stempel scannen').click(); scanne(k, s1); k.get_by_text('hast du schon').wait_for(); ist('derselbe Code zählt nicht zweimal', True); k.keyboard.press('Escape'); k.wait_for_timeout(300); k.screenshot(path='/tmp/og/40_sammler_heim.png', full_page=True)
-        k.locator('.stapel .griff').first.click(); a.keyboard.press('Escape'); a.get_by_role('button', name='Kasse').click()
+        k.locator('.stapel .griff').first.click(); a.keyboard.press('Escape'); a.get_by_role('button', name='Scannen').click()
         a.get_by_role('button', name='Geht nicht mit der Kamera?').click()
         for _ in range(12):  # großer Code in mehreren Bildern
             a.locator('.scan input[type=file]').set_input_files(qr(k, '/tmp/og/q8.png')); a.wait_for_timeout(150)

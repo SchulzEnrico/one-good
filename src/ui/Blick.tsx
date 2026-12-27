@@ -96,7 +96,7 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
   const gehtNoch = !s.voll && !s.abgelaufen && !s.abgeschlossen && !s.neuereApp;
   return (
     <Fenster titel={wer || v.name} zu={zu} klasse="fenster--blick" kinder={
-      <div className="blick" style={farbStil(v.farbe)}>
+      <div className={`blick${zeige ? ' blick--code' : ''}`} style={farbStil(v.farbe)}>
         <div className="blick__karte" ref={feld}><Stempelkarte v={v} n={s.ziel} punkte={zeigP} neuAb={neuAb} praemie={hauptpraemie(s.regeln)} wer={wer} fertig={s.abgeschlossen} bis={s.bis} abgelaufen={s.abgelaufen} /></div>
         {zeige ? <div className="blick__tun">{zeileBon}
           <Geben karte={karte.id} titel={v.name} s={s} nein={bon?.nein.map((x) => x.id)} tue={tue} />

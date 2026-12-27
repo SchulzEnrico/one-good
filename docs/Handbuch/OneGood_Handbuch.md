@@ -1,29 +1,34 @@
 # OneGood: Handbuch
 
-Stand: OG04, 26.12.2026. Beschrieben ist nur, was es schon gibt.
+Stand: OG06, 27.12.2026, Fassung 0.7.0. Beschrieben ist nur, was es schon gibt.
 
 ## So geht’s: Hilfe mit Trickfilmen
-Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen Anlegen, Stempeln, die Karte aufs andere Handy holen, Stempel im Laden und Einlösen. „Zurück“, „Anhalten“ und „Weiter“ steuern den Film. Der Lautsprecher liest jeden Satz vor. Er erscheint nur, wenn das Gerät eine eigene deutsche Stimme hat. Darunter stehen Antworten für Erwachsene. Direkt aufrufen: https://schulzenrico.github.io/one-good/#hilfe
+Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen Anlegen, Stempeln, die Karte aufs andere Handy holen, Stempel im Laden und Einlösen. „Zurück“, „Anhalten“ und „Weiter“ steuern den Film. Darunter stehen Antworten für Erwachsene. Direkt aufrufen: https://schulzenrico.github.io/one-good/#hilfe
 
 ## Aufs Handy holen
 1. https://schulzenrico.github.io/one-good/ auf dem Handy öffnen, sobald OneGood online ist.
 2. **iPhone:** in Safari „Teilen“, dann „Zum Home-Bildschirm“. **Android:** Einstellungen › „Auf diesem Gerät installieren“, oder im Menü des Browsers „App installieren“.
-3. OneGood danach immer über das neue Symbol öffnen. Auf dem iPhone haben Safari und die App getrennte Speicher. Zum Ausgeben die App nehmen, zum Sammeln genügt Safari.
+3. OneGood danach immer über das neue Symbol öffnen. Auf dem iPhone haben Safari und die App getrennte Speicher. Zum Ausgeben die App nehmen. Sammeln geht in beiden: in der App mit „Scannen“, in Safari auch über Links.
 4. Für weitere Handys: Einstellungen › „Auf ein weiteres Handy bringen“ zeigt einen QR-Code.
 
 ## Ausgeben oder Sammeln
 Das Rad oben schaltet um: antippen oder mit dem Finger drehen. **Ausgeben:** Du vergibst Stempel. **Sammeln:** Du bekommst welche. Ein Handy kann beides.
+
+## Scannen
+„Scannen“ gibt es beim Ausgeben und beim Sammeln. OneGood erkennt von selbst, ob es eine Karte, ein Stempel oder ein Code zum Einlösen ist.
+
+Wer oft scannt: Einstellungen › „Beim Öffnen“ auf „Scannen“ stellen. Dann beginnt OneGood gleich mit der Kamera, auch wenn es länger als eine Minute im Hintergrund war. Auf Android geht es außerdem mit einem langen Druck auf das Symbol. Widgets sind auf dem iPhone nur mit einer App aus dem Store möglich.
 
 ## Karte und Stempel aufs andere Handy
 Ein einziger Code bringt immer alles: die Karte und ihre Stempel.
 
 1. Karte öffnen, „Aufs Handy“. Liegt die Karte schon auf einem anderen Handy, erscheint der Code nach jedem Stempeln von selbst.
 2. **Steht ihr nebeneinander:** Der andere scannt den Code einmal, mit der Kamera oder in OneGood unter „Sammeln“ › „Scannen“.
-3. **Sonst:** „Per Nachricht schicken“ und zum Beispiel WhatsApp wählen. Der andere tippt nur auf den Link.
+3. **Sonst:** unter dem Code „Per Nachricht schicken“ und zum Beispiel WhatsApp wählen. Der andere tippt nur auf den Link.
 
 Der Stempel zählt in deinem Stempelbuch sofort, auch wenn der andere nicht scannt. Verpasst? Der nächste Code oder Link bringt alles mit. Doppelt scannen schadet nicht.
 
-**iPhone:** Links und Kamera öffnen die Karte in Safari. Zum Sammeln ist die App nicht nötig. Karten in Safari und in der App sind getrennt, darum am besten bei einem von beiden bleiben. Safari kann Daten löschen, wenn du die Seite länger nicht öffnest. Dann den letzten Link noch einmal antippen, und alles ist wieder da.
+**iPhone und iPad:** Links, AirDrop und die Kamera des Geräts öffnen die Karte immer in Safari. Soll sie in die App, dort „Scannen“ antippen. Hat der Code-Scanner die Karte in einem eigenen Fenster geöffnet, bringt das Safari-Symbol sie zu Safari. Karten in Safari und in der App sind getrennt, darum am besten bei einem von beiden bleiben. Safari kann Daten löschen, wenn du die Seite länger nicht öffnest. Dann den letzten Link noch einmal antippen, und alles ist wieder da.
 
 Wer den Link einer Karte hat, kann sie ansehen. Schick ihn nur der Person, der sie gehört. Bei einem neuen Handy: „Aufs Handy“ › „Altes Handy trennen“.
 
@@ -36,7 +41,7 @@ Wer den Link einer Karte hat, kann sie ansehen. Schick ihn nur der Person, der s
 
 ## Kasse: Einlösen
 1. Der Sammler öffnet seine Karte. Darunter steht sein Karten-Code, der alle 15 Sekunden wechselt.
-2. „Kasse“ antippen und den Code scannen. Jetzt prüft OneGood auch die Stempel aus „Stempel geben“.
+2. „Scannen“ antippen und den Code scannen. Jetzt prüft OneGood auch die Stempel aus „Stempel geben“.
 3. „Einlösen“. Danach erscheint ein Code, mit dem auch die Karte des Sammlers als eingelöst gilt. Scannt er ihn nicht, kann er trotzdem kein zweites Mal einlösen.
 
 ## Mehrere Geräte
@@ -57,6 +62,9 @@ Karten, die Gerät 2 schon hatte, kommen mit ins gemeinsame Stempelbuch.
 **Einlösestelle:** Eine Karte löst immer nur ein Gerät ein, damit es keine Prämie doppelt gibt. Für neue Karten stellst du es unter „Mehrere Geräte“ ein. Bei einer laufenden Karte: Karte öffnen, „Einlösestelle“, Gerät wählen und den Code dort scannen.
 
 **Gerät entfernen:** der rote Knopf neben dem Gerät, zum Beispiel bei Verlust. Vorher möglichst abgleichen. Soll es später wieder mitmachen, OneGood dort löschen und neu einrichten.
+
+## Oberer Rand verschwommen (iPhone und iPad)
+Das macht iOS ab Version 26 bei Apps, die vor Fassung 0.7.0 auf den Home-Bildschirm kamen. Abhilfe: Sicherung anlegen, OneGood vom Home-Bildschirm löschen, in Safari neu hinzufügen und die Sicherung zurückspielen. Ohne Sicherung sind die Karten der App weg.
 
 ## Wenn die Kamera nicht geht
 Unter dem Kamerabild „Geht nicht mit der Kamera?“ antippen. Dort lässt sich ein Bild mit QR-Code wählen oder ein Link einfügen.

@@ -1,6 +1,6 @@
 # Lastenheft OneGood
 
-Untertitel: „Du hast einen gut“ · Stand: 26.12.2026 · Auftraggeber: Enrico Schulz
+Untertitel: „Du hast einen gut“ · Stand: 27.12.2026 · Auftraggeber: Enrico Schulz
 Arbeitsregeln: docs/REGELN.md
 Grundlage: Entscheidungs-Docs „One Good – Konzept und Grundsatzfragen“ (https://claude.ai/artifact/CYQEKkspD8gYq5aYH9dTQV) und „One Good – Bezahlmodell“ (https://claude.ai/artifact/FZgMaVgSXZ93J3Pg8uoKBy)
 
@@ -82,6 +82,8 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-68 | Karte und Stempel per Nachricht schicken (Enrico, 26.12.2026) | An der Karte: „Aufs Handy“ › „Per Nachricht schicken“ über die Teilen-Funktion des Geräts. Der Empfänger tippt nur auf den Link, kein Kopieren und Einfügen | fertig (OG05), auf zwei Handys bestätigt, seit 0.6.0 vereinfacht |
 | F-69 | Ein Code für alles, einmal scannen (Enrico, 26.12.2026: „umständlich und überhaupt nicht intuitiv“) | Karte, Stempel und Abschluss-Stempel stecken in einem Code. Keine getrennte Quittung mehr. „Stempel geben“ bringt neuen Kunden die Karte gleich mit | fertig (OG05), echte Handys offen |
 | F-70 | Handstempel antippen (Enrico, 26.12.2026: „wie geht das Stempeln?“) | Eine Aufgabe: stempelt direkt. Mehrere: Die Aufgaben heben sich hervor. Text: „Tippe an, was geschafft ist.“ | fertig (OG05) |
+| F-71 | Direkt scannen (Enrico, 27.12.2026: „weiterer Button und/oder ein Widget“) | Ein Knopf „Scannen“ in beiden Rollen an derselben Stelle. Er erkennt Karte, Stempel und Karten-Code (Kasse) von selbst. Einstellung „Beim Öffnen“: Übersicht oder Scannen. Android: „Scannen“ auch beim langen Druck auf das Symbol. Kein Widget und kein zweites Symbol auf dem iPhone, siehe bekannte Grenzen | fertig (OG06), echte Handys offen. Der Knopf „Kasse“ heißt jetzt „Scannen“ |
+| F-72 | Karte beim Wechsel nach Safari behalten (Befund, 27.12.2026) | Der Code-Scanner des iPhones öffnet Links in einem eigenen Fenster. Solange die Karte offen ist, bleibt ihr Inhalt in der Adresse, damit sie beim Wechsel nach Safari mitkommt | fertig (OG06), iPhone offen |
 
 ### Daten und Rahmen
 
@@ -93,7 +95,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-43 | Benutzerhandbuch | Von Claude bei jeder Funktion mitgepflegt | teilweise: für den gebauten Umfang fertig |
 | F-44 | App über das Online-Portfolio aufs Handy (Enrico, 26.12.2026) | Mindestens zwei Smartphones holen OneGood über schulzenrico.github.io und legen es auf den Home-Bildschirm | teilweise: App ist vorbereitet, inklusive QR-Code für weitere Handys. Online seit 26.12.2026, auf dem iPhone installiert. Offen: zweites Handy, Knopf im Portfolio (Text in docs/Austausch/One-Good_an_Portfolio.md) |
 | F-45 | Werkbank auf dem Mac (Enrico, 26.12.2026) | Per Doppelklick auf localhost: Ausgeber und Sammler nebeneinander, mit Beispielen, Größen, dunkel und hell, um am Design zu arbeiten | fertig (OG02) |
-| F-47 | „So geht’s“: Hilfe mit Trickfilmen (Enrico, 26.12.2026) | Aufbau wie die Werkbank mit zwei Handys. Bewegte Bilder zeigen Anlegen, Stempeln, Karte aufs Handy, Laden und Einlösen. Auch kleine Kinder verstehen es: kurze Sätze, zeigende Hand, Vorlesen auf dem Gerät. Erreichbar über das Fragezeichen, die Startseite und die Adresse mit #hilfe | fertig (OG03), Urteil von Enrico offen |
+| F-47 | „So geht’s“: Hilfe mit Trickfilmen (Enrico, 26.12.2026) | Aufbau wie die Werkbank mit zwei Handys. Bewegte Bilder zeigen Anlegen, Stempeln, Karte aufs Handy, Laden und Einlösen. Auch kleine Kinder verstehen es: kurze Sätze, zeigende Hand, Vorlesen auf dem Gerät. Erreichbar über das Fragezeichen, die Startseite und die Adresse mit #hilfe | fertig (OG03). Vorlesen seit OG06 abgeschaltet: „Die Stimme ist eine Katastrophe“ (Enrico, 27.12.2026). Kommt nur mit eigenen Aufnahmen wieder |
 | F-48 | Zeichen mit gestempeltem „GOOD“ (Enrico, 26.12.2026, neue Vorlage in OG04: klassischer runder Stempel) | Rote Münze mit Chromrand und weißer 1. Darauf ein schwarzer Stempelabdruck: dicker Außenring, dünner Innenring, dazwischen „DU HAST“ und „EINEN GUT“ in Serifenschrift mit zwei Punkten, in der Mitte „GOOD“ schräg über der 1, stellenweise ohne Farbe. Englische Fassung mit „I OWE“ und „YOU ONE“ (Enrico, 26.12.2026). Beide einzeln in docs/Logo | fertig (OG04), von Enrico mit „das ist gut“ bestätigt. Englisch: Wortwahl ist Annahme |
 | F-49 | Schreibweise „OneGood“ überall (Enrico, 26.12.2026, OG05) | App, Name unter dem Symbol, Hilfe, Meldungen, Dateinamen und Unterlagen. Technische Namen bleiben, damit keine Karten verloren gehen: Adresse und Ordner `one-good`, Speichernamen (NF-05), Kennung der Sicherung | fertig (OG05) |
 | F-46 | Große Auswahl an Stempelbildern (Enrico, 26.12.2026: „Das müssen viel mehr sein“) | Über 300 Bilder für alle Zielgruppen, nach Bereichen und mit Suche, per Tastatur bedienbar, ohne Internet. Keine Bilder für Tabak und Arzneimittel (E11) | fertig (OG03): 329 Bilder in 13 Bereichen (Liste: scripts/icons.txt) |
@@ -136,6 +138,8 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | NF-09 | Meldungen am Ort des Geschehens, höchstens 2 Sekunden |
 | NF-10 | Keine Silbentrennung, gut lesbar auf iPhone, iPad, Laptop und großen Monitoren |
 | NF-16 | Fenster am Handy (Enrico, 26.12.2026): Jedes Fenster füllt den Bildschirm bis unten, sein Inhalt scrollt, die App dahinter steht still. Nur kurze Rückfragen bleiben klein. Geprüft in WebKit, der Browser-Technik des iPhones (`scripts/iphone_pruefen.py`) |
+| NF-17 | Scharfer oberer Rand als App (Enrico, 27.12.2026: „total verschwommen“). iOS und iPadOS ab 26 zeichnen dort weich. Die Seite beginnt jetzt unter der Statusleiste, dazu liegt oben eine feste, deckende Fläche. Wirkt vollständig erst, wenn die App neu zum Home-Bildschirm kommt. Ältere Installationen rücken den Kopf 40 Punkte tiefer |
+| NF-18 | Ein Code ist ohne Scrollen ganz zu sehen (Enrico, 27.12.2026: „ein Handgriff zuviel“). Karte darüber kompakt, „Per Nachricht schicken“ darunter. Geprüft von 320 × 568 bis 1360 × 800 |
 | NF-11 | Fachwörter werden sichtbar erklärt |
 | NF-13 | Datenmodell nach Abschnitt 7a: Buchungen nur ergänzen, Stand berechnen, Regeln als Bausteine, Versionsnummer je Datensatz, Unbekanntes behalten |
 | NF-14 | Oberfläche mit Spaß: Ein sichtbarer Stempel fliegt auf die Karte, jeder Abdruck ist anders, jeder Schlag spielt einen Ton der Leiter, volle Karten jubeln. Ton abschaltbar, bei „Bewegung reduzieren“ ohne Animation (Enrico, 26.12.2026) |
@@ -167,7 +171,9 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 - Mitgebrachte Stempel eines entfernten Geräts zählen nicht, auch ehrliche. Es könnte zurückdatieren.
 - Ein entferntes Gerät kennt den gemeinsamen Schlüssel weiter. Es kann nichts mehr buchen, aber einen abgefilmten Abgleich lesen.
 - Links und Kamera öffnen auf dem iPhone immer Safari, nie die App vom Home-Bildschirm. Das lässt sich ohne Store-App nicht ändern (F-63). Safari kann Daten nach etwa sieben Tagen ohne Besuch löschen. Darum bringt jeder Link den ganzen Stand mit.
+- Widgets und ein Menü am Symbol gibt es auf dem iPhone nur für Apps aus dem Store. Ein zweites Symbol nur zum Scannen hätte einen eigenen, leeren Speicher. Die inoffizielle Adressart `webapp://` öffnet nach Berichten nur die Startseite und ist unzuverlässig (nachgesehen in OG06).
 - Ohne Server erfährt ein Handy nichts von selbst. Einmal scannen oder einen Link antippen bleibt nötig.
+- Links, AirDrop und doppeltes Scannen hat Enrico am 27.12.2026 von sich aus wieder angesprochen: Links sollen in der App aufgehen, die Quittung soll nicht extra gescannt werden. Beides geht nicht ohne Store-App (F-63) oder Vermittlung über das Internet. Entscheidung offen.
 - Ob zum Stempeln gescannt werden muss, hat Enrico am 26.12.2026 zurückgestellt (Doc „OneGood – Muss zum Stempeln gescannt werden?“).
 
 ## 7. Umsetzung

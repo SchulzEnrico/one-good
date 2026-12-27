@@ -100,9 +100,9 @@ export const zurueckspielen = (n: { inhalt: unknown; schluessel: Schluessel }): 
 });
 
 /* ---- Einstellungen ---- */
-export interface Einstellungen { ton: boolean; licht: 'dunkel' | 'hell' | 'system'; rolle: 'geben' | 'sammeln' }
+export interface Einstellungen { ton: boolean; licht: 'dunkel' | 'hell' | 'system'; rolle: 'geben' | 'sammeln'; /** F-71: was beim Öffnen zuerst kommt */ start: 'uebersicht' | 'scannen' }
 const MERKER = `onegood.einstellungen${EIGEN}`;
-const VORGABE: Einstellungen = { ton: true, licht: 'dunkel', rolle: 'geben' };
+const VORGABE: Einstellungen = { ton: true, licht: 'dunkel', rolle: 'geben', start: 'uebersicht' };
 export function einstellungen(): Einstellungen {
   try { return { ...VORGABE, ...JSON.parse(localStorage.getItem(MERKER) ?? '{}') }; } catch { return VORGABE; }
 }

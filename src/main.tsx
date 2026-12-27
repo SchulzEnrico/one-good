@@ -15,6 +15,8 @@ import { Editor } from './ui/Editor';
 import { tonAn, tonWecken } from './ui/freude';
 import { Geraete, type Ansicht as GeraeteAnsicht } from './ui/Geraete';
 import { Hilfe } from './ui/Hilfe';
+import type { KartenCode } from './model/nachricht';
+import { ausAdresse, willScannen } from './ui/adresse';
 import { Kasse, Selbstscan } from './ui/Kasse';
 import { Marke } from './ui/marke';
 import { Mehr } from './ui/Mehr';
@@ -24,8 +26,7 @@ import { Fenster, Rad, fehlerText } from './ui/teile';
 
 interface Zeig { k: Karte; v: Vorlage; s: Stand }
 type Auf = { was: 'neu' | 'mehr' | 'hilfe' | 'kasse' | 'selbst' } | { was: 'karte'; id: string; bon?: B.Kassenbon; einladen?: boolean } | { was: 'aendern' | 'loeschen'; id: string } | { was: 'geraete'; start?: GeraeteAnsicht } | null;
-/** Ein Link aus einem QR-Code: Inhalt lesen und sofort aus der Adresse nehmen. */
-const ausAdresse = () => { const h = location.hash; if (!/^#og\d/.test(h)) return ''; history.replaceState(null, '', location.pathname + location.search); return h; };
+const SCANNEN = willScannen();
 
 function App() {
   const [inhalt, setInhalt] = useState<Inhalt>();
@@ -49,9 +50,31 @@ function App() {
 
   useEffect(() => { const f = () => { if (location.hash === '#hilfe') { history.replaceState(null, '', location.pathname + location.search); setAuf({ was: 'hilfe' }); return; } const l = ausAdresse(); if (l) { setAuf(null); setLink(l); setE((x) => ({ ...x, rolle: 'sammeln' })); } }; f(); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   const linkWeg = useCallback(() => setLink(''), []);
+  // F-71: beim Öffnen gleich scannen, auch wenn die App länger als eine Minute im Hintergrund war
+  const [sofort, setSofort] = useState(() => SCANNEN || einstellungen().start === 'scannen');
+  const [scan, setScan] = useState(false);
+  const scanWeg = useCallback(() => setScan(false), []);
+  useEffect(() => {
+    if (!inhalt || !ok || !sofort) return;
+    setSofort(false);
+    if (link || auf) return;
+    if (e.rolle === 'sammeln') setScan(true); else setAuf({ was: 'kasse' });
+  }, [inhalt, ok, sofort, link, auf, e.rolle]);
+  useEffect(() => {
+    if (e.start !== 'scannen') return;
+    let weg = 0;
+    const f = () => { if (document.hidden) weg = Date.now(); else if (weg && Date.now() - weg > 60_000 && !document.querySelector('dialog[open]')) setSofort(true); };
+    document.addEventListener('visibilitychange', f);
+    return () => document.removeEventListener('visibilitychange', f);
+  }, [e.start]);
 
   const sammle: Sammle = useCallback(async (f) => nimm(await sammeln(f)), [nimm]);
   const tue: Tue = useCallback(async (f) => nimm(await aendern(f)), [nimm]);
+  const kasse = useCallback(async (c: KartenCode) => {
+    let bon!: B.Kassenbon;
+    await tue(async (b, s) => { const [n, x] = await B.kasse(b, s, c, Date.now()); bon = x; return n; });
+    setE((x) => ({ ...x, rolle: 'geben' })); setAuf({ was: 'karte', id: bon.karte, bon });
+  }, [tue]);
   const zeig = useMemo<Zeig[]>(() => {
     if (!inhalt || !ok) return [];
     const g = codeGewinner(inhalt.buch, ok.sigs);
@@ -74,7 +97,7 @@ function App() {
       <header className="kopf"><span className="marke"><Marke /></span><h1>OneGood</h1>
         <div className="kopf__rolle"><Rad name="Stempel" wert={e.rolle} wahl={[['geben', 'Ausgeben'], ['sammeln', 'Sammeln']]} setze={(rolle) => setE({ ...e, rolle })} /></div>
         <div className="kopf__tun"><button type="button" className="rund" aria-label="So geht’s: Hilfe" onClick={() => { tonWecken(); setAuf({ was: 'hilfe' }); }}><Icon n="frage" /></button><button type="button" className="rund" aria-label="Einstellungen" onClick={() => setAuf({ was: 'mehr' })}><Icon n="rad" /></button></div></header>
-      {e.rolle === 'sammeln' ? <Sammeln sammlung={inhalt.sammlung} sammle={sammle} uhr={uhr} link={link} linkWeg={linkWeg} /> : zeig.length === 0 ? (
+      {e.rolle === 'sammeln' ? <Sammeln sammlung={inhalt.sammlung} sammle={sammle} uhr={uhr} link={link} linkWeg={linkWeg} scan={scan} scanWeg={scanWeg} kasse={kasse} /> : zeig.length === 0 ? (
         <main className="start">
           <button type="button" className="start__karte griff" onClick={() => setAuf({ was: 'neu' })} aria-label="Erste Karte anlegen"><Stempelkarte v={{ name: 'Du hast einen gut', symbol: 'stern', farbe: 'koralle' }} n={5} punkte={[0, 1, 2, 3].map((i) => ({ id: 'start', i }))} praemie="Such dir was aus" /></button>
           <p className="start__satz">Stempeln, freuen, einlösen.</p>
@@ -86,7 +109,7 @@ function App() {
       ) : (
         <main className="heim">
           <div className="heim__leiste">{namen.length > 1 && <Rad name="Karten von" wert={namen.includes(wer) ? wer : 'alle'} setze={setWer} wahl={[['alle', 'allen'], ...namen.map((x): [string, string] => [x, x])]} />}
-            <div className="dock"><div className="leiste leiste--kasse" role="group" aria-label="Mit dem Handy des Sammlers"><button type="button" onClick={() => setAuf({ was: 'kasse' })}><Icon n="scan" g={20} />Kasse</button><button type="button" onClick={() => setAuf({ was: 'selbst' })}><Icon n="qr" g={20} />Stempel geben</button>{B.aktive(inhalt.buch).length > 1 && <button type="button" onClick={() => setAuf({ was: 'geraete' })}><Icon n="abgleich" g={20} />Abgleich</button>}</div>
+            <div className="dock"><div className="leiste leiste--kasse" role="group" aria-label="Mit dem Handy des Sammlers"><button type="button" onClick={() => setAuf({ was: 'kasse' })}><Icon n="scan" g={20} />Scannen</button><button type="button" onClick={() => setAuf({ was: 'selbst' })}><Icon n="qr" g={20} />Stempel geben</button>{B.aktive(inhalt.buch).length > 1 && <button type="button" onClick={() => setAuf({ was: 'geraete' })}><Icon n="abgleich" g={20} />Abgleich</button>}</div>
             <button type="button" className="los los--neu" onClick={() => setAuf({ was: 'neu' })}><Icon n="plus" />Neue Karte</button></div></div>
           {da.length ? stapel(da) : <p className="hinweis hinweis--mitte">Hier liegt gerade keine Karte.</p>}
           {inhalt.buch.veraltet && <p className="fehler" role="alert">Diese Karten kommen aus einer Sicherung. Bitte einmal mit einem anderen Gerät abgleichen, erst dann geht das Einlösen wieder.</p>}
@@ -101,7 +124,7 @@ function App() {
       {auf?.was === 'hilfe' && <Hilfe zu={() => setAuf(null)} los={() => { setE({ ...e, rolle: 'geben' }); setAuf({ was: 'neu' }); }} />}
       {auf?.was === 'mehr' && <Mehr inhalt={inhalt} e={e} setze={(x: Einstellungen) => setE(x)} zu={() => setAuf(null)} neu={(i) => void nimm(i)} umbenennen={(name) => tue((b, s) => G.umbenennen(b, s, name, Date.now()))} geraete={() => setAuf({ was: 'geraete' })} />}
       {auf?.was === 'geraete' && <Geraete buch={inhalt.buch} ich={inhalt.schluessel.id} tue={tue} start={auf.start} zu={() => setAuf(null)} />}
-      {auf?.was === 'kasse' && <Kasse tue={tue} zu={() => setAuf(null)} fertig={(bon) => setAuf({ was: 'karte', id: bon.karte, bon })} />}
+      {auf?.was === 'kasse' && <Kasse kasse={kasse} zu={() => setAuf(null)} sammeln={(t) => { setAuf(null); setLink(t); setE((x) => ({ ...x, rolle: 'sammeln' })); }} />}
       {auf?.was === 'selbst' && <Selbstscan vorlagen={inhalt.buch.vorlagen} zu={() => setAuf(null)} />}
       {auf?.was === 'karte' && jetzt && <Blick key={jetzt.k.id} karte={jetzt.k} v={jetzt.v} s={jetzt.s} buch={inhalt.buch} ich={inhalt.schluessel.id} abgleich={(start) => setAuf({ was: 'geraete', start })} tue={tue} zu={() => setAuf(null)} aendern={() => setAuf({ was: 'aendern', id: jetzt.k.id })} oeffne={(id, einladen) => setAuf({ was: 'karte', id, einladen })} start={auf.einladen ? 'geben' : ''} bon={auf.bon} naechste={auf.bon && (() => setAuf({ was: 'kasse' }))} />}
       {auf?.was === 'aendern' && jetzt && <Editor alt={jetzt.v} namen={namen} wer={jetzt.k.sammler[0]?.name} zu={() => setAuf({ was: 'karte', id: jetzt.k.id })} fertig={async (v) => { await tue((b, s) => B.vorlageAendern(b, s, v, Date.now())); setAuf({ was: 'karte', id: jetzt.k.id }); }} />}

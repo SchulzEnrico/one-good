@@ -60,7 +60,7 @@ try:
         tippe('Schließen')
     ist('App lässt sich ohne Fenster scrollen', js("scrollTo(0,300);return scrollY") > 100)
     vor = js('return scrollY'); tippe('Einstellungen'); tippe('Schließen'); nach = js('return scrollY'); ist('Nach dem Schließen an derselben Stelle', nach == vor, f'{vor} → {nach}')
-    tippe('Kasse'); fenster('Kasse'); tippe('Schließen')
+    tippe('Scannen'); fenster('Scannen'); tippe('Schließen')
     tippe('Stempel geben'); fenster('Stempel geben'); tippe('Schließen')
     js("document.querySelector('.stapel .griff').click()"); warte(700); tippe('Weglegen')
     js("document.querySelector('.weg').open=true"); tippe('löschen'); fenster('Karte löschen', True); tippe('Behalten')

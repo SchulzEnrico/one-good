@@ -30,8 +30,8 @@ export function QrFolge({ text, name, hinweis, teilen }: { text: string; name: s
   const { d, n } = useMemo(() => qrPath(teile[i % teile.length], 4), [teile, i]);
   return (
     <div className="qr">
-      {teilen && <><button type="button" className="los qr__senden" onClick={() => void sende(teilen, text, melde)}><Icon n="teilen" g={20} />Per Nachricht schicken</button><p className="meldung" role="status">{m}</p></>}
       <svg className="qr__bild" viewBox={`0 0 ${n} ${n}`} role="img" aria-label={`QR-Code: ${name}`} shapeRendering="crispEdges"><rect width={n} height={n} fill="#fff" /><path d={d} fill="#000" /></svg>
+      {teilen && <><button type="button" className="los qr__senden" onClick={() => void sende(teilen, text, melde)}><Icon n="teilen" g={20} />Per Nachricht schicken</button><p className="meldung" role="status">{m}</p></>}
       <p className="qr__hinweis">{hinweis}{teile.length > 1 && ' Der Code wechselt. Das andere Gerät einfach ruhig davorhalten.'}</p>
     </div>
   );

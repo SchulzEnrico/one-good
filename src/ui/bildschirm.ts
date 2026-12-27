@@ -3,8 +3,11 @@
 /** Als App rechnet das iPhone den Bildschirm um die Höhe der Statusleiste zu klein: Unten bleibt ein Streifen frei und schneidet Knöpfe ab.
  *  `--fehlt` ist diese Höhe, sonst 0. Fenster und untere Leiste wachsen darum, ihr Inhalt endet trotzdem darüber. */
 export function messeBildschirm(): void {
+  if ((navigator as { standalone?: boolean }).standalone === true) document.documentElement.classList.add('als-app');
   const mach = () => {
-    const app = (navigator as { standalone?: boolean }).standalone === true && matchMedia('(orientation: portrait)').matches;
+    // Seit 0.7.0 beginnt die Seite unter der Statusleiste (NF-17). Dann fehlt nichts, nur ältere Installationen haben oben noch einen Rand
+    const dach = document.getElementById('dach'), alt = !!dach && parseFloat(getComputedStyle(dach).scrollMarginTop) > 0;
+    const app = alt && (navigator as { standalone?: boolean }).standalone === true && matchMedia('(orientation: portrait)').matches;
     const f = app ? screen.height - innerHeight : 0;
     document.documentElement.style.setProperty('--fehlt', `${f > 0 && f <= 80 ? f : 0}px`);
   };

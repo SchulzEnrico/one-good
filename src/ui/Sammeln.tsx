@@ -1,6 +1,6 @@
 /** Die Seite des Sammlers (F-30): alle Karten, ein Scanner für alles, der wechselnde Karten-Code. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { lies } from '../model/nachricht';
+import { lies, type KartenCode } from '../model/nachricht';
 import { alle } from '../model/regeln';
 import { annehmen, ansicht, neueRunde, wegwerfen, zeigeCode, type Fund, type SammelKarte, type Sammlung } from '../model/sammlung';
 import { FARBEN, Icon, farbStil, farbe } from './deko';
@@ -10,6 +10,7 @@ import { Scanner } from './Scanner';
 import { Stempelkarte } from './Stempelkarte';
 import { Marke } from './marke';
 import { Fenster, datum, fehlerText } from './teile';
+import { leereAdresse } from './adresse';
 import { QrFolge, alsText, useCode } from './Zeigen';
 
 export type Sammle = (f: (s: Sammlung) => Promise<Sammlung> | Sammlung) => Promise<void>;
@@ -17,18 +18,20 @@ const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const punkte = (k: SammelKarte, n: number) => Array.from({ length: Math.min(n, 200) }, (_, i) => ({ id: k.id, i }));
 const wo = (k: SammelKarte) => (k.wo ? `${k.name}, ${k.wo}` : k.name);
 
-export function Sammeln({ sammlung, sammle, uhr, link, linkWeg }: { sammlung: Sammlung; sammle: Sammle; uhr: number; /** Inhalt eines geöffneten Links */ link: string; linkWeg: () => void }) {
+export function Sammeln({ sammlung, sammle, uhr, link, linkWeg, scan, scanWeg, kasse }: { /** F-71: gleich mit dem Scanner beginnen */ scan: boolean; scanWeg: () => void; /** Karten-Code gescannt: Dann ist dieses Handy gerade die Kasse */ kasse: (c: KartenCode) => Promise<void>; sammlung: Sammlung; sammle: Sammle; uhr: number; /** Inhalt eines geöffneten Links */ link: string; linkWeg: () => void }) {
   const [auf, setAuf] = useState<{ was: 'scan' } | { was: 'karte'; fund: Fund } | null>(null);
   const [fehler, setFehler] = useState('');
   const nimm = useCallback(async (t: string) => {
     let fund!: Fund;
     const m = lies(t);
+    if (m.t === 'k') return kasse(m.x);
     await sammle(async (s) => { const [n, f] = await annehmen(s, m, Date.now()); fund = f; return n; });
     setFehler(''); setAuf({ was: 'karte', fund });
-  }, [sammle]);
+  }, [sammle, kasse]);
   // F-69: Ein Link öffnet die Karte sofort, auf dem iPhone in Safari. Er bringt immer den ganzen Stand mit
-  const oeffne = useCallback((t: string) => { setFehler(''); nimm(t).then(() => navigator.storage?.persist?.()).catch((e) => { setAuf(null); setFehler(fehlerText(e)); }); }, [nimm]);
+  const oeffne = useCallback((t: string) => { setFehler(''); nimm(t).then(() => navigator.storage?.persist?.()).catch((e) => { leereAdresse(); setAuf(null); setFehler(fehlerText(e)); }); }, [nimm]);
   useEffect(() => { if (link) { linkWeg(); oeffne(link); } }, [link, linkWeg, oeffne]);
+  useEffect(() => { if (scan) { scanWeg(); setAuf((x) => x ?? { was: 'scan' }); } }, [scan, scanWeg]);
   const einfuegen = async () => {
     tonWecken(); setFehler('');
     let t = '';
@@ -48,12 +51,12 @@ export function Sammeln({ sammlung, sammle, uhr, link, linkWeg }: { sammlung: Sa
         <div className={zeig.length ? 'dock dock--scan' : 'start__scan'}><button type="button" className="los los--scan" onClick={() => { tonWecken(); setAuf({ was: 'scan' }); }}><Icon n="scan" g={26} />Scannen</button><button type="button" className="knopf" onClick={() => void einfuegen()}><Icon n="einfuegen" g={20} />Link einfügen</button></div>
         <p className="fehler" role="alert">{fehler}</p>
         {!zeig.length && <p className="hinweis">Scanne den Code, den man dir zeigt, oder tippe auf den Link in deiner Nachricht. Ein Name wird nicht verlangt.</p>}
-        {apfel() && alsApp() && <p className="hinweis hinweis--mitte hinweis--eng">Links aus Nachrichten öffnet das iPhone in Safari. Dort sind deine Karten genauso vollständig.</p>}
+        {apfel() && alsApp() && <p className="hinweis hinweis--mitte hinweis--eng hinweis--luft">Mit „Scannen“ kommen Karten und Stempel in diese App. Links aus Nachrichten öffnen sich in Safari.</p>}
         {da.length > 0 && liste(da)}
         {alt.length > 0 && <details className="weg" open={!da.length}><summary>Eingelöst und abgelaufen ({alt.length})</summary>{liste(alt)}</details>}
       </main>
       {auf?.was === 'scan' && <Fenster titel="Scannen" zu={() => setAuf(null)} klasse="fenster--schmal" kinder={<Scanner hinweis="Karte oder Stempel: OneGood erkennt es von selbst." fund={nimm} />} />}
-      {auf?.was === 'karte' && offen && <Karte key={`${offen.id} ${offen.stand.am} ${offen.codes.length}`} k={offen} fund={auf.fund} uhr={uhr} sammle={sammle} zu={() => setAuf(null)} scannen={() => { tonWecken(); setAuf({ was: 'scan' }); }} oeffne={(id) => setAuf({ was: 'karte', fund: { id, was: 'neu', vorher: 0 } })} />}
+      {auf?.was === 'karte' && offen && <Karte key={`${offen.id} ${offen.stand.am} ${offen.codes.length}`} k={offen} fund={auf.fund} uhr={uhr} sammle={sammle} zu={() => { leereAdresse(); setAuf(null); }} scannen={() => { leereAdresse(); tonWecken(); setAuf({ was: 'scan' }); }} oeffne={(id) => setAuf({ was: 'karte', fund: { id, was: 'neu', vorher: 0 } })} />}
     </>
   );
 }
@@ -89,7 +92,7 @@ function Karte({ k, fund, uhr, sammle, zu, scannen, oeffne }: { k: SammelKarte; 
   const [code, codeFehler] = useCode(async () => (gilt ? alsText({ t: 'k', x: await zeigeCode(k, Date.now()) }) : ''), gilt, 15_000);
   const auf = alle(k.regeln, 'aufgabe');
   return (
-    <Fenster titel={k.titel} zu={zu} klasse="fenster--blick" kinder={<div className="blick" style={farbStil(k.farbe)}>
+    <Fenster titel={k.titel} zu={zu} klasse="fenster--blick" kinder={<div className={`blick${!gilt ? '' : code.length > 500 ? ' blick--code' : ' blick--zeigen'}`} style={farbStil(k.farbe)}>
       <div className="blick__karte" ref={feld}><Stempelkarte v={{ name: k.titel, symbol: k.symbol, farbe: k.farbe }} n={a.ziel} punkte={punkte(k, sicht)} neuAb={neuAb} praemie={a.praemie} wer={k.name} fertig={schluss ? a.fertig : undefined} abgelaufen={a.abgelaufen} bis={a.bis} />
         {gilt && <p className="hinweis hinweis--mitte hinweis--eng">Einlösen bei: <b>{wo(k)}</b></p>}
         {a.vorgemerkt > 0 && gilt && <p className="hinweis hinweis--mitte hinweis--eng">{a.vorgemerkt === 1 ? 'Ein Stempel wird' : `${a.vorgemerkt} Stempel werden`} beim Einlösen geprüft.</p>}

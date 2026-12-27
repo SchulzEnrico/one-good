@@ -57,7 +57,7 @@ try:
         knopf(a, 'Stempel geben').click(); knopf(a, 'Der Code gibt').click(); a.wait_for_timeout(400); e = qr(a, '/tmp/og/m1.png'); a.keyboard.press('Escape')
         k.goto(U); knopf(k, 'Ich möchte Stempel sammeln').click(); knopf(k, 'Scannen').click(); scanne(k, e); k.locator('.blick').wait_for()
         def besuch(s, was):
-            knopf(s, 'Kasse').click(); lies(k, s, s.locator('.tasten')); b1 = s.locator('.bon').inner_text(); s.locator('.tasten button').first.click(); s.locator('.qr__bild').wait_for()
+            knopf(s, 'Scannen').click(); lies(k, s, s.locator('.tasten')); b1 = s.locator('.bon').inner_text(); s.locator('.tasten button').first.click(); s.locator('.qr__bild').wait_for()
             if was: s.wait_for_timeout(300); s.screenshot(path=f'/tmp/og/{was}.png')
             knopf(k, 'Stempel scannen').click(); lies(s, k, k.locator('.blick')); k.wait_for_timeout(1500); s.keyboard.press('Escape'); return b1
         besuch(a, ''); t = besuch(p2, '58_quittung'); ist('Papas Handy bekommt den Stempel vom Kunden', 'von anderen Geräten mitgebracht' in t, t); besuch(a, '')
