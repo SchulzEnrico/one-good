@@ -13,7 +13,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome'); c = b.new_context(viewport={'width': 390, 'height': 844}, locale='de-DE'); c.add_init_script(HOERER)
         s = c.new_page(); log = []; s.on('pageerror', lambda e: log.append(str(e))); s.on('console', lambda m: log.append(m.text) if m.type == 'error' else None)
-        auf = lambda: (s.get_by_role('button', name='So geht’s', exact=True).click(), s.locator('.hilfe').wait_for())
+        auf = lambda: (s.get_by_role('button', name='So geht’s', exact=True).click(), s.get_by_role('button', name='Trickfilme ansehen').click(), s.locator('.hilfe__satz').wait_for())
         s.goto(U); auf(); knopf = s.get_by_role('button', name='Vorlesen')
         ist('Vorlesen ist von Anfang an eingeschaltet', knopf.get_attribute('aria-pressed') == 'true')
         s.wait_for_timeout(20500); l = s.evaluate('log')

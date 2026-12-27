@@ -18,7 +18,14 @@ try:
         s.on('pageerror', lambda e: log.append(str(e))); s.on('console', lambda m: log.append(m.text) if m.type == 'error' else None)
         s.goto(U); s.get_by_role('button', name='Erste Karte anlegen').last.wait_for(); s.wait_for_timeout(400); s.screenshot(path='/tmp/og/1_start.png')
         # So geht's (F-47): läuft von selbst, lässt sich anhalten, passt in jede Breite, endet beim Anlegen
-        s.get_by_role('button', name='So geht’s', exact=True).click(); s.locator('.hilfe').wait_for(); erster = s.locator('.hilfe__satz p').inner_text(); s.wait_for_timeout(4300)
+        s.get_by_role('button', name='So geht’s', exact=True).click(); s.locator('.weiche').wait_for()
+        # F-84: erst wählen, kein Film läuft von selbst los
+        s.wait_for_timeout(4300); ist('Auswahl wartet, kein Film läuft von selbst', s.locator('.hilfe__satz').count() == 0 and s.locator('.weiche__knopf').count() == 2)
+        for w in (320, 390, 768, 1360):
+            s.set_viewport_size({'width': w, 'height': 844}); s.wait_for_timeout(150); s.screenshot(path=f'/tmp/og/weiche_{w}.png'); u = ueber(s); ist(f'Auswahl ragt nicht heraus bei {w}', not u, str(u))
+        s.set_viewport_size({'width': 390, 'height': 844}); s.keyboard.press('Tab'); s.keyboard.press('Enter'); s.locator('.hilfe__satz').wait_for(); ist('Auswahl mit der Tastatur', True)
+        s.get_by_role('button', name='Zur Auswahl').click(); ist('zurück zur Auswahl', s.locator('.weiche').count() == 1 and s.locator('dialog[open]').count() == 1)
+        s.get_by_role('button', name='Trickfilme ansehen').click(); s.locator('.hilfe__satz').wait_for(); erster = s.locator('.hilfe__satz p').inner_text(); s.wait_for_timeout(4300)
         ist('Hilfe spielt von selbst weiter', s.locator('.hilfe__satz p').inner_text() != erster)
         s.get_by_role('button', name='Anhalten').click(); steht = s.locator('.hilfe__satz p').inner_text(); s.wait_for_timeout(4300); ist('Hilfe hält an', s.locator('.hilfe__satz p').inner_text() == steht)
         for w in (320, 390, 768, 1360):

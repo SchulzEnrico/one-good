@@ -87,7 +87,23 @@ const KAPITEL: Kapitel[] = [
       : <><Karte n={6} fertig={i === 2 && da} /><p className="mini__jubel">{i === 2 && da ? 'Eingelöst!' : 'Du hast einen gut!'}</p>{i < 2 && <Knopf z="einloesen" kinder="Einlösen" />}</>] },
 ];
 
+/** F-84: erst wählen, dann läuft der Film oder der Rundgang. */
 export function Hilfe({ zu, los, rundgang }: { zu: () => void; /** F-42 */ rundgang: () => void; /** Gleich selbst eine Karte anlegen */ los: () => void }) {
+  const [film, setFilm] = useState(false);
+  if (film) return <Film zu={zu} los={los} auswahl={() => { still(); setFilm(false); }} />;
+  return (
+    <Fenster key="wahl" titel="So geht’s" zu={zu} klasse="fenster--editor fenster--hilfe"
+      kinder={<div className="hilfe">
+        <div className="weiche" role="group" aria-label="Was möchtest du sehen?">
+          <button type="button" className="knopf weiche__knopf" onClick={() => { tonWecken(); setFilm(true); }}><span className="weiche__bild"><Icon n="spiel" /></span><span className="weiche__text"><b>Trickfilme ansehen</b><span>Fünf kurze Filme zum Zuschauen, auch für Kinder.</span></span></button>
+          <button type="button" className="knopf weiche__knopf" onClick={() => { tonWecken(); rundgang(); }}><span className="weiche__bild"><Icon n="frage" /></span><span className="weiche__text"><b>Rundgang durch die App</b><span>Antippen und lesen, was jeder Knopf macht.</span></span></button>
+        </div>
+        <section className="hilfe__gross"><h3>Für Große: gut zu wissen</h3>
+          {FRAGEN.map(([f, a]) => <details key={f}><summary>{f}</summary><p>{a}</p></details>)}</section>
+      </div>} />
+  );
+}
+function Film({ zu, los, auswahl }: { zu: () => void; los: () => void; auswahl: () => void }) {
   const [ort, setOrt] = useState({ k: 0, i: 0, mal: 0 });
   const [da, setDa] = useState(false);
   const [laeuft, setLaeuft] = useState(!ruhig());
@@ -147,7 +163,7 @@ export function Hilfe({ zu, los, rundgang }: { zu: () => void; /** F-42 */ rundg
   const bilder = kap.zeig(ort.i, da);
   const karteFarbe = farbe(ort.k === 3 ? EIS.f : 'flieder');
   return (
-    <Fenster titel="So geht’s" zu={zu} klasse="fenster--editor fenster--hilfe"
+    <Fenster key="film" titel="Trickfilme" zu={zu} klasse="fenster--editor fenster--hilfe"
       fuss={<div className="leiste leiste--film">
         <button type="button" disabled={!ort.k && !ort.i} onClick={zurueck}><Icon n="links" />Zurück</button>
         <button type="button" onClick={() => { tonWecken(); if (ende) geh(ort.k, 0); else setLaeuft(!laeuft); }}><Icon n={ende ? 'zurueck' : laeuft ? 'pause' : 'spiel'} />{ende ? 'Nochmal' : laeuft ? 'Anhalten' : 'Abspielen'}</button>
@@ -162,9 +178,7 @@ export function Hilfe({ zu, los, rundgang }: { zu: () => void; /** F-42 */ rundg
         <div className="hilfe__satz"><p aria-live="polite">{s.text}</p>
           <button type="button" className="rund" aria-pressed={lesen} aria-label="Vorlesen" title="Vorlesen" onClick={() => { merkeHoeren(!lesen); setLesen(!lesen); }}><Icon n="laut" /></button></div>
         <p className="hilfe__punkte" aria-hidden="true">{kap.schritte.map((x, j) => <i key={x.text} className={j === ort.i ? 'ist-an' : j < ort.i ? 'war' : ''} />)}</p>
-        <button type="button" className="knopf knopf--mitte" onClick={() => { tonWecken(); rundgang(); }}><Icon n="frage" g={20} />Rundgang durch die App</button>
-        <section className="hilfe__gross"><h3>Für Große: gut zu wissen</h3>
-          {FRAGEN.map(([f, a]) => <details key={f}><summary>{f}</summary><p>{a}</p></details>)}</section>
+        <button type="button" className="knopf knopf--mitte" onClick={auswahl}><Icon n="links" g={20} />Zur Auswahl</button>
       </div>} />
   );
 }

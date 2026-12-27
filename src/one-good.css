@@ -169,3 +169,8 @@ button:disabled, [aria-disabled='true'] { opacity: .4; cursor: default; }
 .tour__tafel .leiste button { flex: 1 1 0; } @media (max-width: 480px) { .tour__tafel .leiste button { flex-direction: column; gap: 3px; font-size: 14px; min-height: 58px; padding: 6px 2px; } }
 .im-rundgang .rad__band { overflow: hidden; } .im-rundgang .rad { touch-action: pan-y; } .im-rundgang [data-e] { cursor: help; } .im-rundgang :is(main, .fenster__leib)::after { content: ''; display: block; height: 260px; }
 @media (max-height: 640px) { .tour__tafel { padding: 10px 12px; } .tour__text { min-height: 0; padding-top: 8px; } .tour__text h3 { font-size: 17px; } .tour__text p { font-size: 15px; line-height: 1.3; } .tour__tafel .leiste { margin-top: 10px; } .tour__tafel .leiste button { min-height: 50px; } }
+/* F-84: Auswahl in „So geht’s“ */
+.weiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; width: 100%; max-width: 620px; padding: 8px 4px; }
+.weiche__knopf { display: flex; align-items: center; gap: 16px; padding: 18px; min-height: 112px; border-radius: 22px; text-align: left; }
+.weiche__bild { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; color: var(--akz); background: linear-gradient(145deg, var(--mulde-a), var(--mulde-b)); box-shadow: var(--tief); } .weiche__bild svg { width: 30px; height: 30px; }
+.weiche__text { display: grid; gap: 4px; line-height: 1.3; font-size: 15px; font-weight: 400; } .weiche__text > * { text-wrap: balance; } .weiche__text b { font-size: 18px; line-height: 1.2; color: var(--stark); }

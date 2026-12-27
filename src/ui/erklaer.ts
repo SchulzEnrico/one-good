@@ -8,7 +8,7 @@ export const ERKLAER: Record<string, Erklaerung> = {
   zu: E('Schließen', 'Macht dieses Fenster zu. Es sitzt überall oben links. Auf der Tastatur geht auch Escape.', 'Schließen'),
   // Kopf
   rolle: E('Ausgeben oder Sammeln', 'Ausgeben: Du vergibst Stempel. Sammeln: Du bekommst welche. Wischen oder antippen schaltet um. Beides geht auf demselben Gerät.'),
-  hilfe: E('So geht’s', 'Kurze Trickfilme zum Anschauen und Antworten auf häufige Fragen. Auch dieser Rundgang startet dort.'),
+  hilfe: E('So geht’s', 'Hier wählst du: kurze Trickfilme oder diesen Rundgang. Darunter stehen Antworten auf häufige Fragen.'),
   mehr: E('Einstellungen', 'Aussehen, Ton, dein Name, weitere Geräte und die Sicherung.', 'Öffnen'),
   // Übersicht
   werfilter: E('Karten von', 'Zeigt nur die Karten einer Person. Das Rad erscheint, sobald es Karten für mehrere Namen gibt.'),

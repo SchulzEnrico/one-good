@@ -50,7 +50,7 @@ try:
     r = js("document.documentElement.style.setProperty('--fehlt','62px');const d=document.querySelector('dialog[open]'),l=d.querySelector('.fenster__leib');l.scrollTop=9999;const u=l.firstElementChild.getBoundingClientRect().bottom;const e=[d.offsetHeight-innerHeight,u-innerHeight];l.scrollTop=0;document.documentElement.style.setProperty('--fehlt','0px');return e")
     ist('Streifen unten gefüllt, Ende bleibt erreichbar', r[0] == 62 and r[1] <= 0, str(r))
     tippe('Geräte verbinden'); fenster('Mehrere Geräte'); tippe('Schließen')
-    tippe('Hilfe'); fenster('Hilfe'); tippe('Schließen')
+    tippe('Hilfe'); fenster('Hilfe'); tippe('Trickfilme'); fenster('Trickfilme'); tippe('Schließen')
     for i in range(6):
         tippe('Karte anlegen' if not i else 'Neue Karte'); 
         if not i: fenster('Karte anlegen')
