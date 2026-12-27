@@ -38,6 +38,15 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | E16 | Läden: 49 € im Jahr je Standort, bis zu 3 Geräte, 60 Tage gratis testen. Danach lassen sich volle Karten weiter einlösen, nur neue gehen nicht mehr |
 | E17 | „Goody“ für Läden: Wer drei zahlende Läden bringt, bekommt sein nächstes Jahr gratis, der geworbene Laden 10 € Nachlass im ersten Jahr |
 
+Entschieden am 27.12.2026 im Doc „OneGood – Links in der App und Doppelscannen“ (https://claude.ai/artifact/EryRXA5MEFEjmsy5YEFW2E):
+
+| Nr. | Entscheidung |
+| --- | --- |
+| E18 | Der zweite Scan beim Einlösen entfällt. Der Sammler tippt auf „Hab ich bekommen“ (F-73) |
+| E19 | Links öffnen auf dem iPhone vorerst weiter Safari. Nach dem Test mit Familien und Läden kommt die Store-App (F-63) |
+| E20 | Keine Vermittlung über das Internet. „Ohne Server“ bleibt |
+| E21 | Eine eigene Internetadresse kommt vor dem ersten Druck für einen Laden. Danach darf sie sich nicht mehr ändern |
+
 ## 3. Funktionen Version 1
 
 ### Ausgeben
@@ -84,6 +93,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | F-70 | Handstempel antippen (Enrico, 26.12.2026: „wie geht das Stempeln?“) | Eine Aufgabe: stempelt direkt. Mehrere: Die Aufgaben heben sich hervor. Text: „Tippe an, was geschafft ist.“ | fertig (OG05) |
 | F-71 | Direkt scannen (Enrico, 27.12.2026: „weiterer Button und/oder ein Widget“) | Ein Knopf „Scannen“ in beiden Rollen an derselben Stelle. Er erkennt Karte, Stempel und Karten-Code (Kasse) von selbst. Einstellung „Beim Öffnen“: Übersicht oder Scannen. Android: „Scannen“ auch beim langen Druck auf das Symbol. Kein Widget und kein zweites Symbol auf dem iPhone, siehe bekannte Grenzen | fertig (OG06), echte Handys offen. Der Knopf „Kasse“ heißt jetzt „Scannen“ |
 | F-72 | Karte beim Wechsel nach Safari behalten (Befund, 27.12.2026) | Der Code-Scanner des iPhones öffnet Links in einem eigenen Fenster. Solange die Karte offen ist, bleibt ihr Inhalt in der Adresse, damit sie beim Wechsel nach Safari mitkommt | fertig (OG06), iPhone offen |
+| F-73 | „Hab ich bekommen“ statt zweitem Scan (E18, 27.12.2026) | Volle Karte: Der Ausgeber scannt und löst ein, der Sammler tippt einmal, der Abschluss-Stempel sitzt. „Doch nicht bekommen“ nimmt ein Versehen zurück, bis der Ausgeber die Einlösung bestätigt hat. Es ist nur eine Anzeige, das Stempelbuch entscheidet. Ausweg: „Aufs Handy“ beim Ausgeber bringt Abschluss und fehlende Stempel mit | fertig (OG07), echte Handys offen |
 
 ### Daten und Rahmen
 
@@ -140,6 +150,7 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 | NF-16 | Fenster am Handy (Enrico, 26.12.2026): Jedes Fenster füllt den Bildschirm bis unten, sein Inhalt scrollt, die App dahinter steht still. Nur kurze Rückfragen bleiben klein. Geprüft in WebKit, der Browser-Technik des iPhones (`scripts/iphone_pruefen.py`) |
 | NF-17 | Scharfer oberer Rand als App (Enrico, 27.12.2026: „total verschwommen“). iOS und iPadOS ab 26 zeichnen dort weich. Die Seite beginnt jetzt unter der Statusleiste, dazu liegt oben eine feste, deckende Fläche. Wirkt vollständig erst, wenn die App neu zum Home-Bildschirm kommt. Ältere Installationen rücken den Kopf 40 Punkte tiefer |
 | NF-18 | Ein Code ist ohne Scrollen ganz zu sehen (Enrico, 27.12.2026: „ein Handgriff zuviel“). Karte darüber kompakt, „Per Nachricht schicken“ darunter. Geprüft von 320 × 568 bis 1360 × 800 |
+| NF-19 | Schatten und Schein laufen überall weich aus, nichts schneidet sie gerade ab (Enrico, 27.12.2026: „die Schatten sind eckig“). Ursache oben war die feste Fläche aus NF-17. Behoben in OG07, auch in den Fenstern |
 | NF-11 | Fachwörter werden sichtbar erklärt |
 | NF-13 | Datenmodell nach Abschnitt 7a: Buchungen nur ergänzen, Stand berechnen, Regeln als Bausteine, Versionsnummer je Datensatz, Unbekanntes behalten |
 | NF-14 | Oberfläche mit Spaß: Ein sichtbarer Stempel fliegt auf die Karte, jeder Abdruck ist anders, jeder Schlag spielt einen Ton der Leiter, volle Karten jubeln. Ton abschaltbar, bei „Bewegung reduzieren“ ohne Animation (Enrico, 26.12.2026) |
@@ -173,7 +184,8 @@ Das Stempelbuch des Ausgebers entscheidet. Der Sammler sieht jederzeit eine Übe
 - Links und Kamera öffnen auf dem iPhone immer Safari, nie die App vom Home-Bildschirm. Das lässt sich ohne Store-App nicht ändern (F-63). Safari kann Daten nach etwa sieben Tagen ohne Besuch löschen. Darum bringt jeder Link den ganzen Stand mit.
 - Widgets und ein Menü am Symbol gibt es auf dem iPhone nur für Apps aus dem Store. Ein zweites Symbol nur zum Scannen hätte einen eigenen, leeren Speicher. Die inoffizielle Adressart `webapp://` öffnet nach Berichten nur die Startseite und ist unzuverlässig (nachgesehen in OG06).
 - Ohne Server erfährt ein Handy nichts von selbst. Einmal scannen oder einen Link antippen bleibt nötig.
-- Links, AirDrop und doppeltes Scannen hat Enrico am 27.12.2026 von sich aus wieder angesprochen: Links sollen in der App aufgehen, die Quittung soll nicht extra gescannt werden. Beides geht nicht ohne Store-App (F-63) oder Vermittlung über das Internet. Entscheidung offen.
+- Links direkt in der App brauchen auf dem iPhone die Store-App (E19). Das doppelte Scannen ist seit OG07 gelöst (F-73).
+- Tippt der Sammler nicht auf „Hab ich bekommen“, sieht seine Karte noch voll aus. Einlösen lässt sie sich trotzdem kein zweites Mal.
 - Ob zum Stempeln gescannt werden muss, hat Enrico am 26.12.2026 zurückgestellt (Doc „OneGood – Muss zum Stempeln gescannt werden?“).
 
 ## 7. Umsetzung

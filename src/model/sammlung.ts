@@ -18,6 +18,8 @@ export interface SammelKarte {
   schluessel: Schluessel;
   stand: { am: number; punkte: number; ziel?: number; praemie?: string; bis?: number; fertig?: number; geraet?: string };
   codes: EinmalCode[];
+  /** F-73: Der Sammler hat „Hab ich bekommen“ angetippt. Nur Anzeige, es entscheidet das Stempelbuch des Ausgebers */
+  selbst?: number;
   /** Zuletzt an der Kasse abgelehnte Einmal-Codes */
   abgelehnt?: number;
   /** F-21: Buchungen, die noch nicht alle Geräte des Ausgebers kennen. Dieses Handy trägt sie zur nächsten Kasse */
@@ -55,7 +57,7 @@ export function ansicht(k: SammelKarte, jetzt: number): Ansicht {
   const fest = Math.max(0, k.stand.punkte + extra(k));
   const erster = Math.min(...k.codes.map((c) => c.am), k.stand.punkte ? k.stand.am : Infinity);
   const bis = k.stand.bis || gueltigBis(eine(k.regeln, 'gueltig'), Number.isFinite(erster) ? erster : undefined);
-  const fertig = k.stand.fertig ? { am: k.stand.fertig } : undefined;
+  const am = k.stand.fertig || k.selbst, fertig = am ? { am } : undefined;
   return { punkte: fest + vorgemerkt, vorgemerkt, ziel: n, praemie: k.stand.praemie ?? hauptpraemie(k.regeln), voll: fest + vorgemerkt >= n, bis, abgelaufen: !fertig && jetzt > bis, fertig };
 }
 const ersetze = (s: Sammlung, k: SammelKarte): Sammlung => ({ ...s, karten: s.karten.map((x) => (x.id === k.id ? k : x)) });
@@ -71,7 +73,7 @@ function buche(k: SammelKarte, q: Omit<Quittung, 'karte' | 'sig'>): SammelKarte 
   const alt = (k.mit ?? []).filter((b) => !drin.has(b.id) && !q.nein.includes(b.id.slice(0, 8)) && !(b.am <= (q.fest?.[b.geraet] ?? 0)));
   const fertig = q.fertig || k.stand.fertig || undefined, mit = fertig ? [] : [...(q.mit ?? []), ...alt];
   return {
-    ...k, wo: q.wo !== undefined ? q.wo.slice(0, 40) : k.wo, mit: mit.length ? mit : undefined, neben: mit.length && alt.length ? alt.map((b) => b.id) : undefined, codes: k.codes.filter((c) => !weg.has(c.id.slice(0, 8))), abgelehnt: nein || undefined,
+    ...k, selbst: fertig || q.am > (k.selbst ?? 0) ? undefined : k.selbst, wo: q.wo !== undefined ? q.wo.slice(0, 40) : k.wo, mit: mit.length ? mit : undefined, neben: mit.length && alt.length ? alt.map((b) => b.id) : undefined, codes: k.codes.filter((c) => !weg.has(c.id.slice(0, 8))), abgelehnt: nein || undefined,
     stand: { am: Math.max(q.am, k.stand.am), geraet: q.geraet, punkte: Math.max(0, Math.min(1e5, q.punkte)), ziel: Math.max(1, Math.min(200, Math.round(q.ziel))), praemie: q.praemie.slice(0, 60), bis: q.bis || undefined, fertig },
   };
 }
@@ -136,7 +138,14 @@ export async function neueRunde(s: Sammlung, id: string, jetzt: number): Promise
   const alt = s.karten.find((k) => k.id === id) ?? halt('Diese Karte gibt es hier nicht.');
   if (!alt.geholt) halt('Die nächste Karte bekommst du vom Ausgeber.');
   const schluessel = await neuerSchluessel();
-  return [{ ...s, karten: [{ ...alt, id: schluessel.id, schluessel, angelegt: jetzt, codes: [], abgelehnt: undefined, mit: undefined, neben: undefined, stand: { am: 0, punkte: 0 } }, ...s.karten] }, schluessel.id];
+  return [{ ...s, karten: [{ ...alt, id: schluessel.id, schluessel, angelegt: jetzt, codes: [], abgelehnt: undefined, selbst: undefined, mit: undefined, neben: undefined, stand: { am: 0, punkte: 0 } }, ...s.karten] }, schluessel.id];
+}
+/** F-73: Prämie bekommen, die Karte ohne zweiten Scan abschließen. `ja` = false: Es war ein Versehen. */
+export function bekommen(s: Sammlung, id: string, ja: boolean, jetzt: number): Sammlung {
+  const k = s.karten.find((x) => x.id === id) ?? halt('Diese Karte gibt es hier nicht.');
+  if (k.stand.fertig) return ja ? s : halt('Der Ausgeber hat diese Karte schon als eingelöst bestätigt.');
+  if (ja && !ansicht(k, jetzt).voll) halt('Dafür fehlen noch Stempel.');
+  return ersetze(s, { ...k, selbst: ja ? jetzt : undefined });
 }
 export const wegwerfen = (s: Sammlung, id: string): Sammlung => ({ ...s, karten: s.karten.filter((k) => k.id !== id) });
 /** Zusammenführen nach dem Zurückspielen: je Karte der neuere Stand, Einmal-Codes vereint. */

@@ -1,6 +1,6 @@
 # OneGood: Handbuch
 
-Stand: OG06, 27.12.2026, Fassung 0.7.0. Beschrieben ist nur, was es schon gibt.
+Stand: OG07, 27.12.2026, Fassung 0.8.0. Beschrieben ist nur, was es schon gibt.
 
 ## So geht’s: Hilfe mit Trickfilmen
 Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen Anlegen, Stempeln, die Karte aufs andere Handy holen, Stempel im Laden und Einlösen. „Zurück“, „Anhalten“ und „Weiter“ steuern den Film. Darunter stehen Antworten für Erwachsene. Direkt aufrufen: https://schulzenrico.github.io/one-good/#hilfe
@@ -42,7 +42,10 @@ Wer den Link einer Karte hat, kann sie ansehen. Schick ihn nur der Person, der s
 ## Kasse: Einlösen
 1. Der Sammler öffnet seine Karte. Darunter steht sein Karten-Code, der alle 15 Sekunden wechselt.
 2. „Scannen“ antippen und den Code scannen. Jetzt prüft OneGood auch die Stempel aus „Stempel geben“.
-3. „Einlösen“. Danach erscheint ein Code, mit dem auch die Karte des Sammlers als eingelöst gilt. Scannt er ihn nicht, kann er trotzdem kein zweites Mal einlösen.
+3. „Einlösen“ und die Prämie übergeben.
+4. Der Sammler tippt unter seiner vollen Karte auf „Hab ich bekommen“. Damit bekommt auch seine Karte den Abschluss-Stempel. Ein zweiter Scan ist nicht nötig.
+
+**Versehentlich angetippt?** Karte öffnen, „Doch nicht bekommen“. **Fehlt beim Sammler noch der letzte Stempel?** Beim Ausgeber „Aufs Handy“ antippen und den Code einmal scannen, er bringt alles mit. Vergisst der Sammler das Antippen, kann er trotzdem kein zweites Mal einlösen.
 
 ## Mehrere Geräte
 Mama und Papa oder zwei Kassen stempeln dieselben Karten, ohne Internet.

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as B from './buch';
 import { entsichern, neuerSchluessel, sichern, type Schluessel } from './krypto';
 import { bilder, lies, sammelBilder, schreibe, type Nachricht } from './nachricht';
-import { annehmen, ansicht, leer, neueRunde, vereine, zeigeCode, type Sammlung } from './sammlung';
+import { annehmen, ansicht, bekommen, leer, neueRunde, vereine, zeigeCode, type Sammlung } from './sammlung';
 import { ausSicherung, fuerSicherung } from '../sicherung';
 import type { Stempelbuch, Vorlage } from './types';
 
@@ -159,5 +159,31 @@ describe('Kasse, Selbstscan und Sammler zusammen', () => {
     expect([s.karten.length, ansicht(s.karten[0], T + 1).voll]).toEqual([1, true]);
     [s] = await annehmen(s, await code(1, T + 2), T + 2);
     expect(s.karten.map((x) => ansicht(x, T + 2).punkte)).toEqual([1, 101]);
+  });
+  it('F-73: „Hab ich bekommen“ schließt nur die Anzeige ab, das Stempelbuch entscheidet', async () => {
+    let { b } = await start();
+    [b] = await B.karteAnlegen(b, mama, b.vorlagen[0], [], T, 0, 'karte73');
+    const post = async (t: number) => funk({ t: 'e', x: await B.einladung(b, mama, { karte: 'karte73' }, t) });
+    let [s] = await annehmen(leer(), await post(T + 1), T + 1);
+    expect(() => bekommen(s, 'karte73', true, T + 2)).toThrow('fehlen noch');
+    while (!(await B.standVon(b, 'karte73', T + 3)).voll) [b] = await B.stempeln(b, mama, 'karte73', { punkte: 1 }, T + 3);
+    const alt = await post(T + 4);
+    [s] = await annehmen(s, alt, T + 4);
+    s = bekommen(s, 'karte73', true, T + 10);
+    expect(ansicht(s.karten[0], T + 10).fertig).toEqual({ am: T + 10 });
+    // Beim Ausgeber ist damit nichts eingelöst, und ein alter Link öffnet die Karte nicht wieder
+    expect((await B.standVon(b, 'karte73', T + 10)).abgeschlossen).toBeUndefined();
+    [s] = await annehmen(s, alt, T + 11);
+    expect(ansicht(s.karten[0], T + 11).fertig).toBeTruthy();
+    s = bekommen(s, 'karte73', false, T + 12);
+    expect(ansicht(s.karten[0], T + 12).fertig).toBeUndefined();
+    // Neuerer Stand ohne Einlösung: Der Ausgeber hat recht
+    s = bekommen(s, 'karte73', true, T + 13);
+    [s] = await annehmen(s, await post(T + 14), T + 14);
+    expect(ansicht(s.karten[0], T + 14).fertig).toBeUndefined();
+    [b] = await B.einloesen(b, mama, 'karte73', (await B.standVon(b, 'karte73', T + 15)).ziel, T + 15);
+    await expect(B.einloesen(b, mama, 'karte73', 3, T + 16)).rejects.toThrow('schon eingelöst');
+    [s] = await annehmen(s, await post(T + 17), T + 17);
+    expect(() => bekommen(s, 'karte73', false, T + 18)).toThrow('schon als eingelöst');
   });
 });

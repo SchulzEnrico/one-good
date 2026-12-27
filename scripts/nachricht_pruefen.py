@@ -35,7 +35,16 @@ try:
         f = handy(); tippe(f, l2); ist('Leerer Speicher: Ein Link bringt alles zurück', n(f) == 2)
         f.keyboard.press('Escape'); f.evaluate('t=>{window.L=t}', 'Schau mal: ' + url + '\nBis morgen!'); kn(f, 'Link einfügen').click(); f.locator('.blick').wait_for(); ist('Einfügen geht weiterhin', True)
         for _ in range(2): kn(a, 'Zur Karte').click(); a.locator('.tasten button').last.click(); kn(a, 'Per Nachricht schicken').wait_for(timeout=9000); a.wait_for_timeout(400)
-        kn(a, 'Zur Karte').click(); kn(a, 'Einlösen', exact=True).click(force=True); kn(a, 'Ja, einlösen').click(); a.get_by_text('Abschluss-Stempel').wait_for(); a.wait_for_timeout(500); tippe(k, link(a)); k.locator('.schluss').wait_for(timeout=9000); ist('Einlösen kommt mit einem Tipp an', True)
+        # F-73: Prämie bekommen, ein Tipp statt eines zweiten Scans
+        tippe(k, link(a)); k.wait_for_timeout(1500); k.screenshot(path='/tmp/og/67_voll.png'); r = k.locator('.qr__bild').bounding_box(); 
+        for w, h in ((320, 568), (375, 667), (390, 780), (430, 932), (1024, 768), (768, 1024)):
+            k.set_viewport_size({'width': w, 'height': h}); k.wait_for_timeout(250); r = k.locator('.qr__bild').bounding_box(); f = k.locator('.fenster__fuss').bounding_box()
+            ist(f'volle Karte bei {w} × {h}: Code und Knopf ohne Scrollen', r['y'] >= 0 and r['y'] + r['height'] <= f['y'] + 1 and f['y'] + f['height'] <= h + 1, str((r, f))); k.screenshot(path=f'/tmp/og/67_{w}.png')
+        k.set_viewport_size({'width': 390, 'height': 844})
+        kn(a, 'Zur Karte').click(); kn(a, 'Einlösen', exact=True).click(force=True); kn(a, 'Ja, einlösen').click(); a.get_by_text('Hab ich bekommen').wait_for(); a.wait_for_timeout(1800); ist('Nach dem Einlösen kein zweiter Code', a.locator('.qr').count() == 0); a.screenshot(path='/tmp/og/68_ausgeber.png')
+        kn(k, 'Hab ich bekommen').click(); k.locator('.fenster .schluss').wait_for(); k.wait_for_timeout(900); k.screenshot(path='/tmp/og/69_bekommen.png'); ist('F-73: ein Tipp schließt die Karte ab', k.locator('.qr').count() == 0)
+        kn(k, 'Doch nicht bekommen').click(); k.locator('.qr__bild').wait_for(); ist('Versehen lässt sich zurücknehmen', k.locator('.fenster .schluss').count() == 0); kn(k, 'Hab ich bekommen').click(); k.wait_for_timeout(300); k.reload(); k.wait_for_timeout(1500); ist('bleibt nach dem Neuladen', k.locator('.schluss').count() >= 1)
+        kn(a, 'Aufs Handy').click(); a.get_by_text('Abschluss-Stempel').wait_for(); a.wait_for_timeout(500); tippe(k, link(a)); k.locator('.fenster .schluss').wait_for(timeout=9000); ist('Ausweg über den Link geht weiter', True); k.wait_for_timeout(1500); ist('Vom Ausgeber bestätigt: kein Zurück mehr', kn(k, 'Doch nicht bekommen').count() == 0)
         # Laden: ein Code für Karte und Stempel
         a.keyboard.press('Escape'); kn(a, 'Stempel geben').click(); a.wait_for_timeout(600); a.screenshot(path='/tmp/og/64_stempel_geben.png'); ist('Stempel-Code ist ein einziges Bild', 'Der Code wechselt' not in a.locator('.qr').inner_text())
         l3 = link(a); g = handy(True); tippe(g, l3); ist('Neuer Kunde: ein Scan bringt Karte und Stempel', n(g) == 1); g.screenshot(path='/tmp/og/65_kunde.png')

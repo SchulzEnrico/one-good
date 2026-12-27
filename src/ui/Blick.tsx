@@ -82,7 +82,6 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
     beschaeftigt.current = true; setArbeitet(true); tonWecken();
     try { await tue(async (b, k) => (await B.einloesen(b, k, karte.id, p.ab, Date.now()))[0]); setFrage(''); await warte(ruhig() ? 0 : 230); wumms(); if (feld.current) konfetti(feld.current, [f.papier, f.tinte, '#fff']); } catch (e) { melde(fehlerText(e)); }
     beschaeftigt.current = false; setArbeitet(false);
-    if (s.pubs.length || istGeteilt(karte.id)) nachGeben(1300);
   };
   const zurueck = async (grund: string) => {
     if (!letzter) return;
@@ -105,7 +104,7 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
           <p className="sr" role="status">{arbeitet ? '' : `${Math.min(s.punkte, s.ziel)} von ${s.ziel} Stempeln`}</p>
           <div className="buehne">
             {gehtNoch || arbeitet ? <><div className="stempelplatz" aria-hidden="true" onClick={() => { if (auf.length === 1) void stempeln(auf[0]); else if (!ruhig()) tasten.current?.querySelectorAll('button').forEach((x, i) => x.animate([{ transform: 'none' }, { transform: 'scale(1.04)' }, { transform: 'none' }], { duration: 320, delay: i * 90 })); }}><div className="stempel" ref={griff}><Handstempel s={v.symbol} /></div><i className="kissen" /></div><p className="buehne__text">{aktion ? <b className="aktion">{aktion.name}!</b> : auf.length > 1 ? 'Tippe an, was geschafft ist.' : 'Geschafft? Dann drauf damit!'}</p></>
-              : s.abgeschlossen ? <p className="jubel"><b>Erledigt.</b>{hauptpraemie(s.regeln)} ist eingelöst.</p>
+              : s.abgeschlossen ? <p className="jubel"><b>Erledigt.</b>{hauptpraemie(s.regeln)} ist eingelöst.{(s.pubs.length > 0 || istGeteilt(karte.id)) && <span className="jubel__klein">Auf dem anderen Handy „Hab ich bekommen“ antippen. Fehlt dort noch der letzte Stempel, hier „Aufs Handy“ wählen.</span>}</p>
               : s.abgelaufen ? <p className="jubel"><b>Zu spät.</b>Diese Karte war bis {datum(s.bis, true)} gültig.</p>
               : s.neuereApp ? <p className="jubel"><b>Bitte aktualisieren.</b>Diese Karte braucht eine neuere Fassung von OneGood.</p>
               : <p className="jubel"><b>Du hast einen gut!</b>{hauptpraemie(s.regeln)}</p>}

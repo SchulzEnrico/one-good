@@ -34,7 +34,10 @@ try:
         k.get_by_role('button', name='Stempel scannen').click(); scanne(k, q); k.locator('.blick').wait_for(); k.wait_for_timeout(2300); ist('Quittung bringt 6 Stempel', k.locator('.fenster .abdruck').count() == 6)
         a.get_by_role('button', name='Nächster').click(); scanne(a, c); a.get_by_text('gerade schon benutzt').or_(a.get_by_text('zu alt')).wait_for(); ist('Bildschirmfoto wird abgelehnt', True)
         a.locator('.scan input[type=file]').set_input_files(qr(k, '/tmp/og/q4.png')); a.locator('.tasten').wait_for(); a.locator('.tasten button').last.click(); a.locator('.qr__bild').wait_for(); a.get_by_role('button', name='Zur Karte').click()
-        a.get_by_role('button', name='Einlösen', exact=True).click(force=True); a.get_by_role('button', name='Ja, einlösen').click(); q = qr(a, '/tmp/og/q5.png')
+        a.get_by_role('button', name='Einlösen', exact=True).click(force=True); a.get_by_role('button', name='Ja, einlösen').click(); a.get_by_text('Hab ich bekommen').wait_for(); a.wait_for_timeout(900); a.screenshot(path='/tmp/og/36a_ausgeber.png')
+        # Voll wird die Karte beim Sammler erst durch den letzten Code. Hier hat er ihn verpasst: Der Ausweg „Aufs Handy“ bringt beides
+        ist('F-73: ohne volle Karte kein „Hab ich bekommen“', k.get_by_role('button', name='Hab ich bekommen').count() == 0)
+        a.get_by_role('button', name='Aufs Handy').click(); q = qr(a, '/tmp/og/q5.png')
         k.get_by_role('button', name='Stempel scannen').click(); scanne(k, q); k.locator('.schluss').wait_for(timeout=9000); k.wait_for_timeout(500); k.screenshot(path='/tmp/og/36_abschluss.png'); ist('F-13: Abschluss-Stempel beim Sammler', True)
         a.get_by_role('button', name='Zur Karte').click(); a.get_by_role('button', name='Neue Runde').click(); a.get_by_role('heading', name='aufs andere Handy').wait_for(); ist('Neue Runde zeigt gleich den Code für das Handy', True); a.keyboard.press('Escape')
         # Selbstscan, die Karte kommt über den Link der Kamera-App
