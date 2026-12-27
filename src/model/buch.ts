@@ -1,7 +1,7 @@
 /** Alles, was ein Ausgeber mit seinem Stempelbuch tun kann. Jede Funktion gibt ein neues Buch zurück und wirft bei Verstoß. */
 import { Abgelehnt, halt } from './fehler';
 import { echt, fest, geraeteNummer, nummer, unterschreibe, type Schluessel } from './krypto';
-import { kurz, type Einladung, type KartenCode, type Quittung } from './nachricht';
+import { kurz, type Einladung, type KartenCode, type PapierCode, type Quittung } from './nachricht';
 import { besteAktion, bessereRegeln, eine, gueltigBis, hauptpraemie } from './regeln';
 import { mitnehmen, uebernimm, vorstellungen, watermark } from './geraete';
 import { codeGewinner, geprueft, stand, type Stand } from './stand';
@@ -125,7 +125,16 @@ export async function codePruefen(b: Stempelbuch, c: KartenCode, jetzt: number):
 /** Handy des Sammlers verbinden oder trennen (`pub` leer). Die letzte Buchung gilt. */
 export const verbinden = async (b: Stempelbuch, s: Schluessel, id: string, pub: string, am: number): Promise<Stempelbuch> => (await buche(b, s, { art: 'verbinden', karte: finde(b, id).id, n: 0, daten: { pub } }, am))[0];
 
-export interface Kassenbon { karte: string; neu: boolean; gebucht: number; /** Vom Sammler-Handy mitgebrachte Buchungen anderer Geräte (F-21) */ mit: number; nein: { id: string; grund: string }[] }
+export interface Kassenbon { karte: string; neu: boolean; gebucht: number; /** Vom Sammler-Handy mitgebrachte Buchungen anderer Geräte (F-21) */ mit: number; nein: { id: string; grund: string }[]; /** Gedruckte Karte: Danach folgt kein Code für ein anderes Handy */ papier?: boolean }
+/** F-31: neuer fester Code für Papier und Uhr. Der alte gilt damit nicht mehr. */
+export const drucken = async (b: Stempelbuch, s: Schluessel, id: string, am: number): Promise<Stempelbuch> => (await buche(b, s, { art: 'druck', karte: finde(b, id).id, n: 0, daten: { papier: nummer(9) } }, am))[0];
+export async function papierPruefen(b: Stempelbuch, c: PapierCode, am: number): Promise<Kassenbon> {
+  if (b.geloescht.includes(c.karte)) halt('Diese Karte wurde gelöscht.');
+  if (!b.karten.some((k) => k.id === c.karte)) halt(aktive(b).length > 1 ? 'Diese gedruckte Karte kennt dieses Gerät noch nicht. Bitte zuerst die Geräte abgleichen.' : 'Diese gedruckte Karte ist von jemand anderem. Zeig sie dort, wo du sie bekommen hast.');
+  const { papier } = await standVon(b, c.karte, am);
+  if (!papier || papier !== c.papier) halt('Dieser gedruckte Code gilt nicht mehr. Es gibt einen neueren.');
+  return { karte: c.karte, neu: false, gebucht: 0, mit: 0, nein: [], papier: true };
+}
 /**
  * F-10: Der Sammler zeigt seinen Karten-Code. Prüfen, das Handy beim ersten Mal verbinden, mitgebrachte Einmal-Codes buchen.
  * Selbst geholte Karten entstehen erst hier. Ihre Nummer ist der Fingerabdruck des Sammler-Schlüssels, darum legen auch

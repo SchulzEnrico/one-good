@@ -86,14 +86,15 @@ Entschieden am 27.12.2026 im Doc „OneGood – Links in der App und Doppelscann
 | Nr. | Funktion | Fertig, wenn | Status |
 | --- | --- | --- | --- |
 | F-30 | Übersicht aller Karten | Stand, Prämie, Gültigkeit und Einlösestelle auf einen Blick | fertig (OG02) |
-| F-31 | Gedruckte Karte | Druckseite mit QR-Code, auch als Papierarmband. Hinweis „kopierbar, nur für kleine Prämien“ | offen |
-| F-32 | Festes Code-Bild für die Uhr | Bild speichern, gleicher Hinweis wie F-31 | offen |
+| F-31 | Gedruckte Karte | Druckseite mit QR-Code, auch als Papierarmband. Hinweis „kopierbar, nur für kleine Prämien“ Als Scheckkarte (85 × 55 mm) oder Armband (25 × 250 mm, A4 quer). Fester Code, gültig ist nur der letzte: Bei Verlust macht „Neuen Code machen“ den alten ungültig | fertig (OG08), echter Druck offen |
+| F-32 | Festes Code-Bild für die Uhr | Bild speichern, gleicher Hinweis wie F-31 | fertig (OG08), Uhr offen |
 | F-68 | Karte und Stempel per Nachricht schicken (Enrico, 26.12.2026) | An der Karte: „Aufs Handy“ › „Per Nachricht schicken“ über die Teilen-Funktion des Geräts. Der Empfänger tippt nur auf den Link, kein Kopieren und Einfügen | fertig (OG05), auf zwei Handys bestätigt, seit 0.6.0 vereinfacht |
 | F-69 | Ein Code für alles, einmal scannen (Enrico, 26.12.2026: „umständlich und überhaupt nicht intuitiv“) | Karte, Stempel und Abschluss-Stempel stecken in einem Code. Keine getrennte Quittung mehr. „Stempel geben“ bringt neuen Kunden die Karte gleich mit | fertig (OG05), echte Handys offen |
 | F-70 | Handstempel antippen (Enrico, 26.12.2026: „wie geht das Stempeln?“) | Eine Aufgabe: stempelt direkt. Mehrere: Die Aufgaben heben sich hervor. Text: „Tippe an, was geschafft ist.“ | fertig (OG05) |
 | F-71 | Direkt scannen (Enrico, 27.12.2026: „weiterer Button und/oder ein Widget“) | Ein Knopf „Scannen“ in beiden Rollen an derselben Stelle. Er erkennt Karte, Stempel und Karten-Code (Kasse) von selbst. Einstellung „Beim Öffnen“: Übersicht oder Scannen. Android: „Scannen“ auch beim langen Druck auf das Symbol. Kein Widget und kein zweites Symbol auf dem iPhone, siehe bekannte Grenzen | fertig (OG06), echte Handys offen. Der Knopf „Kasse“ heißt jetzt „Scannen“ |
 | F-72 | Karte beim Wechsel nach Safari behalten (Befund, 27.12.2026) | Der Code-Scanner des iPhones öffnet Links in einem eigenen Fenster. Solange die Karte offen ist, bleibt ihr Inhalt in der Adresse, damit sie beim Wechsel nach Safari mitkommt | fertig (OG06), iPhone offen |
-| F-73 | „Hab ich bekommen“ statt zweitem Scan (E18, 27.12.2026) | Volle Karte: Der Ausgeber scannt und löst ein, der Sammler tippt einmal, der Abschluss-Stempel sitzt. „Doch nicht bekommen“ nimmt ein Versehen zurück, bis der Ausgeber die Einlösung bestätigt hat. Es ist nur eine Anzeige, das Stempelbuch entscheidet. Ausweg: „Aufs Handy“ beim Ausgeber bringt Abschluss und fehlende Stempel mit | fertig (OG07), echte Handys offen |
+| F-73 | „Hab ich bekommen“ statt zweitem Scan (E18, 27.12.2026) | Volle Karte: Der Ausgeber scannt und löst ein, der Sammler tippt einmal, der Abschluss-Stempel sitzt. „Doch nicht bekommen“ nimmt ein Versehen zurück, bis der Ausgeber die Einlösung bestätigt hat. Es ist nur eine Anzeige, das Stempelbuch entscheidet. Ausweg: „Aufs Handy“ beim Ausgeber bringt Abschluss und fehlende Stempel mit | fertig (OG07), auf iPhone und iPad bestätigt (OG08) |
+| F-74 | Code ohne Umweg über „Aufs Handy“ (Enrico, 27.12.2026: „Das soll später dann aber nicht so sein“) | Der Code für das andere Handy erscheint auch beim ersten Mal von selbst, ohne extra Tipp. Heute geschieht das erst, wenn die Karte schon einmal übertragen wurde. Vorschlag von Claude, noch nicht bestätigt: Beim Anlegen wählt man „nur hier“ oder „auf einem anderen Handy“. So bekommen Eltern ohne Kinderhandy nicht nach jedem Stempel einen Code Gebaut: Beim Anlegen „Die Karte liegt“: nur hier, auf einem Handy, auf Papier. Die letzte Wahl gilt beim nächsten Mal | fertig (OG08), Wortlaut ist Annahme |
 
 ### Daten und Rahmen
 
@@ -108,6 +109,10 @@ Entschieden am 27.12.2026 im Doc „OneGood – Links in der App und Doppelscann
 | F-47 | „So geht’s“: Hilfe mit Trickfilmen (Enrico, 26.12.2026) | Aufbau wie die Werkbank mit zwei Handys. Bewegte Bilder zeigen Anlegen, Stempeln, Karte aufs Handy, Laden und Einlösen. Auch kleine Kinder verstehen es: kurze Sätze, zeigende Hand, Vorlesen auf dem Gerät. Erreichbar über das Fragezeichen, die Startseite und die Adresse mit #hilfe | fertig (OG03). Vorlesen seit OG06 abgeschaltet: „Die Stimme ist eine Katastrophe“ (Enrico, 27.12.2026). Kommt nur mit eigenen Aufnahmen wieder |
 | F-48 | Zeichen mit gestempeltem „GOOD“ (Enrico, 26.12.2026, neue Vorlage in OG04: klassischer runder Stempel) | Rote Münze mit Chromrand und weißer 1. Darauf ein schwarzer Stempelabdruck: dicker Außenring, dünner Innenring, dazwischen „DU HAST“ und „EINEN GUT“ in Serifenschrift mit zwei Punkten, in der Mitte „GOOD“ schräg über der 1, stellenweise ohne Farbe. Englische Fassung mit „I OWE“ und „YOU ONE“ (Enrico, 26.12.2026). Beide einzeln in docs/Logo | fertig (OG04), von Enrico mit „das ist gut“ bestätigt. Englisch: Wortwahl ist Annahme |
 | F-49 | Schreibweise „OneGood“ überall (Enrico, 26.12.2026, OG05) | App, Name unter dem Symbol, Hilfe, Meldungen, Dateinamen und Unterlagen. Technische Namen bleiben, damit keine Karten verloren gehen: Adresse und Ordner `one-good`, Speichernamen (NF-05), Kennung der Sicherung | fertig (OG05) |
+| F-75 | Sicherung auf dem iPhone verständlich speichern (Befund, 27.12.2026: „Warum steht da in GMX öffnen?“) | „Sichern“ öffnet auf iPhone und iPad gleich das Teilen-Menü mit „In Dateien sichern“, statt der Vorschau des iPhones mit „In GMX öffnen“ und „Mehr …“. Auf anderen Geräten weiter als Download | fertig (OG08), iPhone offen |
+| F-76 | „Zurückspielen“ umbenennen (Enrico, 27.12.2026: „kurz, prägnant und einleuchtend“, sein Vorschlag „Aus Datei wiederherstellen“) | Knöpfe „Sichern“ und „Wiederherstellen“, darunter je ein kurzer Satz: „Speichert alle Karten in einer Datei.“ und „Holt alle Karten aus der Datei zurück. Vorhandene bleiben.“ Überall gleich: Einstellungen, Hilfe, Handbuch, Meldungen. Wortlaut ist Vorschlag von Claude | fertig (OG08) |
+| F-77 | Kamera nicht bei jedem Scan neu erlauben (Enrico, 27.12.2026: „fragt immer wieder, ob die App die Kamera benutzen kann“) | Innerhalb einer Sitzung fragt das Gerät möglichst nur einmal: OneGood gibt die Kamera nach dem Scannen nicht sofort frei, sondern hält sie bis zu 2 Minuten still bereit, im Hintergrund nie. Folge: Der grüne Kamerapunkt des iPhones bleibt so lange an. In der Hilfe steht der Weg über die Safari-Einstellungen. Auf echten Geräten prüfen | fertig (OG08), iPhone und iPad offen |
+| F-78 | Wechselnde Codes verständlich machen (Enrico, 27.12.2026: „der wechselt ewig“) | Unter dem Code steht klar, dass er in einer Schleife läuft und das andere Gerät die Teile einsammelt. Beim Scannen zeigt ein Balken, wie viel schon gelesen ist. Beim Verbinden steht deutlich, welcher Name gemeint ist: der Name des Geräts, das man in der Hand hält | fertig (OG08) |
 | F-46 | Große Auswahl an Stempelbildern (Enrico, 26.12.2026: „Das müssen viel mehr sein“) | Über 300 Bilder für alle Zielgruppen, nach Bereichen und mit Suche, per Tastatur bedienbar, ohne Internet. Keine Bilder für Tabak und Arzneimittel (E11) | fertig (OG03): 329 Bilder in 13 Bereichen (Liste: scripts/icons.txt) |
 
 ## 4. Funktionen später
@@ -151,6 +156,7 @@ Entschieden am 27.12.2026 im Doc „OneGood – Links in der App und Doppelscann
 | NF-17 | Scharfer oberer Rand als App (Enrico, 27.12.2026: „total verschwommen“). iOS und iPadOS ab 26 zeichnen dort weich. Die Seite beginnt jetzt unter der Statusleiste, dazu liegt oben eine feste, deckende Fläche. Wirkt vollständig erst, wenn die App neu zum Home-Bildschirm kommt. Ältere Installationen rücken den Kopf 40 Punkte tiefer |
 | NF-18 | Ein Code ist ohne Scrollen ganz zu sehen (Enrico, 27.12.2026: „ein Handgriff zuviel“). Karte darüber kompakt, „Per Nachricht schicken“ darunter. Geprüft von 320 × 568 bis 1360 × 800 |
 | NF-19 | Schatten und Schein laufen überall weich aus, nichts schneidet sie gerade ab (Enrico, 27.12.2026: „die Schatten sind eckig“). Ursache oben war die feste Fläche aus NF-17. Behoben in OG07, auch in den Fenstern |
+| NF-20 | Genug Abstand zwischen Text und Knöpfen (Enrico, 27.12.2026, iPad: „Abstände der Buttons bei doch nicht bekommen ist zu klein“). Betrifft die eingelöste Karte beim Sammler: Prämie, „Nächste Karte scannen“, „Doch nicht bekommen“, „Karte löschen“. Gleiche Abstände, auch in den anderen Fenstern. Behoben in OG08 |
 | NF-11 | Fachwörter werden sichtbar erklärt |
 | NF-13 | Datenmodell nach Abschnitt 7a: Buchungen nur ergänzen, Stand berechnen, Regeln als Bausteine, Versionsnummer je Datensatz, Unbekanntes behalten |
 | NF-14 | Oberfläche mit Spaß: Ein sichtbarer Stempel fliegt auf die Karte, jeder Abdruck ist anders, jeder Schlag spielt einen Ton der Leiter, volle Karten jubeln. Ton abschaltbar, bei „Bewegung reduzieren“ ohne Animation (Enrico, 26.12.2026) |
@@ -167,6 +173,7 @@ Entschieden am 27.12.2026 im Doc „OneGood – Links in der App und Doppelscann
 6. Ein alter Karten-Code (Bildschirmfoto) wird im Kassenmodus abgelehnt.
 7. Abgelaufene Karten werden nach der Uhr des Ausgebers beurteilt.
 8. Der Abgleich zweier Geräte verliert und verdoppelt nichts.
+9. Kopierte Papierkarte bringt keine zweite Prämie, ein ersetzter Papier-Code gilt nicht mehr.
 
 **Bekannte Grenzen**
 
@@ -183,6 +190,8 @@ Entschieden am 27.12.2026 im Doc „OneGood – Links in der App und Doppelscann
 - Ein entferntes Gerät kennt den gemeinsamen Schlüssel weiter. Es kann nichts mehr buchen, aber einen abgefilmten Abgleich lesen.
 - Links und Kamera öffnen auf dem iPhone immer Safari, nie die App vom Home-Bildschirm. Das lässt sich ohne Store-App nicht ändern (F-63). Safari kann Daten nach etwa sieben Tagen ohne Besuch löschen. Darum bringt jeder Link den ganzen Stand mit.
 - Widgets und ein Menü am Symbol gibt es auf dem iPhone nur für Apps aus dem Store. Ein zweites Symbol nur zum Scannen hätte einen eigenen, leeren Speicher. Die inoffizielle Adressart `webapp://` öffnet nach Berichten nur die Startseite und ist unzuverlässig (nachgesehen in OG06).
+- iPhone und iPad merken sich die Kamera-Freigabe für Apps vom Home-Bildschirm nicht dauerhaft. Nach jedem neuen Start fragen sie wieder (nachgesehen in OG08, WebKit-Fehler 215884). Dauerhaft geht es nur mit der Store-App (F-63) oder mit der Safari-Einstellung für alle Webseiten.
+- Web-Apps können auf iPhone und iPad keinen Ordner für die Sicherung vorgeben. Das geht erst mit der Store-App (F-63).
 - Ohne Server erfährt ein Handy nichts von selbst. Einmal scannen oder einen Link antippen bleibt nötig.
 - Links direkt in der App brauchen auf dem iPhone die Store-App (E19). Das doppelte Scannen ist seit OG07 gelöst (F-73).
 - Tippt der Sammler nicht auf „Hab ich bekommen“, sieht seine Karte noch voll aus. Einlösen lässt sie sich trotzdem kein zweites Mal.
@@ -202,11 +211,11 @@ Entschieden am 27.12.2026 im Doc „OneGood – Links in der App und Doppelscann
 - **Ausgeber:** Art, Geräte, Einlösestelle, Personal mit Rechten.
 - **Kartenvorlage:** Regeln als Bausteine (Ziel, Punkte, Gültigkeit, Aktion, Prämien, Altersgrenze, Rückgabefrist).
 - **Karte:** zufällige Nummer, Stand der Regeln, ein oder mehrere Sammler.
-- **Buchung:** Art, Menge, Zeit, Gerät, Seriennummer, Unterschrift. Arten: Stempeln, Zurücknehmen, Einlösen, Weitergeben, Sperren, Regel verbessern, Weglegen, Handy verbinden. Ohne Karte: Gerät vorstellen, Gerät entfernen, Name und Einlösestelle des Ausgebers.
+- **Buchung:** Art, Menge, Zeit, Gerät, Seriennummer, Unterschrift. Arten: Stempeln, Zurücknehmen, Einlösen, Weitergeben, Sperren, Regel verbessern, Weglegen, Handy verbinden, Code zum Drucken. Ohne Karte: Gerät vorstellen, Gerät entfernen, Name und Einlösestelle des Ausgebers.
 - **Geräteliste:** wird aus den unterschriebenen Buchungen abgeleitet (`ordne` in `geraete.ts`), darum auf jedem Gerät gleich.
 - **Namen der Sammler** gehen nur beim Abgleich zwischen eigenen Geräten mit, verschlüsselt (Annahme, Auslegung von E1).
 - **Sammlung** (Handy des Sammlers): je Karte ein eigener Schlüssel, die letzte Quittung und vorgemerkte Einmal-Codes.
-- **Nachrichten** (QR-Codes, `nachricht.ts`): Einladung, Einmal-Code, Karten-Code, Quittung, Kopplung, Abgleich. Alle unterschrieben, Kopf „og1“ für die Fassung. Der Inhalt steht hinter „#“ und geht an keinen Server.
+- **Nachrichten** (QR-Codes, `nachricht.ts`): Einladung, Einmal-Code, Karten-Code, Quittung, Kopplung, Abgleich, Papier-Code. Alle unterschrieben, nur der Papier-Code nicht: Er enthält eine Zufallszahl, die im Stempelbuch stehen muss, Kopf „og1“ für die Fassung. Der Inhalt steht hinter „#“ und geht an keinen Server.
 - **Kartennummer:** Bei selbst geholten Karten ist sie der Fingerabdruck des Sammler-Schlüssels. So legen auch zwei nicht verbundene Kassen dieselbe Karte an.
 
 Alle Funktionen F-50 bis F-62 müssen sich mit neuen Buchungsarten oder Regelbausteinen abbilden lassen, ohne bestehende Daten umzubauen. Das wird vor dem Bau der Oberfläche mit Beispieldaten je Zielgruppe getestet.

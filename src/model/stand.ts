@@ -14,6 +14,8 @@ export interface Stand {
   bis: number; abgelaufen: boolean; einloeser: string; folge: number; abgelegt: boolean; neuereApp: boolean;
   /** Schlüssel der Sammler-Handys, die diese Karte zeigen dürfen */
   pubs: string[];
+  /** Gültiger Papier-Code, sonst leer */
+  papier: string;
   zeilen: Zeile[];
 }
 
@@ -96,7 +98,7 @@ export function stand(buch: Stempelbuch, karte: Karte, ok: ReadonlySet<string>, 
       zeilen.push({ b, zaehlt: true });
     }
   }
-  for (const b of gut) if (b.art === 'zurueck' || b.art === 'sperren' || b.art === 'ablage' || b.art === 'verbinden') zeilen.push({ b, zaehlt: true });
+  for (const b of gut) if (b.art === 'zurueck' || b.art === 'sperren' || b.art === 'ablage' || b.art === 'verbinden' || b.art === 'druck') zeilen.push({ b, zaehlt: true });
   else if (!['stempel', 'weitergabe', 'einloesen', 'regel'].includes(b.art)) nein(b, 'unbekannt');
 
   const handy = gut.filter((b) => b.art === 'verbinden').at(-1);
@@ -109,7 +111,7 @@ export function stand(buch: Stempelbuch, karte: Karte, ok: ReadonlySet<string>, 
     bis, abgelaufen, einloeser: kette.at(-1)!, folge: kette.length - 1,
     abgelegt: gut.filter((b) => b.art === 'ablage').at(-1)?.daten?.weg === true,
     neuereApp: !kenntAlles(regeln) || zeilen.some((z) => z.grund === 'unbekannt'),
-    pubs, zeilen: zeilen.sort((a, b) => reihe(a.b, b.b)),
+    pubs, papier: String(gut.filter((b) => b.art === 'druck').at(-1)?.daten?.papier ?? ''), zeilen: zeilen.sort((a, b) => reihe(a.b, b.b)),
   };
 }
 export const aufgaben = (s: Stand) => alle(s.regeln, 'aufgabe');

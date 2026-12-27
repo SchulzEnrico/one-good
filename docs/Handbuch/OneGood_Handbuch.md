@@ -1,6 +1,6 @@
 # OneGood: Handbuch
 
-Stand: OG07, 27.12.2026, Fassung 0.8.0. Beschrieben ist nur, was es schon gibt.
+Stand: OG08, 27.12.2026, Fassung 0.9.0. Beschrieben ist nur, was es schon gibt.
 
 ## So geht’s: Hilfe mit Trickfilmen
 Das Fragezeichen oben öffnet „So geht’s“. Fünf kurze Trickfilme zeigen Anlegen, Stempeln, die Karte aufs andere Handy holen, Stempel im Laden und Einlösen. „Zurück“, „Anhalten“ und „Weiter“ steuern den Film. Darunter stehen Antworten für Erwachsene. Direkt aufrufen: https://schulzenrico.github.io/one-good/#hilfe
@@ -19,10 +19,14 @@ Das Rad oben schaltet um: antippen oder mit dem Finger drehen. **Ausgeben:** Du 
 
 Wer oft scannt: Einstellungen › „Beim Öffnen“ auf „Scannen“ stellen. Dann beginnt OneGood gleich mit der Kamera, auch wenn es länger als eine Minute im Hintergrund war. Auf Android geht es außerdem mit einem langen Druck auf das Symbol. Widgets sind auf dem iPhone nur mit einer App aus dem Store möglich.
 
+**Kamera-Erlaubnis:** Das iPhone merkt sie sich bei Apps vom Home-Bildschirm nicht dauerhaft. OneGood hält die Kamera nach einem Scan bis zu 2 Minuten bereit, damit es bei mehreren Scans hintereinander seltener fragt. Der grüne Punkt leuchtet so lange weiter.
+
 ## Karte und Stempel aufs andere Handy
 Ein einziger Code bringt immer alles: die Karte und ihre Stempel.
 
-1. Karte öffnen, „Aufs Handy“. Liegt die Karte schon auf einem anderen Handy, erscheint der Code nach jedem Stempeln von selbst.
+Beim Anlegen „Die Karte liegt“ auf „auf einem Handy“ stellen. Dann erscheint der Code gleich nach dem Anlegen und nach jedem Stempel von selbst.
+
+1. Bei einer vorhandenen Karte: Karte öffnen, „Aufs Handy“. Liegt die Karte schon auf einem anderen Handy, erscheint der Code nach jedem Stempeln von selbst.
 2. **Steht ihr nebeneinander:** Der andere scannt den Code einmal, mit der Kamera oder in OneGood unter „Sammeln“ › „Scannen“.
 3. **Sonst:** unter dem Code „Per Nachricht schicken“ und zum Beispiel WhatsApp wählen. Der andere tippt nur auf den Link.
 
@@ -31,6 +35,14 @@ Der Stempel zählt in deinem Stempelbuch sofort, auch wenn der andere nicht scan
 **iPhone und iPad:** Links, AirDrop und die Kamera des Geräts öffnen die Karte immer in Safari. Soll sie in die App, dort „Scannen“ antippen. Hat der Code-Scanner die Karte in einem eigenen Fenster geöffnet, bringt das Safari-Symbol sie zu Safari. Karten in Safari und in der App sind getrennt, darum am besten bei einem von beiden bleiben. Safari kann Daten löschen, wenn du die Seite länger nicht öffnest. Dann den letzten Link noch einmal antippen, und alles ist wieder da.
 
 Wer den Link einer Karte hat, kann sie ansehen. Schick ihn nur der Person, der sie gehört. Bei einem neuen Handy: „Aufs Handy“ › „Altes Handy trennen“.
+
+## Karte drucken, Armband, Bild für die Uhr
+1. Beim Anlegen „auf Papier“ wählen, oder später die Karte öffnen und „Drucken“ antippen.
+2. „Karte“ ist so groß wie eine Scheckkarte. „Armband“ ist 25 cm lang und wird auf A4 quer gedruckt. „Bild für die Uhr“ wird gesichert und auf der Uhr als Foto gezeigt.
+3. „Drucken“ antippen und in Originalgröße (100 %) drucken. In der App auf iPhone und iPad heißt der Knopf „Drucken oder sichern“: Im Menü dann „Drucken“ oder „Bild sichern“ wählen.
+4. Zum Stempeln und Einlösen auf „Scannen“ tippen und das Handy vor den gedruckten Code halten.
+
+Die Stempel stehen in deinem Stempelbuch. Die Felder auf dem Papier sind nur zum Abhaken da. **Der Code ist kopierbar, darum nur für kleine Prämien.** Eingelöst wird jede Karte trotzdem nur einmal. Karte verloren? „Karte verloren? Neuen Code machen“, dann neu drucken. Der alte Code gilt nicht mehr.
 
 ## Stempel geben (Laden, Club, Gäste)
 1. „Stempel geben“ antippen, Karte und Anzahl wählen.
@@ -67,7 +79,7 @@ Karten, die Gerät 2 schon hatte, kommen mit ins gemeinsame Stempelbuch.
 **Gerät entfernen:** der rote Knopf neben dem Gerät, zum Beispiel bei Verlust. Vorher möglichst abgleichen. Soll es später wieder mitmachen, OneGood dort löschen und neu einrichten.
 
 ## Oberer Rand verschwommen (iPhone und iPad)
-Das macht iOS ab Version 26 bei Apps, die vor Fassung 0.7.0 auf den Home-Bildschirm kamen. Abhilfe: Sicherung anlegen, OneGood vom Home-Bildschirm löschen, in Safari neu hinzufügen und die Sicherung zurückspielen. Ohne Sicherung sind die Karten der App weg.
+Das macht iOS ab Version 26 bei Apps, die vor Fassung 0.7.0 auf den Home-Bildschirm kamen. Abhilfe: Sicherung anlegen, OneGood vom Home-Bildschirm löschen, in Safari neu hinzufügen und die Sicherung wiederherstellen. Ohne Sicherung sind die Karten der App weg.
 
 ## Wenn die Kamera nicht geht
 Unter dem Kamerabild „Geht nicht mit der Kamera?“ antippen. Dort lässt sich ein Bild mit QR-Code wählen oder ein Link einfügen.
@@ -100,4 +112,4 @@ Laufende Karten mit Stempeln bekommen nur, was für den Sammler besser ist: weni
 „Weglegen“ räumt die Karte nach unten unter „Weggelegt“. Dort lässt sie sich zurückholen oder endgültig löschen.
 
 ## Sicherung
-Die Sicherung enthält ausgegebene und gesammelte Karten. In den Einstellungen ein Passwort mit mindestens 8 Zeichen eingeben und „Sichern“ antippen. Auf dem neuen Gerät dasselbe Passwort eingeben und „Zurückspielen“ wählen. Ohne Passwort ist die Datei wertlos. Nach dem Umzug nur noch auf dem neuen Gerät stempeln. Gibt es weitere verbundene Geräte, verlangt OneGood vor dem ersten Einlösen einen Abgleich.
+Die Sicherung enthält ausgegebene und gesammelte Karten. In den Einstellungen ein Passwort mit mindestens 8 Zeichen eingeben und „Sichern“ antippen, auf dem iPhone dann „In Dateien sichern“. Auf dem neuen Gerät dasselbe Passwort eingeben und „Wiederherstellen“ wählen. Ohne Passwort ist die Datei wertlos. Nach dem Umzug nur noch auf dem neuen Gerät stempeln. Gibt es weitere verbundene Geräte, verlangt OneGood vor dem ersten Einlösen einen Abgleich.

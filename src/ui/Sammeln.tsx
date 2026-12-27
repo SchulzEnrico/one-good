@@ -1,6 +1,6 @@
 /** Die Seite des Sammlers (F-30): alle Karten, ein Scanner für alles, der wechselnde Karten-Code. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { lies, type KartenCode } from '../model/nachricht';
+import { lies, type KartenCode, type PapierCode } from '../model/nachricht';
 import { alle } from '../model/regeln';
 import { annehmen, ansicht, bekommen, neueRunde, wegwerfen, zeigeCode, type Fund, type SammelKarte, type Sammlung } from '../model/sammlung';
 import { Bild, FARBEN, Icon, farbStil, farbe } from './deko';
@@ -18,13 +18,14 @@ const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const punkte = (k: SammelKarte, n: number) => Array.from({ length: Math.min(n, 200) }, (_, i) => ({ id: k.id, i }));
 const wo = (k: SammelKarte) => (k.wo ? `${k.name}, ${k.wo}` : k.name);
 
-export function Sammeln({ sammlung, sammle, uhr, link, linkWeg, scan, scanWeg, kasse }: { /** F-71: gleich mit dem Scanner beginnen */ scan: boolean; scanWeg: () => void; /** Karten-Code gescannt: Dann ist dieses Handy gerade die Kasse */ kasse: (c: KartenCode) => Promise<void>; sammlung: Sammlung; sammle: Sammle; uhr: number; /** Inhalt eines geöffneten Links */ link: string; linkWeg: () => void }) {
+export function Sammeln({ sammlung, sammle, uhr, link, linkWeg, scan, scanWeg, kasse }: { /** F-71: gleich mit dem Scanner beginnen */ scan: boolean; scanWeg: () => void; /** Karten-Code gescannt: Dann ist dieses Handy gerade die Kasse */ kasse: (c: KartenCode | PapierCode) => Promise<void>; sammlung: Sammlung; sammle: Sammle; uhr: number; /** Inhalt eines geöffneten Links */ link: string; linkWeg: () => void }) {
   const [auf, setAuf] = useState<{ was: 'scan' } | { was: 'karte'; fund: Fund } | null>(null);
   const [fehler, setFehler] = useState('');
   const nimm = useCallback(async (t: string) => {
     let fund!: Fund;
     const m = lies(t);
-    if (m.t === 'k') return kasse(m.x);
+    if (m.t === 'p') leereAdresse();
+    if (m.t === 'k' || m.t === 'p') return kasse(m.x);
     await sammle(async (s) => { const [n, f] = await annehmen(s, m, Date.now()); fund = f; return n; });
     setFehler(''); setAuf({ was: 'karte', fund });
   }, [sammle, kasse]);

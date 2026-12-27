@@ -44,6 +44,8 @@ export interface Sammler { id: string; name?: string; pub?: string }
 export interface Karte { v: number; id: string; vorlage: string; ausgeber: string; regeln: Regel[]; sammler: Sammler[]; angelegt: number; einloeser: string }
 
 export type BuchungsArt = 'stempel' | 'zurueck' | 'einloesen' | 'weitergabe' | 'sperren' | 'regel' | 'ablage' | 'verbinden'
+  /** Fester Code für Papier und Uhr (F-31, F-32). Der letzte gilt */
+  | 'druck'
   /** Ohne Karte (`karte` leer): Gerät vorstellen, Gerät entfernen, Name und Einlösestelle des Ausgebers */
   | 'geraet' | 'geraetweg' | 'ausgeber';
 export interface Buchung {

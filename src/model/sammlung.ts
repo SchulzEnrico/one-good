@@ -96,6 +96,7 @@ export interface Fund { id: string; was: 'neu' | 'da' | 'stempel' | 'quittung'; 
 /** Ein Scanner für alles: Karte holen, Stempel sammeln, Quittung mitnehmen. */
 export async function annehmen(s: Sammlung, m: Nachricht, jetzt: number): Promise<[Sammlung, Fund]> {
   if (m.t === 'k') return halt('Das ist der Karten-Code eines Sammlers. Er gehört an die Kasse.');
+  if (m.t === 'p') return halt('Das ist eine gedruckte Karte. Zeig sie dort, wo du sie bekommen hast.');
   if (m.t === 'g' || m.t === 'a') return halt('Dieser Code verbindet Geräte zum Ausgeben. Er gehört in die Einstellungen unter „Mehrere Geräte“.');
   if (m.t === 'e') {
     const e = m.x;

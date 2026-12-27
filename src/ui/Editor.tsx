@@ -20,7 +20,12 @@ const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const tag = (t: number) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const vonTag = (s: string, ende = false) => { const [j, m, d] = s.split('-').map(Number); return ende ? new Date(j, m - 1, d, 23, 59, 59, 999).getTime() : new Date(j, m - 1, d).getTime(); };
 
-export function Editor({ alt, namen, wer: werAlt, zu, fertig }: { alt?: Vorlage; namen: string[]; wer?: string; zu: () => void; fertig: (v: Vorlage, wer: string[]) => Promise<void> }) {
+/** F-74: Wo liegt die Karte? Auf einem anderen Handy erscheint der Code dafür von selbst. Die letzte Wahl gilt weiter */
+export type Ort = 'hier' | 'handy' | 'papier';
+const ORT = 'onegood.ort';
+const letzterOrt = (): Ort => { try { const o = localStorage.getItem(ORT); return o === 'handy' || o === 'papier' ? o : 'hier'; } catch { return 'hier'; } };
+
+export function Editor({ alt, namen, wer: werAlt, zu, fertig }: { alt?: Vorlage; namen: string[]; wer?: string; zu: () => void; fertig: (v: Vorlage, wer: string[], ort: Ort) => Promise<void> }) {
   const r0 = alt?.regeln ?? [];
   const [name, setName] = useState(alt?.name ?? MUSTER[0].name);
   const [symbol, setSymbol] = useState(alt?.symbol ?? MUSTER[0].symbol);
@@ -35,6 +40,7 @@ export function Editor({ alt, namen, wer: werAlt, zu, fertig }: { alt?: Vorlage;
   const [bis, setBis] = useState(tag(g0 && 'bis' in g0 ? g0.bis : Date.now() + 30 * 864e5));
   const [aktion, setAktion] = useState<Aktion | undefined>(() => eine(r0, 'aktion'));
   const [wer, setWer] = useState<string[]>([]);
+  const [ort, setOrt] = useState(letzterOrt);
   const [neuer, setNeuer] = useState('');
   const [muster, setMuster] = useState(alt ? -1 : 0);
   const [fehler, setFehler] = useState('');
@@ -57,7 +63,8 @@ export function Editor({ alt, namen, wer: werAlt, zu, fertig }: { alt?: Vorlage;
     const regeln: Regel[] = [{ t: 'ziel', n }, ...zwischen, { t: 'praemie', ab: n, text: praemie.trim() }, g, ...aufg, ...(aktion ? [aktion] : []), ...rest];
     const mit = [...new Set([...wer, ...(neuer.trim() ? [neuer.trim()] : [])])];
     setLaeuft(true); setFehler('');
-    try { await fertig({ v: FASSUNG, id: alt?.id ?? nummer(), ausgeber: alt?.ausgeber ?? '', stand: alt?.stand ?? 1, name: name.trim(), symbol, farbe, regeln }, mit); } catch (e) { setFehler(fehlerText(e)); setLaeuft(false); }
+    try { if (!alt) localStorage.setItem(ORT, ort); } catch { /* dann ohne Merken */ }
+    try { await fertig({ v: FASSUNG, id: alt?.id ?? nummer(), ausgeber: alt?.ausgeber ?? '', stand: alt?.stand ?? 1, name: name.trim(), symbol, farbe, regeln }, mit, ort); } catch (e) { setFehler(fehlerText(e)); setLaeuft(false); }
   };
   const setzA = (i: number, x: Partial<Aufgabe>) => setAuf(auf.map((a, j) => (j === i ? { ...a, ...x } : a)));
   const beispiel = Array.from({ length: Math.min(3, n - 1) }, (_, i) => ({ id: `vorschau${symbol}`, i }));
@@ -75,6 +82,8 @@ export function Editor({ alt, namen, wer: werAlt, zu, fertig }: { alt?: Vorlage;
             {alleNamen.length > 0 && <div className="wahl">{alleNamen.map((x) => <button type="button" key={x} aria-pressed={wer.includes(x)} onClick={() => setWer(wer.includes(x) ? wer.filter((y) => y !== x) : [...wer, x])}>{x}</button>)}</div>}
             <div className="zeile"><input aria-label="Name eintragen" placeholder="Name eintragen" value={neuer} maxLength={24} onChange={(e) => setNeuer(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); dazu(); } }} /><button type="button" className="rund" aria-label="Name hinzufügen" onClick={dazu}><Icon n="plus" /></button></div>
             <p className="hinweis">Mehrere Namen ergeben je eine eigene Karte. Namen bleiben auf diesem Gerät.</p></section>}
+          {!alt && <section><Rad name="Die Karte liegt" wert={ort} setze={setOrt} wahl={[['hier', 'nur hier'], ['handy', 'auf einem Handy'], ['papier', 'auf Papier']]} />
+            <p className="hinweis">{{ hier: 'Du führst sie auf diesem Gerät.', handy: 'Nach dem Anlegen und nach jedem Stempel erscheint von selbst der Code für das andere Handy.', papier: 'Nach dem Anlegen kannst du sie gleich drucken.' }[ort]}</p></section>}
           <section className="paar"><div><h3>Stempel bis zur Prämie</h3><Zaehler name="Stempel bis zur Prämie" wert={n} von={1} bis={50} setze={setN} /></div>
             <label className="eingabe">Das gibt es dafür<input value={praemie} maxLength={40} onChange={(e) => setPraemie(e.target.value)} /></label></section>
           <section><h3>Wofür gibt es Stempel?</h3>

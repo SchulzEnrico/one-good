@@ -38,9 +38,9 @@ try:
         a.locator('.tasten button').first.click(); a.wait_for_function("!document.querySelector('.tasten [aria-disabled=true]')"); a.keyboard.press('Escape')
         # Koppeln
         knopf(a, 'Einstellungen').click(); knopf(a, 'Geräte verbinden').click(); knopf(a, 'Gerät hinzufügen').click(); a.get_by_text('Bitte gib diesem Gerät').wait_for(); ist('ohne Namen geht es nicht weiter', True)
-        a.screenshot(path='/tmp/og/50_allein.png'); a.get_by_label('Wie heißt dieses Gerät?').fill('Mamas Handy'); knopf(a, 'Gerät hinzufügen').click(); a.locator('.qr__bild').wait_for(); a.wait_for_timeout(300); a.screenshot(path='/tmp/og/51_koppeln.png')
+        a.screenshot(path='/tmp/og/50_allein.png'); a.get_by_label('Name des Geräts in deiner Hand').fill('Mamas Handy'); knopf(a, 'Gerät hinzufügen').click(); a.locator('.qr__bild').wait_for(); a.wait_for_timeout(300); a.screenshot(path='/tmp/og/51_koppeln.png')
         p2.goto(U); knopf(p2, 'Einstellungen').click(); knopf(p2, 'Geräte verbinden').click(); knopf(p2, 'Bei einem anderen Gerät').click()
-        lies(a, p2, p2.get_by_text('Gemeinsam stempeln mit')); p2.get_by_label('Wie heißt dieses Gerät?').fill('Papas Handy'); p2.screenshot(path='/tmp/og/52_frage.png'); knopf(p2, 'Verbinden', True).click()
+        lies(a, p2, p2.get_by_text('Gemeinsam stempeln mit')); p2.get_by_label('Name des Geräts in deiner Hand').fill('Papas Handy'); p2.screenshot(path='/tmp/og/52_frage.png'); knopf(p2, 'Verbinden', True).click()
         p2.locator('.qr__bild').wait_for(); p2.wait_for_timeout(300); p2.screenshot(path='/tmp/og/53_antwort.png'); knopf(a, 'Antwort scannen').click(); lies(p2, a, knopf(a, 'Als Datei schicken')); a.wait_for_timeout(300); a.screenshot(path='/tmp/og/54_zurueck.png')
         knopf(p2, 'Weiter: Code scannen').click(); lies(a, p2, p2.get_by_text('Alles auf einem Stand')); p2.screenshot(path='/tmp/og/55_fertig.png'); knopf(p2, 'Fertig').click(); knopf(a, 'Fertig').click()
         ist('Papa sieht die Karte von Mia mit 1 Stempel', p2.get_by_role('button', name='von Mia: 1 von').count() == 1)

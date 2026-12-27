@@ -5,6 +5,7 @@ import { PLATZ } from '../speicher';
 import { Icon } from './deko';
 import { fehlerText } from './teile';
 import { WERKBANK } from './Zeigen';
+import { kameraAn, kameraFrei } from './kamera';
 
 type Quelle = HTMLVideoElement | ImageBitmap;
 type Leser = { detect: (x: ImageBitmapSource) => Promise<{ rawValue: string }[]> };
@@ -31,6 +32,7 @@ export function Scanner({ hinweis, fund }: { hinweis: string; fund: (text: strin
   const datei = useRef<HTMLInputElement>(null);
   const [lage, setLage] = useState<'start' | 'an' | 'aus'>('start');
   const [text, setText] = useState('');
+  const [teile, setTeile] = useState<[number, number]>();
   const [mehr, setMehr] = useState(false);
   const [einf, setEinf] = useState('');
   const [versuch, setVersuch] = useState(0);
@@ -40,7 +42,7 @@ export function Scanner({ hinweis, fund }: { hinweis: string; fund: (text: strin
   const nimm = async (roh: string) => {
     if (fertig.current) return;
     const r = sammler.current(roh);
-    if (!r.text) { setText(`${r.da} von ${r.von} Teilen gelesen. Ruhig weiter davorhalten.`); return; }
+    if (!r.text) { setTeile([r.da, r.von]); setText(`${r.da} von ${r.von} Teilen gelesen. Ruhig weiter davorhalten.`); return; }
     fertig.current = true;
     try { await ruf.current(r.text); try { navigator.vibrate?.(50); } catch { /* nicht überall */ } } catch (e) { fertig.current = false; setText(fehlerText(e)); throw e; }
   };
@@ -49,7 +51,7 @@ export function Scanner({ hinweis, fund }: { hinweis: string; fund: (text: strin
     let strom: MediaStream | undefined, stopp = false, uhr = 0, runde = 0, letzter = '', wann = 0;
     const c = document.createElement('canvas'), t0 = Date.now();
     let tipp = false;
-    const aus = () => { stopp = true; clearTimeout(uhr); strom?.getTracks().forEach((t) => t.stop()); };
+    const aus = () => { stopp = true; clearTimeout(uhr); kameraFrei(strom); strom = undefined; };
     const los = async () => {
       const v = video.current;
       if (!stopp && v && v.readyState >= 2 && !fertig.current) {
@@ -65,8 +67,8 @@ export function Scanner({ hinweis, fund }: { hinweis: string; fund: (text: strin
     };
     setLage('start');
     if (!navigator.mediaDevices?.getUserMedia) { setLage('aus'); setText(KEINE); return; }
-    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then((s) => {
-      if (stopp) { s.getTracks().forEach((t) => t.stop()); return; }
+    kameraAn().then((s) => {
+      if (stopp) { kameraFrei(s); return; }
       strom = s; video.current!.srcObject = s; void video.current!.play().catch(() => undefined); setText(''); setLage('an'); void los();
     }, (e: Error) => { if (!stopp) { setLage('aus'); setText(e.name === 'NotAllowedError' ? 'Die Kamera ist für OneGood nicht erlaubt. Das lässt sich in den Einstellungen des Browsers ändern.' : KEINE); } });
     let war = false;
@@ -93,6 +95,7 @@ export function Scanner({ hinweis, fund }: { hinweis: string; fund: (text: strin
       <div className={`scan__bild ist-${lage}`}><video ref={video} autoPlay playsInline muted aria-label="Kamerabild" /><i className="scan__rahmen" aria-hidden="true" />
         {lage === 'aus' && navigator.mediaDevices && <button type="button" className="knopf" onClick={() => setVersuch(versuch + 1)}>Kamera starten</button>}</div>
       <p className="qr__hinweis">{hinweis}</p>
+      {teile && <progress className="scan__teile" value={teile[0]} max={teile[1]} aria-label="Gelesene Teile" />}
       <p className="scan__text" role="status">{text || (lage === 'start' ? 'Kamera wird gestartet …' : '')}</p>
       {import.meta.env.DEV && PLATZ && <button type="button" className="knopf" onClick={werkbank}>Werkbank: Code vom anderen Handy nehmen</button>}
       <button type="button" className="knopf knopf--still" aria-expanded={mehr} onClick={() => setMehr(!mehr)}>Geht nicht mit der Kamera?</button>

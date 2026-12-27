@@ -17,7 +17,7 @@ const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const GRUENDE = ['Vertippt', 'Doch nicht erledigt', 'Zurückgegeben'];
 
 /** Eine Karte groß: Aufgabe antippen, der Stempel fliegt los. */
-export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeffne, start = '', bon, naechste }: { karte: Karte; v: Vorlage; s: Stand; buch: Stempelbuch; /** Nummer dieses Geräts */ ich: string; abgleich: (start: GeraeteAnsicht) => void; tue: Tue; zu: () => void; aendern: () => void; oeffne: (id: string, einladen: boolean) => void; start?: '' | 'geben'; /** Gerade an der Kasse gescannt */ bon?: B.Kassenbon; naechste?: () => void }) {
+export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, drucken, aendern, oeffne, start = '', bon, naechste }: { karte: Karte; v: Vorlage; s: Stand; buch: Stempelbuch; /** Nummer dieses Geräts */ ich: string; abgleich: (start: GeraeteAnsicht) => void; tue: Tue; zu: () => void; drucken: () => void; aendern: () => void; oeffne: (id: string, einladen: boolean) => void; start?: '' | 'geben'; /** Gerade an der Kasse gescannt */ bon?: B.Kassenbon; naechste?: () => void }) {
   const feld = useRef<HTMLDivElement>(null);
   const griff = useRef<HTMLDivElement>(null);
   const tasten = useRef<HTMLDivElement>(null);
@@ -74,7 +74,7 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
       if (vorher < s.ziel && vorher + n >= s.ziel && lebt.current) { await warte(140); fanfare(); if (feld.current) konfetti(feld.current, [f.papier, f.tinte, ...Object.values(FARBEN).slice(0, 5).map((x) => x.papier)]); }
     } catch (e) { melde(fehlerText(e)); setSicht(neueste.current); }
     beschaeftigt.current = false; setArbeitet(false); setSicht(neueste.current); // Stempel aus einem zweiten Fenster nachziehen
-    if (bon || s.pubs.length || istGeteilt(karte.id)) nachGeben(900);
+    if (!bon?.papier && (bon || s.pubs.length || istGeteilt(karte.id))) nachGeben(900);
   };
   const einloesen = async () => {
     const p = s.bereit.at(-1);
@@ -91,7 +91,7 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
     let id = '';
     try { await tue(async (b, k) => { const [neu, x] = await B.karteAnlegen(b, k, b.vorlagen.find((y) => y.id === v.id) ?? v, karte.sammler.map(({ pub: _, ...x }) => x), Date.now(), Math.max(0, s.punkte - s.ziel)); id = x.id; return B.ablegen(neu, k, karte.id, true, Date.now()); }); oeffne(id, s.pubs.length > 0); } catch (e) { melde(fehlerText(e)); }
   };
-  const zeileBon = bon && <p className="bon" role="status">{[bon.neu && 'Handy verbunden.', bon.gebucht > 0 && `${bon.gebucht} Stempel aus dem Selbstscan gebucht.`, bon.mit > 0 && `${bon.mit === 1 ? 'Eine Buchung' : `${bon.mit} Buchungen`} von anderen Geräten mitgebracht.`, bon.nein.length > 0 && `${bon.nein.length === 1 ? 'Ein Code zählt' : `${bon.nein.length} Codes zählen`} nicht: ${bon.nein[0].grund}`].filter(Boolean).join(' ')}</p>;
+  const zeileBon = bon && <p className="bon" role="status">{[bon.papier && 'Gedruckte Karte erkannt.', bon.neu && 'Handy verbunden.', bon.gebucht > 0 && `${bon.gebucht} Stempel aus dem Selbstscan gebucht.`, bon.mit > 0 && `${bon.mit === 1 ? 'Eine Buchung' : `${bon.mit} Buchungen`} von anderen Geräten mitgebracht.`, bon.nein.length > 0 && `${bon.nein.length === 1 ? 'Ein Code zählt' : `${bon.nein.length} Codes zählen`} nicht: ${bon.nein[0].grund}`].filter(Boolean).join(' ')}</p>;
   const gehtNoch = !s.voll && !s.abgelaufen && !s.abgeschlossen && !s.neuereApp;
   return (
     <Fenster titel={wer || v.name} zu={zu} klasse="fenster--blick" kinder={
@@ -104,7 +104,7 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
           <p className="sr" role="status">{arbeitet ? '' : `${Math.min(s.punkte, s.ziel)} von ${s.ziel} Stempeln`}</p>
           <div className="buehne">
             {gehtNoch || arbeitet ? <><div className="stempelplatz" aria-hidden="true" onClick={() => { if (auf.length === 1) void stempeln(auf[0]); else if (!ruhig()) tasten.current?.querySelectorAll('button').forEach((x, i) => x.animate([{ transform: 'none' }, { transform: 'scale(1.04)' }, { transform: 'none' }], { duration: 320, delay: i * 90 })); }}><div className="stempel" ref={griff}><Handstempel s={v.symbol} /></div><i className="kissen" /></div><p className="buehne__text">{aktion ? <b className="aktion">{aktion.name}!</b> : auf.length > 1 ? 'Tippe an, was geschafft ist.' : 'Geschafft? Dann drauf damit!'}</p></>
-              : s.abgeschlossen ? <p className="jubel"><b>Erledigt.</b>{hauptpraemie(s.regeln)} ist eingelöst.{(s.pubs.length > 0 || istGeteilt(karte.id)) && <span className="jubel__klein">Auf dem anderen Handy „Hab ich bekommen“ antippen. Fehlt dort noch der letzte Stempel, hier „Aufs Handy“ wählen.</span>}</p>
+              : s.abgeschlossen ? <p className="jubel"><b>Erledigt.</b>{hauptpraemie(s.regeln)} ist eingelöst.{!bon?.papier && (s.pubs.length > 0 || istGeteilt(karte.id)) && <span className="jubel__klein">Auf dem anderen Handy „Hab ich bekommen“ antippen. Fehlt dort noch der letzte Stempel, hier „Aufs Handy“ wählen.</span>}</p>
               : s.abgelaufen ? <p className="jubel"><b>Zu spät.</b>Diese Karte war bis {datum(s.bis, true)} gültig.</p>
               : s.neuereApp ? <p className="jubel"><b>Bitte aktualisieren.</b>Diese Karte braucht eine neuere Fassung von OneGood.</p>
               : <p className="jubel"><b>Du hast einen gut!</b>{hauptpraemie(s.regeln)}</p>}
@@ -117,14 +117,14 @@ export function Blick({ karte, v, s, buch, ich, abgleich, tue, zu, aendern, oeff
             : s.voll && !arbeitet && s.bereit.length > 0 && !hier ? <p className="hinweis hinweis--mitte hinweis--eng">Einlösen bei: <b>{nameVon(s.einloeser)}</b></p>
             : s.voll && !arbeitet && s.bereit.length > 0 ? <button type="button" className="los los--jubel" onClick={() => setFrage('einloesen')}>Einlösen</button>
             : (gehtNoch || arbeitet) && <div className="tasten" ref={tasten}>{auf.map((a) => <button type="button" key={a.id} aria-disabled={arbeitet} onClick={() => void stempeln(a)}><span>{a.name}</span><b aria-label={`${a.punkte * (aktion?.faktor ?? 1)} Stempel`}>{a.punkte * (aktion?.faktor ?? 1)}<Bild s={v.symbol} /></b></button>)}</div>}
-          <div className="leiste leiste--handy"><button type="button" disabled={arbeitet} onClick={() => setZeige('geben')}><Icon n="handy" g={20} />Aufs Handy</button>{andere.length > 0 && !s.abgeschlossen && <button type="button" disabled={arbeitet} aria-expanded={frage === 'stelle'} onClick={() => setFrage(frage === 'stelle' ? '' : 'stelle')}><Icon n="stelle" g={20} />Einlösestelle</button>}{naechste && <button type="button" disabled={arbeitet} onClick={naechste}><Icon n="scan" g={20} />Nächster</button>}</div>
+          <div className="leiste leiste--handy"><button type="button" disabled={arbeitet} onClick={() => setZeige('geben')}><Icon n="handy" g={20} />Aufs Handy</button>{!naechste && !s.abgeschlossen && <button type="button" disabled={arbeitet} onClick={drucken}><Icon n="drucker" g={20} />Drucken</button>}{andere.length > 0 && !s.abgeschlossen && <button type="button" disabled={arbeitet} aria-expanded={frage === 'stelle'} onClick={() => setFrage(frage === 'stelle' ? '' : 'stelle')}><Icon n="stelle" g={20} />Einlösestelle</button>}{naechste && <button type="button" disabled={arbeitet} onClick={naechste}><Icon n="scan" g={20} />Nächster</button>}</div>
           <div className="leiste leiste--neben">
             <button type="button" disabled={!letzter || !!s.eingeloest.length || arbeitet} onClick={() => setFrage('zurueck')}><Icon n="zurueck" g={20} />Zurücknehmen</button>
             <button type="button" aria-expanded={verlauf} onClick={() => setVerlauf(!verlauf)}><Icon n="liste" g={20} />Verlauf</button>
             <button type="button" onClick={aendern}><Icon n="stift" g={20} />Ändern</button>
             <button type="button" onClick={() => void tue((b, k) => B.ablegen(b, k, karte.id, !s.abgelegt, Date.now())).then(zu, (e) => melde(fehlerText(e)))}><Icon n="kiste" g={20} />{s.abgelegt ? 'Zurückholen' : 'Weglegen'}</button>
           </div>
-          {verlauf && <ol className="verlauf">{[...s.zeilen].reverse().filter((z) => z.b.art !== 'ablage').map((z) => <li key={z.b.sig} className={z.zaehlt ? '' : 'ist-aus'}><time>{datum(z.b.am, true)}</time><span>{({ stempel: String(z.b.daten?.was ?? 'Stempel'), zurueck: `Zurückgenommen: ${String(z.b.daten?.grund ?? '')}`, einloesen: `Eingelöst: ${String(z.b.daten?.praemie ?? '')}`, regel: z.b.daten?.frei ? 'Regeln geändert' : 'Regeln verbessert', weitergabe: `Einlösestelle ist jetzt „${nameVon(String(z.b.daten?.an))}“`, sperren: 'Gesperrt', verbinden: z.b.daten?.pub ? 'Mit einem Handy verbunden' : 'Handy getrennt' } as Record<string, string>)[z.b.art] ?? z.b.art}{buch.ausgeber.geraete.length > 1 ? `, ${nameVon(z.b.geraet)}` : ''}{z.grund ? ` (${z.grund})` : ''}</span><b>{z.b.art === 'stempel' ? `+${z.b.n}` : ''}</b></li>)}{!s.zeilen.length && <li><span>Noch kein Stempel.</span></li>}</ol>}
+          {verlauf && <ol className="verlauf">{[...s.zeilen].reverse().filter((z) => z.b.art !== 'ablage').map((z) => <li key={z.b.sig} className={z.zaehlt ? '' : 'ist-aus'}><time>{datum(z.b.am, true)}</time><span>{({ stempel: String(z.b.daten?.was ?? 'Stempel'), zurueck: `Zurückgenommen: ${String(z.b.daten?.grund ?? '')}`, einloesen: `Eingelöst: ${String(z.b.daten?.praemie ?? '')}`, regel: z.b.daten?.frei ? 'Regeln geändert' : 'Regeln verbessert', weitergabe: `Einlösestelle ist jetzt „${nameVon(String(z.b.daten?.an))}“`, sperren: 'Gesperrt', druck: 'Code zum Drucken gemacht', verbinden: z.b.daten?.pub ? 'Mit einem Handy verbunden' : 'Handy getrennt' } as Record<string, string>)[z.b.art] ?? z.b.art}{buch.ausgeber.geraete.length > 1 ? `, ${nameVon(z.b.geraet)}` : ''}{z.grund ? ` (${z.grund})` : ''}</span><b>{z.b.art === 'stempel' ? `+${z.b.n}` : ''}</b></li>)}{!s.zeilen.length && <li><span>Noch kein Stempel.</span></li>}</ol>}
         </div>}
       </div>} />
   );

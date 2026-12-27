@@ -15,17 +15,19 @@ import { Editor } from './ui/Editor';
 import { tonAn, tonWecken } from './ui/freude';
 import { Geraete, type Ansicht as GeraeteAnsicht } from './ui/Geraete';
 import { Hilfe } from './ui/Hilfe';
-import type { KartenCode } from './model/nachricht';
+import type { KartenCode, PapierCode } from './model/nachricht';
 import { ausAdresse, willScannen } from './ui/adresse';
 import { Kasse, Selbstscan } from './ui/Kasse';
 import { Marke } from './ui/marke';
 import { Mehr } from './ui/Mehr';
 import { Sammeln, type Sammle } from './ui/Sammeln';
 import { Stempelkarte } from './ui/Stempelkarte';
+import { Druck } from './ui/Druck';
+import { merkeGeteilt } from './ui/Zeigen';
 import { Fenster, Rad, fehlerText } from './ui/teile';
 
 interface Zeig { k: Karte; v: Vorlage; s: Stand }
-type Auf = { was: 'neu' | 'mehr' | 'hilfe' | 'kasse' | 'selbst' } | { was: 'karte'; id: string; bon?: B.Kassenbon; einladen?: boolean } | { was: 'aendern' | 'loeschen'; id: string } | { was: 'geraete'; start?: GeraeteAnsicht } | null;
+type Auf = { was: 'neu' | 'mehr' | 'hilfe' | 'kasse' | 'selbst' } | { was: 'karte'; id: string; bon?: B.Kassenbon; einladen?: boolean } | { was: 'drucken'; id: string } | { was: 'aendern' | 'loeschen'; id: string } | { was: 'geraete'; start?: GeraeteAnsicht } | null;
 const SCANNEN = willScannen();
 
 function App() {
@@ -70,9 +72,10 @@ function App() {
 
   const sammle: Sammle = useCallback(async (f) => nimm(await sammeln(f)), [nimm]);
   const tue: Tue = useCallback(async (f) => nimm(await aendern(f)), [nimm]);
-  const kasse = useCallback(async (c: KartenCode) => {
+  const kasse = useCallback(async (c: KartenCode | PapierCode) => {
     let bon!: B.Kassenbon;
-    await tue(async (b, s) => { const [n, x] = await B.kasse(b, s, c, Date.now()); bon = x; return n; });
+    if ('papier' in c) bon = await B.papierPruefen((await laden()).buch, c, Date.now());
+    else await tue(async (b, s) => { const [n, x] = await B.kasse(b, s, c, Date.now()); bon = x; return n; });
     setE((x) => ({ ...x, rolle: 'geben' })); setAuf({ was: 'karte', id: bon.karte, bon });
   }, [tue]);
   const zeig = useMemo<Zeig[]>(() => {
@@ -116,17 +119,18 @@ function App() {
           {weg.length > 0 && <details className="weg"><summary>Weggelegt ({weg.length})</summary>{stapel(weg)}<div className="weg__liste">{weg.map((z) => <button type="button" key={z.k.id} className="knopf knopf--rot" onClick={() => setAuf({ was: 'loeschen', id: z.k.id })}><Icon n="eimer" g={20} />{z.v.name}{z.k.sammler[0]?.name ? `, ${z.k.sammler[0].name}` : ''}, {new Date(z.k.angelegt).toLocaleDateString('de-DE')} löschen</button>)}</div></details>}
         </main>
       )}
-      {auf?.was === 'neu' && <Editor namen={namen} zu={() => setAuf(null)} fertig={async (v, w) => {
+      {auf?.was === 'neu' && <Editor namen={namen} zu={() => setAuf(null)} fertig={async (v, w, ort) => {
         let erste = '';
-        await tue(async (b, s) => { const vv = { ...v, ausgeber: b.ausgeber.id }; for (const x of w.length ? w : ['']) { const [n, k] = await B.karteAnlegen(b, s, vv, x ? [{ id: nummer(6), name: x }] : [], Date.now()); b = n; erste ||= k.id; } return b; });
-        setAuf(w.length > 1 ? null : { was: 'karte', id: erste });
+        await tue(async (b, s) => { const vv = { ...v, ausgeber: b.ausgeber.id }; for (const x of w.length ? w : ['']) { const [n, k] = await B.karteAnlegen(b, s, vv, x ? [{ id: nummer(6), name: x }] : [], Date.now()); b = n; erste ||= k.id; if (ort === 'handy') merkeGeteilt(k.id); } return b; });
+        setAuf(w.length > 1 ? null : ort === 'papier' ? { was: 'drucken', id: erste } : { was: 'karte', id: erste, einladen: ort === 'handy' });
       }} />}
       {auf?.was === 'hilfe' && <Hilfe zu={() => setAuf(null)} los={() => { setE({ ...e, rolle: 'geben' }); setAuf({ was: 'neu' }); }} />}
       {auf?.was === 'mehr' && <Mehr inhalt={inhalt} e={e} setze={(x: Einstellungen) => setE(x)} zu={() => setAuf(null)} neu={(i) => void nimm(i)} umbenennen={(name) => tue((b, s) => G.umbenennen(b, s, name, Date.now()))} geraete={() => setAuf({ was: 'geraete' })} />}
       {auf?.was === 'geraete' && <Geraete buch={inhalt.buch} ich={inhalt.schluessel.id} tue={tue} start={auf.start} zu={() => setAuf(null)} />}
       {auf?.was === 'kasse' && <Kasse kasse={kasse} zu={() => setAuf(null)} sammeln={(t) => { setAuf(null); setLink(t); setE((x) => ({ ...x, rolle: 'sammeln' })); }} />}
       {auf?.was === 'selbst' && <Selbstscan vorlagen={inhalt.buch.vorlagen} zu={() => setAuf(null)} />}
-      {auf?.was === 'karte' && jetzt && <Blick key={jetzt.k.id} karte={jetzt.k} v={jetzt.v} s={jetzt.s} buch={inhalt.buch} ich={inhalt.schluessel.id} abgleich={(start) => setAuf({ was: 'geraete', start })} tue={tue} zu={() => setAuf(null)} aendern={() => setAuf({ was: 'aendern', id: jetzt.k.id })} oeffne={(id, einladen) => setAuf({ was: 'karte', id, einladen })} start={auf.einladen ? 'geben' : ''} bon={auf.bon} naechste={auf.bon && (() => setAuf({ was: 'kasse' }))} />}
+      {auf?.was === 'karte' && jetzt && <Blick key={jetzt.k.id} karte={jetzt.k} v={jetzt.v} s={jetzt.s} buch={inhalt.buch} ich={inhalt.schluessel.id} abgleich={(start) => setAuf({ was: 'geraete', start })} tue={tue} zu={() => setAuf(null)} drucken={() => setAuf({ was: 'drucken', id: jetzt.k.id })} aendern={() => setAuf({ was: 'aendern', id: jetzt.k.id })} oeffne={(id, einladen) => setAuf({ was: 'karte', id, einladen })} start={auf.einladen ? 'geben' : ''} bon={auf.bon} naechste={auf.bon && (() => setAuf({ was: 'kasse' }))} />}
+      {auf?.was === 'drucken' && jetzt && <Druck karte={jetzt.k.id} v={jetzt.v} s={jetzt.s} wer={inhalt.buch.ausgeber.name} tue={tue} zu={() => setAuf({ was: 'karte', id: jetzt.k.id })} />}
       {auf?.was === 'aendern' && jetzt && <Editor alt={jetzt.v} namen={namen} wer={jetzt.k.sammler[0]?.name} zu={() => setAuf({ was: 'karte', id: jetzt.k.id })} fertig={async (v) => { await tue((b, s) => B.vorlageAendern(b, s, v, Date.now())); setAuf({ was: 'karte', id: jetzt.k.id }); }} />}
       {auf?.was === 'loeschen' && jetzt && <Fenster titel="Karte löschen" klasse="fenster--klein" zu={() => setAuf(null)} kinder={<><p>„{jetzt.v.name}“ mit allen Stempeln endgültig löschen? Das lässt sich nicht rückgängig machen.</p><div className="leiste"><button type="button" onClick={() => setAuf(null)}>Behalten</button><button type="button" className="ist-rot" onClick={() => void tue(async (b) => B.loeschen(b, jetzt.k.id)).then(() => setAuf(null))}>Löschen</button></div></>} />}
     </>

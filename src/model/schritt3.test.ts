@@ -187,3 +187,27 @@ describe('Kasse, Selbstscan und Sammler zusammen', () => {
     expect(() => bekommen(s, 'karte73', false, T + 18)).toThrow('schon als eingelöst');
   });
 });
+
+describe('Papier und Uhr (F-31, F-32)', () => {
+  const papier = async (b: Stempelbuch, k: string) => { const m = funk({ t: 'p', x: { karte: k, papier: (await B.standVon(b, k, T + 9e6)).papier } }); if (m.t !== 'p') throw 0; return m.x; };
+  it('Fester Code findet die Karte, ein neuer macht den alten ungültig', async () => {
+    let { b, k } = await start();
+    await expect(B.papierPruefen(b, { karte: k, papier: '' }, T)).rejects.toThrow('gilt nicht mehr');
+    b = await B.drucken(b, mama, k, T); const alt = await papier(b, k);
+    expect(await B.papierPruefen(b, alt, T)).toMatchObject({ karte: k, papier: true });
+    b = await B.drucken(b, mama, k, T + 1);
+    await expect(B.papierPruefen(b, alt, T + 2)).rejects.toThrow('gilt nicht mehr');
+    expect(await B.papierPruefen(b, await papier(b, k), T + 2)).toMatchObject({ karte: k });
+    expect((await B.standVon(b, k, T + 2)).neuereApp).toBe(false);
+    expect(schreibe({ t: 'p', x: alt }).length).toBeLessThan(60);
+  });
+  it('Kopie einer eingelösten Karte bringt keine zweite Prämie, fremde und erfundene Codes nichts', async () => {
+    let { b, k } = await start();
+    b = await B.drucken(b, mama, k, T); const c = await papier(b, k);
+    [b] = await B.stempeln(b, mama, k, { name: 'x', punkte: 3 }, T + 1); [b] = await B.einloesen(b, mama, k, 3, T + 2);
+    expect((await B.standVon(b, (await B.papierPruefen(b, c, T + 3)).karte, T + 3)).bereit).toEqual([]);
+    await expect(B.einloesen(b, mama, k, 3, T + 4)).rejects.toThrow();
+    await expect(B.papierPruefen(B.neuesBuch(papa, 'Laden'), c, T)).rejects.toThrow('von jemand anderem');
+    await expect(B.papierPruefen(b, { karte: k, papier: 'erfunden' }, T)).rejects.toThrow('gilt nicht mehr');
+  });
+});

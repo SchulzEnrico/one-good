@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { entsichern, sichern } from '../model/krypto';
 import { fuerSicherung } from '../sicherung';
-import { AlsApp } from './Installieren';
+import { AlsApp, apfel } from './Installieren';
 import { zurueckspielen, type Einstellungen, type Inhalt } from '../speicher';
 import { Icon } from './deko';
 import { Fenster, Rad, fehlerText } from './teile';
@@ -15,9 +15,13 @@ export function Mehr({ inhalt, e, setze, zu, neu, umbenennen, geraete }: { gerae
   const mach = async (f: () => Promise<string>) => { setLaeuft(true); setText(''); try { setText(await f()); } catch (x) { setText(fehlerText(x)); } setLaeuft(false); };
   const speichern = () => mach(async () => {
     if (pw.length < 8) throw new Error('Bitte ein Passwort mit mindestens 8 Zeichen eingeben.');
-    const u = URL.createObjectURL(new Blob([await sichern(await fuerSicherung(inhalt.buch, inhalt.sammlung), inhalt.schluessel, pw)], { type: 'application/json' }));
+    const name = `OneGood_Sicherung_${new Date().toLocaleDateString('sv-SE')}.json`;
+    const f = new File([await sichern(await fuerSicherung(inhalt.buch, inhalt.sammlung), inhalt.schluessel, pw)], name, { type: 'application/json' });
+    // F-75: iPhone und iPad zeigen sonst nur eine Vorschau mit irgendeiner App
+    if (apfel() && navigator.canShare?.({ files: [f] })) try { await navigator.share({ files: [f] }); return 'Sicherung übergeben. Mit „In Dateien sichern“ liegt sie in der App „Dateien“.'; } catch (e) { if ((e as Error).name === 'AbortError') return 'Noch nichts gespeichert.'; }
+    const u = URL.createObjectURL(f);
     const a = document.createElement('a');
-    a.href = u; a.download = `OneGood_Sicherung_${new Date().toLocaleDateString('sv-SE')}.json`; a.click();
+    a.href = u; a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(u), 20_000);
     return 'Sicherung erstellt. Ohne das Passwort lässt sie sich nicht öffnen.';
   });
@@ -33,7 +37,8 @@ export function Mehr({ inhalt, e, setze, zu, neu, umbenennen, geraete }: { gerae
       {!__VORSCHAU__ && <AlsApp />}
       {__VORSCHAU__ ? <p className="hinweis">Das ist die Vorschau zum Ausprobieren. Sicherung und Start ohne Internet gibt es in der richtigen App. Lege hier nichts Wichtiges an.</p> : <><section><h3>Sicherung</h3><p className="hinweis">Die Karten liegen nur auf diesem Gerät. Eine Sicherung schützt vor Verlust und bringt sie auf ein neues Gerät. Danach bitte nur dort weiterstempeln: Zwei Geräte mit derselben Sicherung wissen nichts voneinander.</p>
         <label className="eingabe">Passwort für die Sicherung<input type="password" autoComplete="new-password" value={pw} onChange={(x) => setPw(x.target.value)} /></label>
-        <div className="leiste"><button type="button" disabled={laeuft} onClick={() => void speichern()}>Sichern</button><button type="button" disabled={laeuft || !pw} onClick={() => datei.current?.click()}>Zurückspielen</button></div>
+        <div className="leiste"><button type="button" disabled={laeuft} onClick={() => void speichern()}>Sichern</button><button type="button" disabled={laeuft || !pw} onClick={() => datei.current?.click()}>Wiederherstellen</button></div>
+        <p className="hinweis hinweis--eng"><b>Sichern</b> speichert alle Karten in einer Datei. <b>Wiederherstellen</b> holt sie aus der Datei zurück. Vorhandene Karten bleiben.</p>
         <input ref={datei} hidden type="file" accept=".json,application/json" onChange={(x) => { void laden(x.target.files?.[0]); x.target.value = ''; }} />
         <p className="hinweis hinweis--stark" role="status">{laeuft ? 'Einen Moment …' : text}</p></section></>}
       <p className="hinweis">OneGood · Fassung {__FASSUNG__} · © 2026 Enrico Schulz, alle Rechte vorbehalten. Kein Konto, kein Server, keine Messung.</p>

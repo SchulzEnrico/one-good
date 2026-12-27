@@ -1,7 +1,7 @@
 /** Ausgeben mit dem Handy des Sammlers: Kasse (F-10) und „Stempel geben“, früher Selbstscan (F-11). */
 import { useState } from 'react';
 import * as B from '../model/buch';
-import { lies, type KartenCode } from '../model/nachricht';
+import { lies, type KartenCode, type PapierCode } from '../model/nachricht';
 import { alle, besteAktion } from '../model/regeln';
 import type { Vorlage } from '../model/types';
 import { laden } from '../speicher';
@@ -11,10 +11,10 @@ import { Fenster, Rad, Zaehler } from './teile';
 import { QrFolge, alsText, useCode } from './Zeigen';
 
 /** F-71: ein Scanner für alles. Karten-Code bucht an der Kasse, Karte und Stempel gehen zum Sammeln. */
-export function Kasse({ kasse, zu, sammeln }: { kasse: (c: KartenCode) => Promise<void>; zu: () => void; sammeln: (text: string) => void }) {
-  return <Fenster titel="Scannen" zu={zu} klasse="fenster--schmal" kinder={<Scanner hinweis="Zum Einlösen: den Code unter der Karte des Sammlers. Auch Karten und Stempel für dich erkennt OneGood von selbst." fund={async (t) => {
+export function Kasse({ kasse, zu, sammeln }: { kasse: (c: KartenCode | PapierCode) => Promise<void>; zu: () => void; sammeln: (text: string) => void }) {
+  return <Fenster titel="Scannen" zu={zu} klasse="fenster--schmal" kinder={<Scanner hinweis="Zum Einlösen: den Code unter der Karte des Sammlers oder auf Papier. Auch Karten und Stempel für dich erkennt OneGood von selbst." fund={async (t) => {
     const m = lies(t);
-    if (m.t === 'k') return kasse(m.x);
+    if (m.t === 'k' || m.t === 'p') return kasse(m.x);
     if (m.t === 'g' || m.t === 'a') throw new B.Abgelehnt('Dieser Code verbindet Geräte zum Ausgeben. Er gehört in die Einstellungen unter „Mehrere Geräte“.');
     sammeln(t);
   }} />} />;

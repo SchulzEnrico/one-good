@@ -53,7 +53,7 @@ export function Geraete({ buch, ich, tue, zu, start }: { buch: Stempelbuch; ich:
     await tue(async (b, s) => { const [n, x] = await G.aufnehmen(b, s, m.x, Date.now(), koppelt); e = x; return n; });
     geh(dann(e));
   };
-  const nameFeld = <label className="eingabe">Wie heißt dieses Gerät?<input value={name} maxLength={30} placeholder="Zum Beispiel Mamas Handy" onChange={(x) => setName(x.target.value)} onBlur={() => { if (a.z === 'liste' && andere.length) void mach(benenne); }} /></label>;
+  const nameFeld = <label className="eingabe">Name des Geräts in deiner Hand<input value={name} maxLength={30} placeholder="Zum Beispiel Mamas Handy" onChange={(x) => setName(x.target.value)} onBlur={() => { if (a.z === 'liste' && andere.length) void mach(benenne); }} /></label>;
   const zurueck = (x: Ansicht = { z: 'liste' }, was = 'Zurück') => <button type="button" onClick={() => geh(x)}>{was}</button>;
   const Schritt = ({ n, k }: { n: number; k: ReactNode }) => <p className="hinweis hinweis--mitte hinweis--eng"><b>Schritt {n} von 3.</b> {k}</p>;
 
@@ -71,7 +71,7 @@ export function Geraete({ buch, ich, tue, zu, start }: { buch: Stempelbuch; ich:
     titel = 'Mitmachen';
     const n = buch.karten.length;
     kinder = <><p>Gemeinsam stempeln mit <b>„{a.k.name}“</b> ({a.k.geraet})?</p><p className="hinweis hinweis--eng">{n ? `${n === 1 ? 'Deine Karte kommt' : `Deine ${n} Karten kommen`} mit ins gemeinsame Stempelbuch. ` : ''}Beide Geräte sehen danach alle Karten, Stempel und Namen. Das lässt sich nicht zurückdrehen.</p>
-      <label className="eingabe">Wie heißt dieses Gerät?<input value={name} maxLength={30} placeholder="Zum Beispiel Papas Handy" onChange={(x) => setName(x.target.value)} /></label>
+      <label className="eingabe">Name des Geräts in deiner Hand<input value={name} maxLength={30} placeholder="Zum Beispiel Papas Handy" onChange={(x) => setName(x.target.value)} /></label>
       <div className="leiste">{zurueck({ z: 'liste' }, 'Abbrechen')}<button type="button" className="ist-haupt" onClick={() => void mach(async () => { const w = pflicht(); await tue((b, s) => G.beitreten(b, s, a.k, w, Date.now())); geh({ z: 'zeigen', an: await geraeteNummer(a.k.pub), neu: true }); })}>Verbinden</button></div></>;
   } else if (a.z === 'zeigen') {
     const w = nameVon(a.an);

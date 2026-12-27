@@ -173,7 +173,7 @@ export function Hilfe({ zu, los }: { zu: () => void; /** Gleich selbst eine Kart
   );
 }
 const FRAGEN: [string, string][] = [
-  ['Braucht mein Kind ein eigenes Handy?', 'Nein. Du kannst die Karte auf deinem Handy führen, stempeln und einlösen. „Aufs Handy“ ist freiwillig.'],
+  ['Braucht mein Kind ein eigenes Handy?', 'Nein. Du kannst die Karte auf deinem Handy führen, stempeln und einlösen. „Aufs Handy“ ist freiwillig. Oder du druckst die Karte aus.'],
   ['Brauchen wir Internet?', 'Nur beim ersten Laden. Danach läuft alles ohne Internet, ohne Konto und ohne Server.'],
   ['Was ist das Muster?', 'Ein QR-Code, also ein Bild, das ein anderes Handy mit der Kamera liest. Darin stehen die Karte und ihre Stempel.'],
   ['Kann ich Karten und Stempel per Nachricht schicken?', 'Ja. Karte öffnen, „Aufs Handy“ und dann „Per Nachricht schicken“. Der andere tippt nur auf den Link. Seine Karte öffnet sich mit allen Stempeln. Liegt die Karte schon auf einem anderen Handy, erscheint das nach jedem Stempel von selbst.'],
@@ -182,8 +182,10 @@ const FRAGEN: [string, string][] = [
   ['Wie geht das im Laden?', '„Stempel geben“ zeigt einen Code, der Kunde scannt ihn einmal. Wer noch keine Karte hat, bekommt sie gleich dazu. Zum Einlösen scannt der Laden mit „Scannen“ die Karte des Kunden. Danach tippt der Kunde auf „Hab ich bekommen“, ein zweiter Scan ist nicht nötig.'],
   ['Wie komme ich am schnellsten zum Scannen?', '„Scannen“ gibt es beim Ausgeben und beim Sammeln. Es erkennt von selbst, ob es eine Karte, ein Stempel oder ein Code zum Einlösen ist. Unter „Einstellungen“ › „Beim Öffnen“ startet OneGood auf Wunsch gleich damit.'],
   ['Aus Versehen „Hab ich bekommen“ angetippt?', 'Karte öffnen und „Doch nicht bekommen“ antippen. Ob eine Karte wirklich eingelöst ist, entscheidet immer das Stempelbuch des Ausgebers.'],
+  ['Kann ich eine Karte drucken?', 'Ja. Karte öffnen und „Drucken“ antippen: als Karte, als Papierarmband oder als Bild für die Uhr. Zum Stempeln und Einlösen scannst du den Code. Er ist kopierbar, darum nur für kleine Prämien. Eingelöst wird jede Karte trotzdem nur einmal.'],
+  ['Warum fragt das iPhone immer wieder nach der Kamera?', 'Apps vom Home-Bildschirm merkt sich das iPhone diese Erlaubnis nicht dauerhaft. OneGood hält die Kamera nach dem Scannen darum kurz bereit, dann fragt es bei mehreren Scans hintereinander seltener. Der grüne Punkt leuchtet so lange weiter. Aufgenommen wird dabei nichts.'],
   ['Falsch gestempelt?', 'Karte öffnen und „Zurücknehmen“ antippen. Nach dem Einlösen geht das nicht mehr.'],
   ['Die Kamera geht nicht?', 'Unter dem Kamerabild auf „Geht nicht mit der Kamera?“ tippen. Dort kannst du ein Bild auswählen oder einen Link einfügen.'],
   ['Mama und Papa, oder zwei Kassen?', 'Unter „Einstellungen“ › „Geräte verbinden“ scannen sich beide Geräte gegenseitig. Danach stempeln beide dieselben Karten. Einmal am Tag abgleichen genügt, das geht ohne Internet.'],
-  ['Neues Handy?', 'Unter „Einstellungen“ eine Sicherung mit Passwort anlegen und auf dem neuen Handy zurückspielen. Danach nur noch dort stempeln.'],
+  ['Neues Handy?', 'Unter „Einstellungen“ eine Sicherung mit Passwort anlegen und auf dem neuen Handy „Wiederherstellen“ antippen. Danach nur noch dort stempeln.'],
 ];
